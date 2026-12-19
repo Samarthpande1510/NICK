@@ -16,7 +16,7 @@ from nick.panel import FIELD_PHASE, Action, Filing, Panel
 @dataclass(frozen=True)
 class Witness:
     bar: int
-    rule_index: int  # -1 for the position size
+    rule_index: int
     event: ExecEvent
     before: np.ndarray
     after: np.ndarray
@@ -32,12 +32,10 @@ def _cutoff(t: int, event: ExecEvent) -> tuple[int, int]:
 
 
 def _not_known(bar: int, phase: Phase, cut: tuple[int, int]) -> bool:
-    """True if a datum known at (bar, phase) is NOT known strictly before the cutoff."""
     return (bar, int(phase)) >= cut
 
 
 def perturb(panel: Panel, t: int, event: ExecEvent, rng: np.random.Generator) -> Panel:
-    """A copy of ``panel`` with everything not yet known at ``event`` of bar t randomised."""
     cut = _cutoff(t, event)
     p = panel.copy()
     T, S = p.T, p.S
@@ -65,7 +63,6 @@ def perturb(panel: Panel, t: int, event: ExecEvent, rng: np.random.Generator) ->
                 )
             else:
                 new.append(r)
-        # Future restatements of periods that were already published.
         if rows:
             for _ in range(3):
                 r = rows[int(rng.integers(0, len(rows)))]
@@ -114,7 +111,6 @@ def find_leak(
     perturbations: int = 3,
     env: Environment | None = None,
 ) -> Witness | None:
-    """Search for a witnessed leak. Returns the first one found, or None."""
     env = env or Environment()
     rules = strategy.of_type(A.Rule)
     base = Evaluator(strategy, panel, env)
@@ -134,7 +130,6 @@ def find_leak(
                 for i, r in enumerate(rules):
                     if r.event is ev and not _same(dec0[i], dec1[i]):
                         return Witness(t, i, ev, dec0[i], dec1[i])
-                # inverse_vol sizes positions when the earliest entry executes
                 if (
                     ev is entry_ev
                     and size0 is not None

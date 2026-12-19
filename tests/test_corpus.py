@@ -15,8 +15,6 @@ from nick.parser import parse
 ROOT = Path(__file__).resolve().parent.parent / "corpus"
 FILES = sorted(ROOT.glob("*/*.nick"))
 
-# E005 says the author's annotation is wrong; the strategy may still be leak-free,
-# so there is nothing for the oracle to witness.
 NOT_WITNESSABLE = {"E005"}
 
 

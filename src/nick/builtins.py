@@ -13,13 +13,13 @@ class Ty(enum.Enum):
 
 
 class Arg(enum.Enum):
-    SERIES = "series"  # any numeric expression (series or constant)
+    SERIES = "series"
     BOOL_SERIES = "bool series"
-    WINDOW = "window length"  # compile-time integer >= 1
-    BARS = "bar count"  # compile-time integer >= 0
-    CONST = "constant number"  # compile-time number
-    PERIOD = "period"  # "W" or "M"
-    HOW = "aggregation"  # "last", "first", "mean", "sum", "max", "min"
+    WINDOW = "window length"
+    BARS = "bar count"
+    CONST = "constant number"
+    PERIOD = "period"
+    HOW = "aggregation"
 
 
 class Timing(enum.Enum):
@@ -40,9 +40,9 @@ class Builtin:
     result: Ty
     timing: Timing
     doc: str
-    optional: tuple[tuple[str, Arg], ...] = ()  # keyword arguments with defaults
+    optional: tuple[tuple[str, Arg], ...] = ()
     homogeneity: int | None = None
-    fix: str | None = None  # suggested replacement when the rule rejects it
+    fix: str | None = None
     extra_lookback: int = 0
 
 
@@ -279,7 +279,6 @@ _ALL: list[Builtin] = [
 
 BUILTINS: dict[str, Builtin] = {b.name: b for b in _ALL}
 
-# max trading bars in a week / month
 PERIOD_MAX_BARS = {"W": 5, "M": 23}
 HOWS = {"last", "first", "mean", "sum", "max", "min"}
 

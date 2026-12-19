@@ -238,6 +238,7 @@ _READABLE = {
 
 def _expected(e: UnexpectedInput) -> str:
     exp = sorted(getattr(e, "expected", None) or getattr(e, "allowed", None) or [])
+    exp = sorted(exp, key=lambda x: (x not in _READABLE or len(x) <= 2, x))
     words = []
     for x in exp:
         if x in _READABLE:
@@ -255,7 +256,6 @@ def _expected(e: UnexpectedInput) -> str:
 
 
 def parse(source: str) -> A.Strategy:
-    """Parse source text. Raises :class:`ParseError` carrying a diagnostic."""
     try:
         tree: Tree[Token] = _parser().parse(source)
         return _ToAst().transform(tree)
@@ -288,7 +288,7 @@ def parse(source: str) -> A.Strategy:
                 help=_expected(e) or None,
             )
         ) from None
-    except Exception as e:  # errors raised inside the transformer
+    except Exception as e:
         inner = getattr(e, "orig_exc", e)
         if isinstance(inner, _Positional):
             raise ParseError(

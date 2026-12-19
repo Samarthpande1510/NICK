@@ -9,8 +9,6 @@ from nick.avail import Avail, ExecEvent
 
 @dataclass(frozen=True, slots=True)
 class Span:
-    """A region of source text: 1-based line and column, end exclusive."""
-
     line: int
     col: int
     end_line: int
@@ -47,24 +45,18 @@ class Bool:
 
 @dataclass(frozen=True, slots=True)
 class Str:
-    """A string literal, used only for options such as ``resample(x, "W")``."""
-
     value: str
     span: Span = field(default=NOSPAN, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
 class Name:
-    """A reference to a market field (``close``), a signal, a parameter or a data series."""
-
     ident: str
     span: Span = field(default=NOSPAN, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
 class Lag:
-    """``expr[k]``: the value of ``expr`` ``k`` bars ago. Negative ``k`` reads the future."""
-
     expr: Expr
     k: Expr
     span: Span = field(default=NOSPAN, compare=False)
@@ -80,14 +72,14 @@ class Call:
 
 @dataclass(frozen=True, slots=True)
 class Unary:
-    op: str  # "-", "not"
+    op: str
     operand: Expr
     span: Span = field(default=NOSPAN, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
 class Binary:
-    op: str  # + - * / < <= > >= == != and or
+    op: str
     left: Expr
     right: Expr
     span: Span = field(default=NOSPAN, compare=False)
@@ -95,8 +87,6 @@ class Binary:
 
 @dataclass(frozen=True, slots=True)
 class Cond:
-    """``if(c, a, b)`` / ``c ? a : b``."""
-
     cond: Expr
     then: Expr
     other: Expr
@@ -108,8 +98,6 @@ Expr = Num | Bool | Str | Name | Lag | Call | Unary | Binary | Cond
 
 @dataclass(frozen=True, slots=True)
 class Param:
-    """A compile-time parameter. ``type_name`` is ``int``, ``float`` or ``bool`` if declared."""
-
     name: str
     default: Expr
     type_name: str | None = None
@@ -118,8 +106,6 @@ class Param:
 
 @dataclass(frozen=True, slots=True)
 class Signal:
-    """``signal name = expr`` with an optional declared availability (``series<close>``)."""
-
     name: str
     expr: Expr
     declared: Avail | None = None
@@ -129,8 +115,6 @@ class Signal:
 
 @dataclass(frozen=True, slots=True)
 class KnownAt:
-    """When rows of an outside dataset become known: ``column + lag_bars`` at ``phase``."""
-
     column: str
     lag_bars: int = 0
     span: Span = field(default=NOSPAN, compare=False)
@@ -138,8 +122,6 @@ class KnownAt:
 
 @dataclass(frozen=True, slots=True)
 class Data:
-    """``data eps = fundamentals.eps known_at(report_date + 1)``."""
-
     name: str
     source: str
     field_name: str
@@ -155,9 +137,7 @@ class Universe:
 
 @dataclass(frozen=True, slots=True)
 class Rule:
-    """``enter long when cond`` / ``exit when cond``, executed at ``event``."""
-
-    action: str  # "enter_long", "enter_short", "exit"
+    action: str
     cond: Expr
     event: ExecEvent
     event_span: Span = field(default=NOSPAN, compare=False)
@@ -172,14 +152,12 @@ class Size:
 
 @dataclass(frozen=True, slots=True)
 class Cost:
-    fraction: float  # 0.001 for "0.1%"
+    fraction: float
     span: Span = field(default=NOSPAN, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
 class Allow:
-    """``allow survivorship;`` an explicit, reported assumption (like Rust's ``unsafe``)."""
-
     what: str
     span: Span = field(default=NOSPAN, compare=False)
 
@@ -231,7 +209,6 @@ _PREC = {
 
 
 def pretty(e: Expr, parent_prec: int = 0) -> str:
-    """Render an expression in a neutral, readable form for diagnostics."""
     match e:
         case Num(value=v):
             return str(int(v)) if float(v).is_integer() else repr(v)

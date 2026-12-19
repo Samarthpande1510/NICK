@@ -43,15 +43,12 @@ _CAUSE = {
 
 @dataclass(frozen=True)
 class Reason:
-    """One step of the explanation of a stamp, newest step first."""
-
     text: str
     span: A.Span
-    code: Code | None = None  # set when this step itself introduces a leak
+    code: Code | None = None
     cause: Reason | None = None
 
     def root_code(self) -> Code | None:
-        """The innermost leak-introducing step: the real culprit."""
         found: Reason | None = None
         r: Reason | None = self
         while r is not None:
@@ -67,7 +64,7 @@ class Reason:
             if r.code is not None:
                 found = r
             r = r.cause
-        if found.code is None:  # pure timing: the deepest leaf is the culprit
+        if found.code is None:
             r = self
             while r.cause is not None:
                 r = r.cause
@@ -88,8 +85,7 @@ class Timed:
     ty: Ty
     stamp: Avail
     reason: Reason
-    const: float | bool | str | None = None  # value, if known at compile time
-    # bars of lead still in effect after later lags (0 means any lateness is just timing)
+    const: float | bool | str | None = None
     lead: int = 0
 
     @property
@@ -161,7 +157,7 @@ class _Checker:
         self.membership: tuple[Avail, Reason] = (ALWAYS, Reason("no universe", A.NOSPAN))
         self.stamps: dict[str, Timed] = {}
         self.assumptions: list[str] = []
-        self._report = False  # only the final pass reports expression errors
+        self._report = False
 
     def err(
         self,
@@ -276,7 +272,6 @@ class _Checker:
             self.err(Code.E104, "size is declared twice", z.span)
 
     def declare_data(self, d: A.Data) -> None:
-        # placeholder so a bad declaration doesn't cascade into "unknown name" errors
         self.data[d.name] = (d, ALWAYS, Reason(f"`{d.name}` (declaration has an error)", d.span))
         ds = self.env.datasets.get(d.source)
         if ds is None:
@@ -443,7 +438,6 @@ class _Checker:
         return None
 
     def signal_refs(self, e: A.Expr, shift: int, out: dict[str, int]) -> None:
-        """Collect, for each signal referenced, the furthest-ahead bar it is read at."""
         match e:
             case A.Name(ident=i):
                 if i in self.signals:
@@ -468,7 +462,6 @@ class _Checker:
             self.signal_refs(c, shift, out)
 
     def _lead_of(self, b: Builtin, args: tuple[A.Expr, ...], kw: dict[str, A.Expr]) -> int:
-        """How far ahead (in bars) a built-in reads its first argument."""
         if b.timing in (Timing.FULL_SAMPLE, Timing.BACKFILL):
             return _INF_SHIFT
         if b.timing is Timing.LEAD and len(args) >= 2:
@@ -486,7 +479,6 @@ class _Checker:
         return 0
 
     def check_cycles(self) -> set[str]:
-        """Reject cycles that do not step back at least one bar. Returns bad signals."""
         names = list(self.signals)
         idx = {n: i for i, n in enumerate(names)}
         neg = -(10**12)
@@ -497,7 +489,6 @@ class _Checker:
             self.signal_refs(self.signals[s].expr, 0, refs)
             for r, w in refs.items():
                 dist[idx[s]][idx[r]] = max(dist[idx[s]][idx[r]], w)
-        # Max-plus Floyd-Warshall; a non-negative diagonal entry is a bad cycle.
         for k in range(n):
             for i in range(n):
                 if dist[i][k] == neg:
@@ -534,7 +525,6 @@ class _Checker:
     def infer_signals(self, bad: set[str]) -> None:
         for s in self.signals:
             self.stamps[s] = Timed(Ty.NUM, ALWAYS, Reason(f"`{s}`", self.signals[s].span))
-        # Kleene iteration; cycles step back >= 1 bar so this converges
         limit = len(self.signals) + 2
         for _ in range(limit):
             changed = False
@@ -549,7 +539,6 @@ class _Checker:
                 self.stamps[s] = t
             if not changed:
                 break
-        # final pass reports errors with the settled stamps
         self._report = True
         for s, sig in self.signals.items():
             if s in bad:
@@ -571,7 +560,6 @@ class _Checker:
         t = self.timed(sig.expr)
         reason = Reason(f"signal `{sig.name}`", sig.span, None, t.reason)
         stamp = t.stamp
-        # a later declared stamp is a safe weakening
         if sig.declared is not None and sig.declared > stamp:
             stamp = sig.declared
             reason = Reason(
@@ -885,14 +873,13 @@ class _Checker:
         root = reason.root()
         code = reason.root_code() or Code.E001
         if code in (Code.E002, Code.E004, Code.E011) and lead <= 0:
-            # lead was cancelled by a later lag, so it's a timing error
             code = Code.E001
             r: Reason | None = reason
             while r is not None and r.cause is not None:
                 r = r.cause
             root = r or reason
         if code is Code.E009:
-            return  # already reported at the definition
+            return
         when = event.stamp
         notes = [
             f"the {what} executes at {when}; it may use only values known strictly before that",
@@ -1024,7 +1011,6 @@ class _Checker:
 
 
 def check(strategy: A.Strategy, env: Environment | None = None) -> CheckResult:
-    """Type-check a strategy. ``result.ok`` is True iff it is look-ahead free."""
     return _Checker(strategy, env or Environment()).run()
 
 

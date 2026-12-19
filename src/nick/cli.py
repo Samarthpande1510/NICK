@@ -1,0 +1,165 @@
+"""Command line: nick check | explain | data."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import date
+from pathlib import Path
+
+from nick import __version__
+from nick import ast as A
+from nick.checker import CheckResult, check
+from nick.parser import ParseError, parse
+
+
+def _load(path: Path) -> tuple[str, A.Strategy | None, int]:
+    src = path.read_text(encoding="utf-8")
+    try:
+        return src, parse(src), 0
+    except ParseError as e:
+        print(e.diagnostic.render(src, str(path)), file=sys.stderr)
+        return src, None, 2
+
+
+def _report(r: CheckResult, src: str, path: Path) -> None:
+    if r.diagnostics:
+        print(r.render(src, str(path)), file=sys.stderr)
+        print(file=sys.stderr)
+    n_err, n_warn = len(r.errors), len(r.diagnostics) - len(r.errors)
+    if r.ok:
+        line = f"{path}: no look-ahead"
+        if r.assumptions:
+            line += f", given {len(r.assumptions)} stated assumption(s)"
+        print(line + (f" ({n_warn} warning(s))" if n_warn else ""))
+        for a in r.assumptions:
+            print(f"  assumes: {a}")
+    else:
+        print(f"{path}: {n_err} error(s), {n_warn} warning(s)", file=sys.stderr)
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    worst = 0
+    for p in args.files:
+        src, s, code = _load(Path(p))
+        if s is None:
+            worst = max(worst, code)
+            continue
+        r = check(s)
+        _report(r, src, Path(p))
+        if not r.ok:
+            worst = max(worst, 1)
+    return worst
+
+
+def cmd_explain(args: argparse.Namespace) -> int:
+    path = Path(args.file)
+    src, s, code = _load(path)
+    if s is None:
+        return code
+    r = check(s)
+    print(f"strategy {s.name}")
+    if r.params:
+        print("\nparams")
+        for k, v in r.params.items():
+            print(f"  {k} = {v:g}" if isinstance(v, float) else f"  {k} = {v}")
+    if r.signal_stamps:
+        print("\nsignals (known at)")
+        width = max(len(n) for n in r.signal_stamps)
+        for sig in s.of_type(A.Signal):
+            st = r.signal_stamps.get(sig.name)
+            declared = f"   declared @{sig.declared}" if sig.declared is not None else ""
+            print(f"  {sig.name:<{width}}  {st}{declared}")
+    print("\nrules")
+    for info in r.rules:
+        ok = "ok " if info.stamp.known_strictly_before(info.event.stamp) else "LEAK"
+        what = info.rule.action.replace("_", " ")
+        print(f"  [{ok}] {what:<11} uses data known at {info.stamp}, trades at {info.event.stamp}")
+        print(f"         {A.pretty(info.rule.cond)}")
+    if r.assumptions:
+        print("\nassumptions")
+        for a in r.assumptions:
+            print(f"  {a}")
+    print()
+    _report(r, src, path)
+    return 0 if r.ok else 1
+
+
+def cmd_data_download(args: argparse.Namespace) -> int:
+    import polars as pl
+
+    from nick.data import nifty
+
+    symbols = args.symbols.split(",") if args.symbols else nifty.fetch_constituents()
+    changes = pl.read_csv(args.changes, try_parse_dates=True) if args.changes else None
+    ds = nifty.download(symbols, date.fromisoformat(args.start), changes=changes)
+    issues = nifty.validate(ds.prices) if not ds.prices.is_empty() else []
+    ds.meta["issues"] = [f"{i.symbol} {i.date}: {i.problem}" for i in issues]
+    nifty.save(ds, Path(args.out))
+    print(
+        f"saved {ds.prices.height} rows for {ds.prices['symbol'].n_unique() if ds.prices.height else 0} symbols to {args.out}"
+    )
+    print(
+        f"{ds.actions.height} corporate actions, {len(issues)} data issue(s), {len(ds.meta['failed'])} failed download(s)"
+    )
+    if not ds.point_in_time_membership:
+        print(
+            "membership: today's list only (strategies must use `allow survivorship` until history is added)"
+        )
+    return 0
+
+
+def cmd_data_check(args: argparse.Namespace) -> int:
+    from nick.data import nifty
+
+    ds = nifty.load(Path(args.path))
+    issues = nifty.validate(ds.prices)
+    print(
+        f"{ds.prices.height} rows, {ds.prices['symbol'].n_unique()} symbols, "
+        f"{ds.prices['date'].min()!s} to {ds.prices['date'].max()!s}"
+    )
+    print(
+        f"downloaded {ds.meta.get('downloaded_at')}, point-in-time membership: {ds.point_in_time_membership}"
+    )
+    for i in issues[:50]:
+        print(f"  {i.symbol} {i.date}: {i.problem}")
+    if len(issues) > 50:
+        print(f"  ... and {len(issues) - 50} more")
+    return 0 if not issues else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="nick", description="NICK: No Information from Coming Knowledge"
+    )
+    ap.add_argument("--version", action="version", version=f"nick {__version__}")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    c = sub.add_parser("check", help="type-check strategies for look-ahead")
+    c.add_argument("files", nargs="+")
+    c.set_defaults(fn=cmd_check)
+
+    e = sub.add_parser("explain", help="show when every signal is known and when every rule trades")
+    e.add_argument("file")
+    e.set_defaults(fn=cmd_explain)
+
+    d = sub.add_parser("data", help="download and inspect market data")
+    dsub = d.add_subparsers(dest="data_cmd", required=True)
+    dl = dsub.add_parser("download", help="download NIFTY 50 daily data")
+    dl.add_argument("--out", default="data/nifty50")
+    dl.add_argument("--start", default="2010-01-01")
+    dl.add_argument("--symbols", help="comma-separated, default: current NIFTY 50")
+    dl.add_argument(
+        "--changes", help="CSV of index changes (date,added,removed) for point-in-time membership"
+    )
+    dl.set_defaults(fn=cmd_data_download)
+    dc = dsub.add_parser("check", help="validate a downloaded dataset")
+    dc.add_argument("path", nargs="?", default="data/nifty50")
+    dc.set_defaults(fn=cmd_data_check)
+
+    args = ap.parse_args(argv)
+    return int(args.fn(args))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

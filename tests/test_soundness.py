@@ -107,7 +107,6 @@ def strategies(draw):
         name = f"s{i}"
         expr = draw(num_expr(scope, 2))
         if draw(st.integers(0, 4)) == 0:
-            # a self-referential signal that steps back at least one bar
             k = draw(st.integers(1, 2))
             expr = A.Binary(
                 "+",
@@ -166,6 +165,5 @@ def test_accepted_strategies_never_leak(s: A.Strategy, seed: int) -> None:
 
 
 def test_generator_reaches_every_timing_rule() -> None:
-    # Guard against a generator that silently stops producing some built-ins.
     timings = {b.timing for b in BUILTINS.values()}
     assert timings == set(Timing)

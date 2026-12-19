@@ -9,7 +9,6 @@ from nick.ast import Span
 
 
 class Code(enum.Enum):
-    # look-ahead
     E001 = "used before it is known"
     E002 = "reads the future"
     E003 = "full-sample statistic"
@@ -21,7 +20,6 @@ class Code(enum.Enum):
     E009 = "signal depends on itself on the same bar"
     E010 = "back-fill from the future"
     E011 = "resample labels a period before it ends"
-    # static
     E100 = "unknown name"
     E101 = "wrong number or kind of arguments"
     E102 = "type mismatch"
@@ -98,7 +96,6 @@ class DiagnosticBag:
     items: list[Diagnostic] = field(default_factory=list)
 
     def add(self, d: Diagnostic) -> None:
-        # The same root cause reached through several paths is reported once.
         key = (d.code, d.span, d.message)
         if any((x.code, x.span, x.message) == key for x in self.items):
             return

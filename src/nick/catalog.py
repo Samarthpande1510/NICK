@@ -47,8 +47,8 @@ MARKET_FIELDS: dict[str, MarketField] = {
 
 class Role(enum.Enum):
     VALUE = "value"
-    EVENT_TIME = "event time"  # what period the row describes (e.g. fiscal quarter end)
-    PUBLICATION_TIME = "publication time"  # when the row became public
+    EVENT_TIME = "event time"
+    PUBLICATION_TIME = "publication time"
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,7 +104,6 @@ DATASETS: dict[str, Dataset] = {
     ]
 }
 
-# a row published on day d may come out after the close, so post-close of d
 PUBLICATION_PHASE = Phase.POST_CLOSE
 
 
@@ -115,14 +114,11 @@ class UniverseInfo:
     doc: str
 
 
-# index changes are announced in advance
 MEMBERSHIP_STAMP = Avail.at(0, Phase.PRE_OPEN)
 
 
 @dataclass(frozen=True)
 class Environment:
-    """Everything outside the strategy that the checker needs. Tests swap it."""
-
     fields: dict[str, MarketField] = field(default_factory=lambda: dict(MARKET_FIELDS))
     datasets: dict[str, Dataset] = field(default_factory=lambda: dict(DATASETS))
     universes: dict[str, UniverseInfo] = field(

@@ -26,7 +26,6 @@ _VALUE_COLS = (
 
 PRICE_FIELDS = ("open", "high", "low", "close", "volume", "vwap")
 
-# When each market field becomes known within its bar.
 FIELD_PHASE: dict[str, Phase] = {
     "open": Phase.OPEN,
     "high": Phase.CLOSE,
@@ -39,19 +38,15 @@ FIELD_PHASE: dict[str, Phase] = {
 
 @dataclass(frozen=True)
 class Filing:
-    """One row of an outside dataset, e.g. one quarterly result as published."""
-
     symbol: int
-    period: int  # which period the row describes (e.g. quarter number)
-    pub_bar: int  # bar on which it was published (known after that bar's close)
+    period: int
+    pub_bar: int
     values: dict[str, float]
-    period_end_bar: int = -1  # last bar of the period the row describes (event time)
+    period_end_bar: int = -1
 
 
 @dataclass(frozen=True)
 class Action:
-    """A corporate action: on ``ex_bar`` prices drop by ``ratio`` (2.0 for a 2:1 split)."""
-
     symbol: int
     ex_bar: int
     ratio: float
@@ -61,8 +56,8 @@ class Action:
 class Panel:
     dates: list[date]
     symbols: list[str]
-    fields: dict[str, FloatArr]  # each (T, S), raw (unadjusted) prices
-    member: BoolArr  # (T, S): point-in-time index membership
+    fields: dict[str, FloatArr]
+    member: BoolArr
     filings: dict[str, list[Filing]] = field(default_factory=dict)
     actions: list[Action] = field(default_factory=list)
 
@@ -101,7 +96,6 @@ def random_panel(
     with_actions: bool = True,
     gaps: float = 0.03,
 ) -> Panel:
-    """A small synthetic panel for tests. Business days only; prices are positive."""
     import datetime as dt
 
     dates: list[date] = []
@@ -117,7 +111,6 @@ def random_panel(
     low = np.minimum(open_, close) * (1 - np.abs(rng.normal(0, 0.005, size=(T, S))))
     vol = rng.integers(1_000, 100_000, size=(T, S)).astype(np.float64)
     vwap = (high + low + close) / 3
-    # missing bars (halts)
     hole = rng.random((T, S)) < gaps
     for arr in (open_, high, low, close, vol, vwap):
         arr[hole] = np.nan
@@ -130,7 +123,6 @@ def random_panel(
                 end = q * 15
                 pub = end + int(rng.integers(1, 10))
                 if pub < T and rng.random() < 0.3:
-                    # a restatement of the same period, published later
                     re_pub = pub + int(rng.integers(1, 20))
                     if re_pub < T:
                         rows.append(

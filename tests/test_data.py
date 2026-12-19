@@ -1,0 +1,138 @@
+from datetime import date, timedelta
+
+import numpy as np
+import polars as pl
+import pytest
+
+from nick.data.adjust import (
+    CorporateAction,
+    back_adjusted,
+    cumulative_factor,
+    pit_window,
+    unadjust_splits,
+)
+from nick.data.nifty import (
+    Dataset,
+    load,
+    membership_from_changes,
+    parse_constituents,
+    save,
+    to_panel,
+    validate,
+)
+
+D = [date(2024, 1, 1) + timedelta(days=i) for i in range(6)]
+
+
+def test_unadjust_splits_restores_traded_prices():
+    yahoo = np.array([50.0, 51, 52, 53, 54, 55])
+    raw = unadjust_splits(yahoo, D, [(D[3], 2.0)])
+    assert raw.tolist() == [100, 102, 104, 53, 54, 55]
+
+
+def test_factor_only_uses_past_actions():
+    raw = np.array([100.0, 102, 104, 53, 54, 55])
+    c = cumulative_factor(raw, D, [CorporateAction("X", D[3], "split", 2.0)])
+    assert c.tolist() == [1, 1, 1, 2, 2, 2]
+    assert pit_window(raw, c, 2, 3).tolist() == [100, 102, 104]
+    assert pit_window(raw, c, 4, 3).tolist() == [52, 53, 54]
+
+
+def test_back_adjusted_differs_from_point_in_time():
+    raw = np.array([100.0, 102, 104, 53, 54, 55])
+    c = cumulative_factor(raw, D, [CorporateAction("X", D[3], "split", 2.0)])
+    assert back_adjusted(raw, c)[0] == 50
+    assert pit_window(raw, c, 0, 1)[0] == 100
+
+
+def test_dividend_ratio_uses_previous_close():
+    raw = np.array([100.0, 100, 98, 98, 98, 98])
+    c = cumulative_factor(raw, D, [CorporateAction("X", D[2], "dividend", 2.0)])
+    assert c[2] == pytest.approx(100 / 98)
+    assert c[1] == 1
+    assert (
+        cumulative_factor(
+            raw, D, [CorporateAction("X", D[2], "dividend", 2.0)], total_return=False
+        )[2]
+        == 1
+    )
+
+
+def test_action_on_holiday_applies_next_bar():
+    dates = [D[0], D[1], D[3]]
+    c = cumulative_factor(
+        np.array([10.0, 10, 5]), dates, [CorporateAction("X", D[2], "split", 2.0)]
+    )
+    assert c.tolist() == [1, 1, 2]
+
+
+def test_parse_constituents():
+    text = "Company Name,Industry,Symbol,Series,ISIN Code\nA Ltd,X,AAA,EQ,1\nB Ltd,Y,BBB,EQ,2\n"
+    assert parse_constituents(text) == ["AAA", "BBB"]
+
+
+def test_membership_from_changes():
+    changes = pl.DataFrame(
+        {"date": [date(2020, 1, 1), date(2022, 1, 1)], "added": ["C", "D"], "removed": ["A", "C"]}
+    )
+    m = membership_from_changes(["B", "D"], changes, date(2015, 1, 1))
+    got = {(r["symbol"], r["start"], r["end"]) for r in m.iter_rows(named=True)}
+    assert got == {
+        ("A", date(2015, 1, 1), date(2020, 1, 1)),
+        ("B", date(2015, 1, 1), None),
+        ("C", date(2020, 1, 1), date(2022, 1, 1)),
+        ("D", date(2022, 1, 1), None),
+    }
+
+
+def _ds() -> Dataset:
+    prices = pl.DataFrame(
+        {
+            "date": D[:3] * 2,
+            "symbol": ["A"] * 3 + ["B"] * 3,
+            "open": [10.0, 11, 12, 20, 21, 10],
+            "high": [11.0, 12, 13, 21, 22, 11],
+            "low": [9.0, 10, 11, 19, 20, 9],
+            "close": [10.5, 11.5, 12.5, 20.5, 21.5, 10.5],
+            "volume": [100.0, 200, 300, 400, 500, 600],
+        }
+    )
+    actions = pl.DataFrame(
+        {"symbol": ["B"], "ex_date": [D[2]], "kind": ["split"], "value": [2.0]},
+        schema={"symbol": pl.Utf8, "ex_date": pl.Date, "kind": pl.Utf8, "value": pl.Float64},
+    )
+    mem = pl.DataFrame(
+        {"symbol": ["A", "B"], "start": [D[0], D[1]], "end": [None, None]},
+        schema={"symbol": pl.Utf8, "start": pl.Date, "end": pl.Date},
+    )
+    return Dataset(prices, actions, mem, {"membership_point_in_time": True})
+
+
+def test_validate_flags_bad_rows_without_dropping():
+    ds = _ds()
+    bad = ds.prices.with_columns(
+        pl.when((pl.col("symbol") == "A") & (pl.col("date") == D[1]))
+        .then(5.0)
+        .otherwise(pl.col("high"))
+        .alias("high")
+    )
+    issues = validate(bad)
+    assert any(i.problem == "high below open/close" and i.symbol == "A" for i in issues)
+    assert any("moved" in i.problem and i.symbol == "B" for i in issues)
+    assert bad.height == 6
+
+
+def test_save_load_roundtrip(tmp_path):
+    ds = _ds()
+    save(ds, tmp_path)
+    back = load(tmp_path)
+    assert back.prices.equals(ds.prices)
+    assert back.point_in_time_membership
+
+
+def test_to_panel():
+    p = to_panel(_ds())
+    assert p.symbols == ["A", "B"] and p.T == 3
+    assert p.fields["close"][2, 1] == 10.5
+    assert p.member[:, 1].tolist() == [False, True, True]
+    assert len(p.actions) == 1 and p.actions[0].ex_bar == 2 and p.actions[0].ratio == 2.0

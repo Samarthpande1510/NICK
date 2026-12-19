@@ -8,8 +8,6 @@ from functools import total_ordering
 
 
 class Phase(enum.IntEnum):
-    """Events within one trading day, in the order they happen."""
-
     PRE_OPEN = 0
     OPEN = 1
     SESSION = 2
@@ -22,16 +20,14 @@ class Phase(enum.IntEnum):
 
 
 class _Kind(enum.IntEnum):
-    ALWAYS = 0  # bottom: known before any data exists (constants, parameters)
-    AT = 1  # known at a definite event relative to the current bar
-    NEVER = 2  # top: depends on data at the end of the sample
+    ALWAYS = 0
+    AT = 1
+    NEVER = 2
 
 
 @total_ordering
 @dataclass(frozen=True, slots=True)
 class Avail:
-    """An availability stamp. Use the constructors, not the fields."""
-
     kind: _Kind
     bar: int = 0
     phase: Phase = Phase.PRE_OPEN
@@ -43,7 +39,7 @@ class Avail:
     def _key(self) -> tuple[int, int, int]:
         if self.kind is _Kind.AT:
             return (1, self.bar, int(self.phase))
-        return (int(self.kind) * 2, 0, 0)  # ALWAYS -> (0,..), NEVER -> (4,..)
+        return (int(self.kind) * 2, 0, 0)
 
     def __lt__(self, other: object) -> bool:
         if not isinstance(other, Avail):
@@ -51,11 +47,9 @@ class Avail:
         return self._key() < other._key()
 
     def join(self, other: Avail) -> Avail:
-        """Least upper bound: the later of the two."""
         return max(self, other)
 
     def shift(self, bars: int) -> Avail:
-        """Move the stamp by `bars` (x[k] is shift(-k))."""
         if self.kind is not _Kind.AT:
             return self
         return Avail(_Kind.AT, self.bar + bars, self.phase)
@@ -69,7 +63,6 @@ class Avail:
         return self.kind is _Kind.ALWAYS
 
     def known_strictly_before(self, event: Avail) -> bool:
-        """The decision rule: a trade executing at ``event`` may use this value."""
         return self < event
 
     def __str__(self) -> str:
@@ -101,8 +94,6 @@ def join_all(stamps: list[Avail] | tuple[Avail, ...]) -> Avail:
 
 
 class ExecEvent(enum.Enum):
-    """When a trade decided on bar t is executed."""
-
     OPEN = ("open", Avail.at(0, Phase.OPEN))
     CLOSE = ("close", Avail.at(0, Phase.CLOSE))
     NEXT_OPEN = ("next_open", Avail.at(1, Phase.OPEN))
@@ -120,7 +111,6 @@ class ExecEvent(enum.Enum):
         raise KeyError(word)
 
 
-# names allowed after @ in annotations
 ANNOTATION_NAMES: dict[str, Avail] = {
     "const": ALWAYS,
     "pre_open": Avail.at(0, Phase.PRE_OPEN),

@@ -15,7 +15,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-data = ["yfinance>=0.2.50", "pyarrow>=15"]
+data = [
+    "yfinance>=0.2.50",
+    "pyarrow>=15",
+    "pandas>=3.1.2",
+]
 
 [project.scripts]
 nick = "nick.cli:main"
@@ -51,5 +55,5 @@ files = ["src/nick"]
 
 [[tool.mypy.overrides]]
 # numpy stubs are too strict for the reference evaluator's array code
-module = ["nick.evaluator", "nick.oracle", "nick.panel"]
+module = ["nick.evaluator", "nick.oracle", "nick.panel", "nick.data.adjust"]
 disable_error_code = ["no-any-return", "assignment", "arg-type", "operator", "index", "misc", "return-value", "union-attr", "call-overload"]

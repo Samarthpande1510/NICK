@@ -18,10 +18,8 @@ Vec = FloatArr
 
 @dataclass
 class Decisions:
-    """For each rule, a (T, S) array: 1.0 where the rule fires on bar t."""
-
     rules: list[FloatArr]
-    size: FloatArr | None  # (T, S) volatility for inverse_vol, if used
+    size: FloatArr | None
 
 
 class EvalError(Exception):
@@ -72,7 +70,6 @@ class Evaluator:
             return np.zeros(self.S)
         if self.pit_universe:
             return self.p.member[t].astype(np.float64)
-        # Today's list: whoever is a member on the last bar, for every date.
         return self.p.member[self.T - 1].astype(np.float64)
 
     def value(self, e: A.Expr, t: int) -> Vec:
@@ -162,7 +159,6 @@ class Evaluator:
         raise EvalError(f"unknown name {i}")
 
     def _adjustment_factors(self) -> FloatArr:
-        """For back-adjusted prices: product of the ratios of all actions *after* bar t."""
         f = np.ones((self.T, self.S))
         for a in self.p.actions:
             if 0 <= a.ex_bar < self.T:
@@ -178,7 +174,6 @@ class Evaluator:
         lag = d.known_at.lag_bars if d.known_at else 0
         rows = self.p.filings.get(d.source, [])
         out = np.full((self.T, self.S), math.nan)
-        # joining on an event-time column (or none) shows rows at period end, the E007 bug
         by_pub = (
             d.known_at is not None and ds.columns.get(d.known_at.column) is Role.PUBLICATION_TIME
         )
@@ -187,7 +182,6 @@ class Evaluator:
             return r.pub_bar if by_pub else r.period_end_bar
 
         if ds.point_in_time:
-            # At bar t: the most recently available row with when(row) <= t - lag.
             for s in range(self.S):
                 mine = sorted(
                     (r for r in rows if r.symbol == s), key=lambda r: (when(r), r.pub_bar)
@@ -197,7 +191,6 @@ class Evaluator:
                     if vals:
                         out[t, s] = vals[-1].values[d.field_name]
         else:
-            # revised data: a period shows its final (restated) value from its first release
             for s in range(self.S):
                 mine = [r for r in rows if r.symbol == s]
                 final: dict[int, float] = {}
@@ -211,7 +204,6 @@ class Evaluator:
         return out
 
     def _window(self, x: A.Expr, t: int, lo: int, hi: int) -> FloatArr | None:
-        """Values of x at bars t+lo .. t+hi (inclusive), shape (n, S); None if any bar is outside."""
         if t + lo < 0 or t + hi >= self.T:
             return None
         return np.stack([self.value(x, u) for u in range(t + lo, t + hi + 1)])
@@ -289,7 +281,7 @@ class Evaluator:
                     sd = w.std(axis=0, ddof=1) if n > 1 else nan.copy()
                     cur = self.value(args[0], t)
                     r = np.where(sd > 0, (cur - w.mean(axis=0)) / sd, math.nan)
-                else:  # rolling_rank
+                else:
                     cur = self.value(args[0], t)
                     r = (w <= cur).mean(axis=0)
                 return np.where(bad, math.nan, r)
@@ -437,7 +429,6 @@ class Evaluator:
     def _incremental(
         self, tag: tuple[object, ...], t: int, step: Callable[[int, Vec | None], Vec]
     ) -> Vec:
-        """Recursive filter computed only up to bar t (safe inside self-referential signals)."""
         state = self._series.setdefault(tag, [])
         while len(state) <= t:
             u = len(state)
@@ -459,7 +450,6 @@ class Evaluator:
         a = 1.0 / n
 
         def step(u: int, prev: Vec | None) -> Vec:
-            # state row = [gain..., loss...] packed side by side
             if u == 0:
                 return np.full(2 * self.S, math.nan)
             assert prev is not None
@@ -503,7 +493,6 @@ class Evaluator:
         if align == "start":
             bars = [u for u in range(self.T) if pid[u] == pid[t]]
             return agg(bars)
-        # align="end": last finished period (the trading calendar is known in advance)
         ends_here = t == self.T - 1 or pid[t + 1] != pid[t]
         target = pid[t] if ends_here else None
         if target is None:

@@ -763,6 +763,7 @@ dependencies = [
 
 [package.optional-dependencies]
 data = [
+    { name = "pandas" },
     { name = "pyarrow" },
     { name = "yfinance" },
 ]
@@ -780,6 +781,7 @@ dev = [
 requires-dist = [
     { name = "lark", specifier = ">=1.2" },
     { name = "numpy", specifier = ">=1.26" },
+    { name = "pandas", marker = "extra == 'data'", specifier = ">=3.1.2" },
     { name = "polars", specifier = ">=1.0" },
     { name = "pyarrow", marker = "extra == 'data'", specifier = ">=15" },
     { name = "yfinance", marker = "extra == 'data'", specifier = ">=0.2.50" },
