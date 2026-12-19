@@ -33,3 +33,9 @@ def test_explain(capsys):
     out = capsys.readouterr().out
     assert "fast_ma  close of t" in out
     assert "[ok ] enter long" in out
+
+
+def test_run(capsys):
+    assert main(["run", str(CORPUS / "clean/c01_sma_cross.nick")]) == 0
+    assert "milestone 2" in capsys.readouterr().out
+    assert main(["run", str(CORPUS / "leaky/l02_future_function.nick")]) == 1

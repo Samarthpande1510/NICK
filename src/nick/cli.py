@@ -1,4 +1,4 @@
-"""Command line: nick check | explain | data."""
+"""Command line: nk check | explain | run | data."""
 
 from __future__ import annotations
 
@@ -85,6 +85,13 @@ def cmd_explain(args: argparse.Namespace) -> int:
     return 0 if r.ok else 1
 
 
+def cmd_run(args: argparse.Namespace) -> int:
+    code = cmd_explain(argparse.Namespace(file=args.file))
+    if code == 0:
+        print("\nbacktest engine: coming in milestone 2; this run only checked the strategy")
+    return code
+
+
 def cmd_data_download(args: argparse.Namespace) -> int:
     import polars as pl
 
@@ -130,9 +137,9 @@ def cmd_data_check(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="nick", description="NICK: No Information from Coming Knowledge"
+        prog="nk", description="NICK: No Information from Coming Knowledge"
     )
-    ap.add_argument("--version", action="version", version=f"nick {__version__}")
+    ap.add_argument("--version", action="version", version=f"nk {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     c = sub.add_parser("check", help="type-check strategies for look-ahead")
@@ -142,6 +149,10 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("explain", help="show when every signal is known and when every rule trades")
     e.add_argument("file")
     e.set_defaults(fn=cmd_explain)
+
+    r = sub.add_parser("run", help="check a strategy and run it")
+    r.add_argument("file")
+    r.set_defaults(fn=cmd_run)
 
     d = sub.add_parser("data", help="download and inspect market data")
     dsub = d.add_subparsers(dest="data_cmd", required=True)

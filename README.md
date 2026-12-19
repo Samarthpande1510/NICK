@@ -50,20 +50,24 @@ It stays precise where a blunter checker would not: `future(close, 1)[1]` is tod
 ## Install
 
 ```
-uv sync                 # language and tests
-uv sync --extra data    # adds yfinance for downloading data
+uv tool install --python 3.12 ".[data]"   # puts `nk` on your PATH
 ```
+
+For development, `uv sync --python 3.12 --extra data` and prefix commands with `uv run`.
+
+Strategy files use the `.nick` extension.
 
 ## Use
 
 ```
-uv run nick check corpus/clean/c01_sma_cross.nick
-uv run nick explain corpus/clean/c16_breakout.nick
-uv run nick data download --start 2010-01-01      # NIFTY 50 daily, into data/nifty50
-uv run nick data check
+nk check corpus/clean/c01_sma_cross.nick
+nk run corpus/clean/c01_sma_cross.nick
+nk explain corpus/clean/c16_breakout.nick
+nk data download --start 2010-01-01      # NIFTY 50 daily, into data/nifty50
+nk data check
 ```
 
-`nick explain` prints when every signal is known and when every rule trades:
+`nk explain` prints when every signal is known and when every rule trades:
 
 ```
 signals (known at)

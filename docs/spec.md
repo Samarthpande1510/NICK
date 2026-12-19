@@ -22,7 +22,7 @@ size inverse_vol(vol, max_positions = 10)
 cost 0.1%
 ```
 
-`nick check sma_cross.nick` accepts it. `nick explain sma_cross.nick` prints when each signal is known and when each rule trades.
+`nk check sma_cross.nick` accepts it. `nk explain sma_cross.nick` prints when each signal is known and when each rule trades.
 
 ## 2. Lexical structure
 
@@ -198,7 +198,7 @@ Sizing functions, valid only in `size`: `equal_weight(max_positions = n)` and `i
 
 The reference evaluator (`nick.evaluator`) defines what every construct computes, one bar at a time. A strategy is **look-ahead free** if, for every bar t and every rule executing at E, changing any datum that is not known strictly before E(t) leaves the rule's decision at t unchanged (Fonseca's non-interference definition).
 
-The claim NICK makes is: if `nick check` accepts a strategy, it is look-ahead free, **given** that the data's own timestamps are correct (prices belong to the bar they are stamped with, publication dates are true publication dates, index changes are dated correctly) and that the trading calendar is known in advance.
+The claim NICK makes is: if `nk check` accepts a strategy, it is look-ahead free, **given** that the data's own timestamps are correct (prices belong to the bar they are stamped with, publication dates are true publication dates, index changes are dated correctly) and that the trading calendar is known in advance.
 
 This is tested, not proved, in milestone 1:
 
@@ -209,7 +209,7 @@ A machine-checked proof is future work.
 
 ## 10. Data
 
-`nick data download` fetches NIFTY 50 daily data from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes the adjustment and stores raw prices plus a dated table of splits and dividends. Windows are adjusted point-in-time: the window seen from bar t is adjusted only for actions with ex-date at or before t (Tu, Xiang and Huang 2026 show why back-adjustment leaks). Index membership is point-in-time only if a file of dated index changes is supplied; otherwise strategies must say `allow survivorship`.
+`nk data download` fetches NIFTY 50 daily data from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes the adjustment and stores raw prices plus a dated table of splits and dividends. Windows are adjusted point-in-time: the window seen from bar t is adjusted only for actions with ex-date at or before t (Tu, Xiang and Huang 2026 show why back-adjustment leaks). Index membership is point-in-time only if a file of dated index changes is supplied; otherwise strategies must say `allow survivorship`.
 
 ## References
 

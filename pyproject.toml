@@ -22,6 +22,7 @@ data = [
 ]
 
 [project.scripts]
+nk = "nick.cli:main"
 nick = "nick.cli:main"
 
 [dependency-groups]
