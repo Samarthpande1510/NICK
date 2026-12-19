@@ -105,7 +105,7 @@ def download(
             print(f"[{i}/{len(symbols)}] {s}", flush=True)
         try:
             df, acts = _from_yahoo(s, start, end)
-        except Exception as e:
+        except (OSError, ValueError, KeyError, RuntimeError) as e:
             failed.append(f"{s}: {e}")
             continue
         if df.is_empty():
