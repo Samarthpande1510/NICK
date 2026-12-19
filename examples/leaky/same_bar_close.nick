@@ -1,0 +1,9 @@
+strategy same_bar_close
+universe NIFTY50_PIT
+
+signal s = close > sma(close, 20)
+
+entry long when s execute at close
+exit when not s execute at close
+size equal_weight(max_positions = 10)
+cost 0.1%

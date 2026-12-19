@@ -1,0 +1,305 @@
+"""Parse NICK source text (syntax option E) into the AST in :mod:`nick.ast`."""
+
+from __future__ import annotations
+
+from functools import cache
+from importlib.resources import files
+from typing import Any
+
+from lark import Lark, Token, Transformer, Tree, v_args
+from lark.exceptions import UnexpectedCharacters, UnexpectedEOF, UnexpectedInput, UnexpectedToken
+
+from nick import ast as A
+from nick.avail import ANNOTATION_NAMES, ExecEvent
+from nick.diagnostics import Code, Diagnostic
+
+
+class ParseError(Exception):
+    def __init__(self, diagnostic: Diagnostic) -> None:
+        super().__init__(diagnostic.message)
+        self.diagnostic = diagnostic
+
+
+@cache
+def _parser() -> Lark:
+    grammar = files("nick").joinpath("nick.lark").read_text(encoding="utf-8")
+    return Lark(grammar, parser="lalr", propagate_positions=True, maybe_placeholders=True)
+
+
+def _span_tok(t: Token) -> A.Span:
+    return A.Span(t.line or 0, t.column or 0, t.end_line or 0, t.end_column or 0)
+
+
+def _span_meta(meta: Any) -> A.Span:
+    if getattr(meta, "empty", True):
+        return A.NOSPAN
+    return A.Span(meta.line, meta.column, meta.end_line, meta.end_column)
+
+
+class _Execute:
+    def __init__(self, event: ExecEvent, span: A.Span) -> None:
+        self.event = event
+        self.span = span
+
+
+class _KnownAt:
+    def __init__(self, k: A.KnownAt) -> None:
+        self.k = k
+
+
+@v_args(meta=True)
+class _ToAst(Transformer[Token, A.Strategy]):
+    # -- expressions -------------------------------------------------------------
+    def number(self, meta: Any, c: list[Token]) -> A.Expr:
+        return A.Num(float(c[0]), _span_tok(c[0]))
+
+    def true(self, meta: Any, c: list[Any]) -> A.Expr:
+        return A.Bool(True, _span_meta(meta))
+
+    def false(self, meta: Any, c: list[Any]) -> A.Expr:
+        return A.Bool(False, _span_meta(meta))
+
+    def string(self, meta: Any, c: list[Token]) -> A.Expr:
+        return A.Str(str(c[0])[1:-1], _span_tok(c[0]))
+
+    def name(self, meta: Any, c: list[Token]) -> A.Expr:
+        return A.Name(str(c[0]), _span_tok(c[0]))
+
+    def lag(self, meta: Any, c: list[Any]) -> A.Expr:
+        return A.Lag(c[0], c[1], _span_meta(meta))
+
+    def neg(self, meta: Any, c: list[Any]) -> A.Expr:
+        x = c[0]
+        if isinstance(x, A.Num):
+            return A.Num(-x.value, _span_meta(meta))
+        return A.Unary("-", x, _span_meta(meta))
+
+    def not_(self, meta: Any, c: list[Any]) -> A.Expr:
+        return A.Unary("not", c[0], _span_meta(meta))
+
+    def _fold(self, meta: Any, c: list[Any]) -> A.Expr:
+        out: A.Expr = c[0]
+        i = 1
+        while i < len(c):
+            op, rhs = c[i], c[i + 1]
+            out = A.Binary(str(op), out, rhs, out.span.merge(rhs.span))
+            i += 2
+        return out
+
+    def _fold_kw(self, op: str, meta: Any, c: list[Any]) -> A.Expr:
+        out: A.Expr = c[0]
+        for rhs in c[1:]:
+            out = A.Binary(op, out, rhs, out.span.merge(rhs.span))
+        return out
+
+    def or_expr(self, meta: Any, c: list[Any]) -> A.Expr:
+        return self._fold_kw("or", meta, c)
+
+    def and_expr(self, meta: Any, c: list[Any]) -> A.Expr:
+        return self._fold_kw("and", meta, c)
+
+    def cmp_expr(self, meta: Any, c: list[Any]) -> A.Expr:
+        return self._fold(meta, c)
+
+    def sum_expr(self, meta: Any, c: list[Any]) -> A.Expr:
+        return self._fold(meta, c)
+
+    def product(self, meta: Any, c: list[Any]) -> A.Expr:
+        return self._fold(meta, c)
+
+    def kwarg(self, meta: Any, c: list[Any]) -> tuple[str, A.Expr]:
+        return (str(c[0]), c[1])
+
+    def arguments(self, meta: Any, c: list[Any]) -> list[Any]:
+        return list(c)
+
+    def call(self, meta: Any, c: list[Any]) -> A.Expr:
+        fn = str(c[0])
+        raw = c[1] or []
+        args: list[A.Expr] = []
+        kwargs: list[tuple[str, A.Expr]] = []
+        for a in raw:
+            if isinstance(a, tuple):
+                kwargs.append(a)
+            else:
+                if kwargs:
+                    raise _Positional(a)
+                args.append(a)
+        span = _span_meta(meta)
+        if fn == "if" and len(args) == 3 and not kwargs:
+            return A.Cond(args[0], args[1], args[2], span)
+        return A.Call(fn, tuple(args), tuple(kwargs), span)
+
+    # -- declarations --------------------------------------------------------------
+    def universe(self, meta: Any, c: list[Token]) -> A.Decl:
+        return A.Universe(str(c[0]), _span_meta(meta))
+
+    def param(self, meta: Any, c: list[Any]) -> A.Param:
+        return A.Param(str(c[0]), c[2], str(c[1]) if c[1] is not None else None, _span_meta(meta))
+
+    def params(self, meta: Any, c: list[A.Param]) -> list[A.Param]:
+        return list(c)
+
+    def allow(self, meta: Any, c: list[Token]) -> A.Decl:
+        return A.Allow(str(c[0]), _span_meta(meta))
+
+    def known_at(self, meta: Any, c: list[Any]) -> _KnownAt:
+        lag = int(c[1]) if c[1] is not None else 0
+        return _KnownAt(A.KnownAt(str(c[0]), lag, _span_meta(meta)))
+
+    def data(self, meta: Any, c: list[Any]) -> A.Decl:
+        k = c[3].k if c[3] is not None else None
+        return A.Data(str(c[0]), str(c[1]), str(c[2]), k, _span_meta(meta))
+
+    def annotation(self, meta: Any, c: list[Any]) -> tuple[Token, int, A.Span]:
+        lag = int(c[1]) if c[1] is not None else 0
+        return (c[0], lag, _span_meta(meta))
+
+    def signal(self, meta: Any, c: list[Any]) -> A.Decl:
+        name, ann, expr = str(c[0]), c[1], c[2]
+        declared = None
+        dspan = A.NOSPAN
+        if ann is not None:
+            tok, lag, dspan = ann
+            base = ANNOTATION_NAMES.get(str(tok))
+            if base is None:
+                raise _BadAnnotation(tok)
+            declared = base.shift(-lag)
+        return A.Signal(name, expr, declared, dspan, _span_meta(meta))
+
+    def execute(self, meta: Any, c: list[Token]) -> _Execute:
+        return _Execute(ExecEvent.from_keyword(str(c[0])), _span_tok(c[0]))
+
+    def entry(self, meta: Any, c: list[Any]) -> A.Decl:
+        side, cond, ex = str(c[0]), c[1], c[2]
+        return A.Rule(f"enter_{side}", cond, ex.event, ex.span, _span_meta(meta))
+
+    def exit(self, meta: Any, c: list[Any]) -> A.Decl:
+        cond, ex = c[0], c[1]
+        return A.Rule("exit", cond, ex.event, ex.span, _span_meta(meta))
+
+    def rule(self, meta: Any, c: list[Any]) -> A.Decl:
+        r: A.Decl = c[0]
+        return r
+
+    def size(self, meta: Any, c: list[Any]) -> A.Decl:
+        return A.Size(c[0], _span_meta(meta))
+
+    def cost(self, meta: Any, c: list[Token]) -> A.Decl:
+        v = float(c[0])
+        frac = v / 100 if str(c[1]) == "%" else v / 10_000
+        return A.Cost(frac, _span_meta(meta))
+
+    def start(self, meta: Any, c: list[Any]) -> A.Strategy:
+        decls: list[A.Decl] = []
+        for d in c[1:]:
+            if isinstance(d, list):
+                decls.extend(d)
+            else:
+                decls.append(d)
+        return A.Strategy(str(c[0]), tuple(decls), _span_tok(c[0]))
+
+
+class _Positional(Exception):
+    def __init__(self, expr: A.Expr) -> None:
+        self.expr = expr
+
+
+class _BadAnnotation(Exception):
+    def __init__(self, tok: Token) -> None:
+        self.tok = tok
+
+
+_READABLE = {
+    "NAME": "a name",
+    "NUMBER": "a number",
+    "INT": "a whole number",
+    "STRING": "a string",
+    "EVENT": "an execution event (open, close, next_open, next_close)",
+    "SIDE": "long or short",
+    "PCT_UNIT": "% or bps",
+    "TYPE": "int, float or bool",
+    "CMP_OP": "a comparison",
+    "ADD_OP": "+ or -",
+    "MUL_OP": "* or /",
+    "LPAR": "(",
+    "RPAR": ")",
+    "LSQB": "[",
+    "RSQB": "]",
+    "COMMA": ",",
+    "EQUAL": "=",
+    "DOT": ".",
+    "COLON": ":",
+    "AT": "@",
+    "PLUS": "+",
+    "MINUS": "-",
+    "EXECUTE": "`execute at ...`",
+    "WHEN": "`when`",
+}
+
+
+def _expected(e: UnexpectedInput) -> str:
+    exp = sorted(getattr(e, "expected", None) or getattr(e, "allowed", None) or [])
+    words = []
+    for x in exp:
+        if x in _READABLE:
+            words.append(_READABLE[x])
+        elif x.isupper() and x.replace("_", "").isalpha():
+            words.append(f"`{x.lower()}`")
+        else:
+            words.append(x)
+    words = list(dict.fromkeys(words))
+    if not words:
+        return ""
+    if len(words) > 6:
+        return "expected " + ", ".join(words[:6]) + ", ..."
+    return "expected " + ", ".join(words)
+
+
+def parse(source: str) -> A.Strategy:
+    """Parse source text. Raises :class:`ParseError` carrying a diagnostic."""
+    try:
+        tree: Tree[Token] = _parser().parse(source)
+        return _ToAst().transform(tree)
+    except UnexpectedEOF as e:
+        lines = source.splitlines() or [""]
+        span = A.Span(len(lines), len(lines[-1]) + 1, len(lines), len(lines[-1]) + 2)
+        raise ParseError(
+            Diagnostic(Code.E106, "unexpected end of file", span, "here", help=_expected(e) or None)
+        ) from None
+    except UnexpectedToken as e:
+        tok = e.token
+        if tok.type == "$END":
+            lines = source.splitlines() or [""]
+            span = A.Span(len(lines), len(lines[-1]) + 1, len(lines), len(lines[-1]) + 2)
+            msg = "unexpected end of file"
+        else:
+            span = _span_tok(tok)
+            msg = f"unexpected `{tok}`"
+        raise ParseError(Diagnostic(Code.E106, msg, span, "here", help=_expected(e) or None)) from None
+    except UnexpectedCharacters as e:
+        span = A.Span(e.line, e.column, e.line, e.column + 1)
+        raise ParseError(
+            Diagnostic(Code.E106, f"unexpected character `{e.char}`", span, "here", help=_expected(e) or None)
+        ) from None
+    except Exception as e:  # errors raised inside the transformer
+        inner = getattr(e, "orig_exc", e)
+        if isinstance(inner, _Positional):
+            raise ParseError(
+                Diagnostic(
+                    Code.E101,
+                    "positional argument after a keyword argument",
+                    inner.expr.span,
+                    help="put positional arguments first",
+                )
+            ) from None
+        if isinstance(inner, _BadAnnotation):
+            raise ParseError(
+                Diagnostic(
+                    Code.E106,
+                    f"unknown availability `@{inner.tok}`",
+                    _span_tok(inner.tok),
+                    help="use one of: " + ", ".join("@" + n for n in ANNOTATION_NAMES),
+                )
+            ) from None
+        raise

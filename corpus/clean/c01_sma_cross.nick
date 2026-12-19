@@ -1,0 +1,14 @@
+# Moving-average crossover on NIFTY 50, trading at the next open.
+strategy sma_cross
+universe NIFTY50_PIT
+params fast = 20, slow = 50
+
+signal fast_ma @close = sma(close, fast)
+signal slow_ma @close = sma(close, slow)
+signal vol     @close = rolling_std(returns(close, 1), 20)
+
+entry long when crosses_above(fast_ma, slow_ma) execute at next_open
+exit       when crosses_below(fast_ma, slow_ma) execute at next_open
+
+size inverse_vol(vol, max_positions = 10)
+cost 0.1%
