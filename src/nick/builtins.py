@@ -85,7 +85,7 @@ _ALL: list[Builtin] = [
     Builtin("min", (S, S), Ty.NUM, Timing.POINTWISE, "Smaller of two values.", homogeneity=1),
     Builtin("max", (S, S), Ty.NUM, Timing.POINTWISE, "Larger of two values.", homogeneity=1),
     Builtin("clip", (S, C, C), Ty.NUM, Timing.POINTWISE, "Limit to [lo, hi]."),
-    Builtin("nz", (S, C), Ty.NUM, Timing.POINTWISE, "Replace a missing value with a constant."),
+    Builtin("nz", (S, S), Ty.NUM, Timing.POINTWISE, "Replace a missing value with another value."),
     Builtin(
         "ffill",
         (S,),

@@ -1,3 +1,4 @@
+# expect: ok
 # Moving-average crossover on NIFTY 50, trading at the next open.
 strategy sma_cross
 universe NIFTY50_PIT

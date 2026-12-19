@@ -1,0 +1,7 @@
+# expect: ok
+# Decide on bar t, trade at the close of t+1 using the open of t+1.
+strategy open_at_next_close
+universe NIFTY50_PIT
+entry long when future(open, 1) > close * 1.02 execute at next_close
+size equal_weight(max_positions = 10)
+cost 0.1%

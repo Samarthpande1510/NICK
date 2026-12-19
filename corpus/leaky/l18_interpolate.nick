@@ -1,0 +1,6 @@
+# expect: E010
+strategy interpolate
+universe NIFTY50_PIT
+entry long when interpolate(close) > close[1] execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

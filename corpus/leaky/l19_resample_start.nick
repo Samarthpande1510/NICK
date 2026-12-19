@@ -1,0 +1,8 @@
+# expect: E011
+# Weekly bars labelled at the start of the week, then forward-filled.
+strategy resample_start
+universe NIFTY50_PIT
+signal wk = resample(close, "W", "last", align = "start")
+entry long when close > wk execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

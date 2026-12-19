@@ -1,0 +1,8 @@
+# expect: ok
+strategy breakout
+universe NIFTY50_PIT
+signal hh @close[1] = rolling_max(high[1], 20)
+entry long when open > hh execute at close
+exit when bars_since(open > hh) > 10 execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

@@ -1,0 +1,8 @@
+# expect: E004
+# pandas rolling(..., center=True): half the window is in the future.
+strategy centered_window
+universe NIFTY50_PIT
+signal trend = sma(close, 21, center = true)
+entry long when close > trend execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

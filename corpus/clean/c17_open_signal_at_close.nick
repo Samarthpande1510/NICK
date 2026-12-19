@@ -1,9 +1,7 @@
-strategy same_bar_close
+# expect: ok
+strategy open_signal_at_close
 universe NIFTY50_PIT
-
-signal s = close > sma(close, 20)
-
+signal s @open = open > open[1]
 entry long when s execute at close
-exit when not s execute at close
 size equal_weight(max_positions = 10)
 cost 0.1%

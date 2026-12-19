@@ -1,0 +1,6 @@
+# expect: E011
+strategy monthly_start
+universe NIFTY50_PIT
+entry long when resample(volume, "M", "sum", align = "start") > sma(volume, 60) * 20 execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

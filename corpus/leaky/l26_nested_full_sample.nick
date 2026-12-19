@@ -1,0 +1,6 @@
+# expect: E003
+strategy nested_full_sample
+universe NIFTY50_PIT
+entry long when cs_zscore(zscore(close)) > 1 execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

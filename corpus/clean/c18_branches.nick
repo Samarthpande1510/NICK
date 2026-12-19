@@ -1,0 +1,7 @@
+# expect: ok
+strategy branches
+universe NIFTY50_PIT
+signal x = if(close > sma(close, 50), returns(close, 5), 0 - returns(close, 5))
+entry long when x > 0.02 execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

@@ -1,0 +1,7 @@
+# expect: E003
+# Threshold chosen from the whole sample's distribution.
+strategy full_sample_quantile
+universe NIFTY50_PIT
+entry long when returns(close, 1) < quantile(returns(close, 1), 0.05) execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

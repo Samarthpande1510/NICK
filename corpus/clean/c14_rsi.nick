@@ -1,0 +1,8 @@
+# expect: ok
+strategy rsi
+universe NIFTY50_PIT
+signal r @close = rsi(close, 14)
+entry long when r < 30 execute at next_open
+exit when r > 70 execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

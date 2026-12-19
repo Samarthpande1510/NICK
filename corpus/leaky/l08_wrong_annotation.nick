@@ -1,0 +1,7 @@
+# expect: E005
+strategy wrong_annotation
+universe NIFTY50_PIT
+signal s @open = close > close[1]
+entry long when s[1] execute at open
+size equal_weight(max_positions = 10)
+cost 0.1%

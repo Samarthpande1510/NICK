@@ -1,0 +1,8 @@
+# expect: ok
+# Results published by yesterday's close can be traded at today's close.
+strategy data_lag_at_close
+universe NIFTY50_PIT
+data eps = fundamentals.eps known_at(report_date + 1)
+entry long when rank(eps / close[1]) > 0.8 execute at close
+size equal_weight(max_positions = 10)
+cost 0.1%

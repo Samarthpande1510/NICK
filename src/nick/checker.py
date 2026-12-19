@@ -315,6 +315,9 @@ class _Checker:
             self.err(Code.E104, "size is declared twice", z.span)
 
     def declare_data(self, d: A.Data) -> None:
+        # Until the declaration is known to be valid, uses of the name are not reported
+        # again (the declaration's own error is the one to fix).
+        self.data[d.name] = (d, ALWAYS, Reason(f"`{d.name}` (declaration has an error)", d.span))
         ds = self.env.datasets.get(d.source)
         if ds is None:
             self.err(
