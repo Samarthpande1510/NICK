@@ -25,7 +25,9 @@ class CorporateAction:
         return prev_close / (prev_close - self.value)
 
 
-def unadjust_splits(prices: NDArray[np.float64], dates: list[date], splits: list[tuple[date, float]]) -> NDArray[np.float64]:
+def unadjust_splits(
+    prices: NDArray[np.float64], dates: list[date], splits: list[tuple[date, float]]
+) -> NDArray[np.float64]:
     out = prices.astype(np.float64).copy()
     for ex, r in splits:
         before = np.array([d < ex for d in dates])
@@ -55,7 +57,9 @@ def cumulative_factor(
     return c
 
 
-def pit_window(raw: NDArray[np.float64], factor: NDArray[np.float64], t: int, n: int) -> NDArray[np.float64]:
+def pit_window(
+    raw: NDArray[np.float64], factor: NDArray[np.float64], t: int, n: int
+) -> NDArray[np.float64]:
     lo = t - n + 1
     if lo < 0:
         raise IndexError("window starts before the data")

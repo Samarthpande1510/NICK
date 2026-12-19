@@ -40,8 +40,6 @@ class Dataset:
         return bool(self.meta.get("membership_point_in_time", False))
 
 
-
-
 def parse_constituents(text: str) -> list[str]:
     rows = list(csv.DictReader(io.StringIO(text)))
     key = next(k for k in rows[0] if k.strip().lower() == "symbol")
@@ -68,12 +66,14 @@ def membership_from_changes(current: list[str], changes: pl.DataFrame, start: da
             open_since[removed] = d
     for s in members:
         rows.append({"symbol": s, "start": start, "end": open_since.get(s)})
-    return pl.DataFrame(rows, schema={"symbol": pl.Utf8, "start": pl.Date, "end": pl.Date}).sort("symbol", "start")
+    return pl.DataFrame(rows, schema={"symbol": pl.Utf8, "start": pl.Date, "end": pl.Date}).sort(
+        "symbol", "start"
+    )
 
 
-
-
-def _from_yahoo(symbol: str, start: date, end: date | None) -> tuple[pl.DataFrame, list[CorporateAction]]:
+def _from_yahoo(
+    symbol: str, start: date, end: date | None
+) -> tuple[pl.DataFrame, list[CorporateAction]]:
     import yfinance as yf  # type: ignore[import-untyped]  # optional: uv sync --extra data
 
     h = yf.Ticker(f"{symbol}.NS").history(start=start, end=end, auto_adjust=False, actions=True)
@@ -82,7 +82,10 @@ def _from_yahoo(symbol: str, start: date, end: date | None) -> tuple[pl.DataFram
     dates = [ts.date() for ts in h.index]
     splits = [(d, float(r)) for d, r in zip(dates, h["Stock Splits"], strict=True) if r and r > 0]
     divs = [(d, float(v)) for d, v in zip(dates, h["Dividends"], strict=True) if v and v > 0]
-    raw = {c: unadjust_splits(h[c.capitalize()].to_numpy(dtype=float), dates, splits) for c in PRICE_COLS[:4]}
+    raw = {
+        c: unadjust_splits(h[c.capitalize()].to_numpy(dtype=float), dates, splits)
+        for c in PRICE_COLS[:4]
+    }
     vol = h["Volume"].to_numpy(dtype=float)
     for ex, r in splits:
         vol[np.array([d < ex for d in dates])] /= r
@@ -115,7 +118,10 @@ def download(
         actions += acts
     prices = pl.concat(frames).sort("symbol", "date") if frames else pl.DataFrame()
     acts_df = pl.DataFrame(
-        [{"symbol": a.symbol, "ex_date": a.ex_date, "kind": a.kind, "value": a.value} for a in actions],
+        [
+            {"symbol": a.symbol, "ex_date": a.ex_date, "kind": a.kind, "value": a.value}
+            for a in actions
+        ],
         schema={"symbol": pl.Utf8, "ex_date": pl.Date, "kind": pl.Utf8, "value": pl.Float64},
     )
     pit = changes is not None
@@ -142,8 +148,6 @@ def download(
     return Dataset(prices, acts_df, membership, meta)
 
 
-
-
 def validate(prices: pl.DataFrame) -> list[Issue]:
     issues: list[Issue] = []
     checks = [
@@ -152,7 +156,10 @@ def validate(prices: pl.DataFrame) -> list[Issue]:
         (pl.col("high") < pl.max_horizontal("open", "close"), "high below open/close"),
         (pl.col("low") > pl.min_horizontal("open", "close"), "low above open/close"),
         (pl.col("volume") < 0, "negative volume"),
-        (pl.any_horizontal(pl.col(PRICE_COLS).is_nan() | pl.col(PRICE_COLS).is_null()), "missing value"),
+        (
+            pl.any_horizontal(pl.col(PRICE_COLS).is_nan() | pl.col(PRICE_COLS).is_null()),
+            "missing value",
+        ),
     ]
     for cond, msg in checks:
         for r in prices.filter(cond).select("symbol", "date").iter_rows():
@@ -162,14 +169,14 @@ def validate(prices: pl.DataFrame) -> list[Issue]:
         issues.append(Issue(r[0], r[1], "duplicate date"))
     jumps = (
         prices.sort("symbol", "date")
-        .with_columns((pl.col("close") / pl.col("close").shift(1).over("symbol") - 1).abs().alias("move"))
+        .with_columns(
+            (pl.col("close") / pl.col("close").shift(1).over("symbol") - 1).abs().alias("move")
+        )
         .filter(pl.col("move") > 0.4)
     )
     for r in jumps.select("symbol", "date", "move").iter_rows():
         issues.append(Issue(r[0], r[1], f"close moved {r[2]:.0%} in one day (split or bad print?)"))
     return issues
-
-
 
 
 def save(ds: Dataset, out: Path) -> None:
