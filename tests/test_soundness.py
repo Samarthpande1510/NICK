@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import numpy as np
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
@@ -139,7 +141,7 @@ STATS = {"accepted": 0, "rejected": 0}
 
 
 @settings(
-    max_examples=400,
+    max_examples=int(os.environ.get("NICK_EXAMPLES", "400")),
     deadline=None,
     suppress_health_check=[
         HealthCheck.too_slow,

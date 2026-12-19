@@ -136,3 +136,46 @@ def test_to_panel():
     assert p.fields["close"][2, 1] == 10.5
     assert p.member[:, 1].tolist() == [False, True, True]
     assert len(p.actions) == 1 and p.actions[0].ex_bar == 2 and p.actions[0].ratio == 2.0
+
+
+def test_download_with_fake_yahoo(monkeypatch, tmp_path):
+    import sys
+    import types
+
+    import pandas as pd
+
+    idx = pd.to_datetime(["2024-01-01", "2024-01-02", "2024-01-03"]).tz_localize("Asia/Kolkata")
+    frame = pd.DataFrame(
+        {
+            "Open": [50.0, 51, 52],
+            "High": [51.0, 52, 53],
+            "Low": [49.0, 50, 51],
+            "Close": [50.5, 51.5, 52.5],
+            "Adj Close": [50.0, 51, 52],
+            "Volume": [2000, 2000, 1000],
+            "Dividends": [0.0, 0.0, 1.0],
+            "Stock Splits": [0.0, 0.0, 2.0],
+        },
+        index=idx,
+    )
+
+    class Ticker:
+        def __init__(self, sym):
+            self.sym = sym
+
+        def history(self, **kw):
+            assert kw["auto_adjust"] is False and kw["actions"] is True
+            return frame if self.sym == "AAA.NS" else frame.iloc[0:0]
+
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(Ticker=Ticker))
+    from nick.data.nifty import download
+
+    ds = download(["AAA", "ZZZ"], date(2024, 1, 1), progress=False)
+    assert ds.prices["close"].to_list() == [101.0, 103.0, 52.5]
+    assert ds.prices["volume"].to_list() == [1000.0, 1000.0, 1000.0]
+    assert set(ds.actions["kind"].to_list()) == {"split", "dividend"}
+    assert ds.meta["failed"] == ["ZZZ: no data"]
+    assert not ds.point_in_time_membership
+    save(ds, tmp_path)
+    p = to_panel(load(tmp_path))
+    assert p.actions and p.actions[0].ex_bar == 2

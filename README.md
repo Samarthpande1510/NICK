@@ -1,0 +1,99 @@
+# NICK
+
+**No Information from Coming Knowledge.** A language for trading strategies whose compiler rejects look-ahead bias before anything runs.
+
+Every value in NICK has a type that says *when* it becomes known. A strategy compiles only if each trade uses information that existed before the trade executes. The type system is the availability-type system of Fonseca (2026), *[Look-Ahead-Freedom as Temporal Non-Interference](https://arxiv.org/abs/2607.04958)*; NICK applies it to a strategy language with precisely typed built-ins.
+
+```
+strategy sma_cross
+universe NIFTY50_PIT
+params fast = 20, slow = 50
+
+signal fast_ma @close = sma(close, fast)
+signal slow_ma @close = sma(close, slow)
+
+entry long when crosses_above(fast_ma, slow_ma) execute at next_open
+exit       when crosses_below(fast_ma, slow_ma) execute at next_open
+
+size equal_weight(max_positions = 10)
+cost 0.1%
+```
+
+Change `next_open` to `close` and the compiler stops you:
+
+```
+error[NICK-E001]: enter long rule uses a value that is not known until close of t
+ --> sma_cross.nick:8:17
+  |
+8 | entry long when crosses_above(fast_ma, slow_ma) execute at close
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ known at close of t
+  = note: the enter long rule executes at close of t; it may use only values known strictly before that
+  = help: execute at next_open, or lag the signal by one bar with [1]
+```
+
+## What it catches
+
+| Leak | Example | Error |
+| --- | --- | --- |
+| trading at the bar that produced the signal | `close > sma(close, 20)` traded `at close` | E001 |
+| reading ahead | `future(close, 1)`, `close[-1]` | E002 |
+| full-sample statistics | `zscore(close)`, `minmax(volume)`, `quantile(r, 0.05)` | E003 |
+| centered windows | `sma(close, 21, center = true)` | E004 |
+| revised data, back-adjusted prices | `fundamentals_latest.eps`, `adj_close` | E006 |
+| fundamentals dated by period end | `known_at(period_end)` | E007 |
+| survivorship | today's NIFTY 50 list applied to 2010 | E008 |
+| back-filling gaps | `bfill(volume)`, `interpolate(close)` | E010 |
+| start-labelled resampling | `resample(close, "W", "last", align = "start")` | E011 |
+
+It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](corpus) for 30 leaky and 20 clean strategies, and [`docs/spec.md`](docs/spec.md) for the full language.
+
+## Install
+
+```
+uv sync                 # language and tests
+uv sync --extra data    # adds yfinance for downloading data
+```
+
+## Use
+
+```
+uv run nick check corpus/clean/c01_sma_cross.nick
+uv run nick explain corpus/clean/c16_breakout.nick
+uv run nick data download --start 2010-01-01      # NIFTY 50 daily, into data/nifty50
+uv run nick data check
+```
+
+`nick explain` prints when every signal is known and when every rule trades:
+
+```
+signals (known at)
+  hh  close of t-1   declared @close of t-1
+
+rules
+  [ok ] enter long  uses data known at open of t, trades at close of t
+  [ok ] exit        uses data known at open of t, trades at open of t+1
+```
+
+## How it is tested
+
+The checker is checked against a second, independent definition of look-ahead. A slow reference evaluator computes every strategy bar by bar; the leak oracle then randomises every piece of data not yet known when a trade executes (prices, volumes, index membership, future filings and restatements, corporate actions) and confirms the decision does not change.
+
+- every corpus strategy gets its expected verdict, and the oracle witnesses every leak;
+- Hypothesis generates hundreds of random strategies from the whole language, and whenever the checker accepts one, the oracle must find nothing.
+
+```
+uv run pytest
+```
+
+## Data
+
+Prices come from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes that and stores raw prices with a dated table of splits and dividends, then adjusts windows point-in-time (back-adjusted prices leak, as Tu, Xiang and Huang 2026 show). Historical NIFTY 50 membership is not bundled yet; until a dated list of index changes is supplied, strategies on `NIFTY50` must state `allow survivorship`, and the bias is reported with every result.
+
+## Status
+
+Milestone 1: language, type checker, reference evaluator, leak oracle, data loader. Next: the vectorised backtest engine.
+
+## References
+
+- Fonseca (2026). Look-Ahead-Freedom as Temporal Non-Interference.
+- Tu, Xiang and Huang (2026). Adjustment-Anchor Dependence in Formulaic Alpha Languages.
