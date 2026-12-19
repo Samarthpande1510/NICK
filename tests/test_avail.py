@@ -17,7 +17,7 @@ def test_event_order_within_a_bar():
 
 
 def test_bounds():
-    assert ALWAYS < Avail.at(-10**6, Phase.PRE_OPEN)
+    assert ALWAYS < Avail.at(-(10**6), Phase.PRE_OPEN)
     assert Avail.at(10**6, Phase.POST_CLOSE) < NEVER
 
 

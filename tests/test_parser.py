@@ -24,7 +24,15 @@ def test_parses_full_strategy():
     s = parse(SMA)
     assert s.name == "sma_cross"
     assert [type(d).__name__ for d in s.decls] == [
-        "Universe", "Param", "Param", "Signal", "Signal", "Rule", "Rule", "Size", "Cost",
+        "Universe",
+        "Param",
+        "Param",
+        "Signal",
+        "Signal",
+        "Rule",
+        "Rule",
+        "Size",
+        "Cost",
     ]
     p = s.of_type(A.Param)
     assert p[1].type_name == "int" and p[0].type_name is None
@@ -55,7 +63,10 @@ def test_spans_point_at_source():
         ("-x[1]", "-x[1]"),
         ("x[1][2]", "x[1][2]"),
         ("f(x, n = 3)", "f(x, n=3)"),
-        ('resample(close, "W", "last", align = "end")', 'resample(close, "W", "last", align="end")'),
+        (
+            'resample(close, "W", "last", align = "end")',
+            'resample(close, "W", "last", align="end")',
+        ),
         ("if(a > b, 1, 2)", "if(a > b, 1, 2)"),
     ],
 )
@@ -75,9 +86,14 @@ def test_annotation_with_lag():
 
 
 def test_data_declaration():
-    d = parse("strategy t\ndata eps = fundamentals.eps known_at(report_date + 2)").of_type(A.Data)[0]
+    d = parse("strategy t\ndata eps = fundamentals.eps known_at(report_date + 2)").of_type(A.Data)[
+        0
+    ]
     assert (d.source, d.field_name, d.known_at.column, d.known_at.lag_bars) == (
-        "fundamentals", "eps", "report_date", 2,
+        "fundamentals",
+        "eps",
+        "report_date",
+        2,
     )
     assert parse("strategy t\ndata e = esg.score").of_type(A.Data)[0].known_at is None
 

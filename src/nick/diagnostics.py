@@ -1,8 +1,4 @@
-"""Compiler diagnostics: error codes, messages and source rendering.
-
-The format follows rustc's: a code, a one-line summary, the source line with a
-caret under the offending expression, then notes and a suggested fix.
-"""
+"""Error codes and rustc-style error rendering."""
 
 from __future__ import annotations
 
@@ -13,7 +9,7 @@ from nick.ast import Span
 
 
 class Code(enum.Enum):
-    # Look-ahead errors (the point of NICK).
+    # look-ahead
     E001 = "used before it is known"
     E002 = "reads the future"
     E003 = "full-sample statistic"
@@ -25,7 +21,7 @@ class Code(enum.Enum):
     E009 = "signal depends on itself on the same bar"
     E010 = "back-fill from the future"
     E011 = "resample labels a period before it ends"
-    # Ordinary static errors.
+    # static
     E100 = "unknown name"
     E101 = "wrong number or kind of arguments"
     E102 = "type mismatch"
@@ -33,7 +29,6 @@ class Code(enum.Enum):
     E104 = "duplicate definition"
     E105 = "missing declaration"
     E106 = "invalid value"
-    # Warnings.
     W001 = "assumption accepted with `allow`"
     W002 = "unused signal"
 

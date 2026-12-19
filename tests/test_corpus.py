@@ -1,6 +1,4 @@
-"""Every strategy in corpus/ is checked against its expected verdict, and the
-dynamic oracle must agree: silent on clean strategies, and able to witness every
-leaky one whose error is a real information leak."""
+"""Corpus verdicts, cross-checked with the oracle."""
 
 import re
 from pathlib import Path
@@ -62,7 +60,9 @@ def test_oracle_agrees(path: Path, panel):
     elif exp not in NOT_WITNESSABLE:
         w = None
         for seed in range(3):
-            w = find_leak(s, panel, np.random.default_rng(seed), bars=list(range(panel.T)), perturbations=3)
+            w = find_leak(
+                s, panel, np.random.default_rng(seed), bars=list(range(panel.T)), perturbations=3
+            )
             if w:
                 break
         assert w is not None, f"oracle found no leak in {path.name}"

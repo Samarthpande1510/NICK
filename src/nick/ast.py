@@ -1,14 +1,4 @@
-"""The abstract syntax tree of a NICK strategy.
-
-The tree is independent of the concrete syntax: every surface syntax that NICK
-supports is parsed into these nodes, and the type checker, the reference
-evaluator and (later) the compiler work only on them. This is the usual split
-between concrete and abstract syntax (Aho, Lam, Sethi and Ullman, *Compilers*,
-ch. 2; Nystrom, *Crafting Interpreters*, ch. 5).
-
-All nodes are immutable and carry a :class:`Span` so that diagnostics can point
-at the exact source text.
-"""
+"""Syntax tree for NICK strategies."""
 
 from __future__ import annotations
 
@@ -41,11 +31,6 @@ class Span:
 
 
 NOSPAN = Span.unknown()
-
-
-# ---------------------------------------------------------------------------
-# Expressions
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,11 +104,6 @@ class Cond:
 
 
 Expr = Num | Bool | Str | Name | Lag | Call | Unary | Binary | Cond
-
-
-# ---------------------------------------------------------------------------
-# Declarations and statements
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True, slots=True)

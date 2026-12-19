@@ -1,24 +1,4 @@
-"""The availability type checker.
-
-This implements the static half of Fonseca (2026): every expression gets a type
-(number or bool) and an availability stamp, and every trading decision must use
-only values known strictly before it executes (Fonseca's T-Decide, with the
-strict order explained in ``nick.avail``). The checker is syntax-independent; it
-works on :mod:`nick.ast`.
-
-Where NICK differs from Fonseca's checker:
-
-* Built-ins are typed precisely (``nick.builtins``) instead of as opaque
-  operations, so e.g. ``future(open, 1)`` is accepted for a trade at the next
-  close, and ``future(close, 1)[1]`` is accepted anywhere.
-* Errors are reported only at decision points (entry, exit and sizing rules),
-  never at definitions, because a leaky signal that no trade uses is harmless.
-  Each error is classified by its *root cause* (a lead, a full-sample statistic,
-  a centered window...) and points at the expression that introduced it.
-* Self-referential signals are allowed when every cycle steps back at least one
-  bar (``s = s[1] * 0.9 + close``); stamps are then a least fixed point, found by
-  Kleene iteration, and cycles that do not step back are rejected (E009).
-"""
+"""Availability type checker (after Fonseca 2026, with precise typing of built-ins)."""
 
 from __future__ import annotations
 
@@ -59,11 +39,6 @@ _CAUSE = {
     Code.E010: "a gap filled from a later value",
     Code.E011: "a resample that labels a period before it ends",
 }
-
-
-# ---------------------------------------------------------------------------
-# Provenance: why a value has the stamp it has
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -114,9 +89,7 @@ class Timed:
     stamp: Avail
     reason: Reason
     const: float | bool | str | None = None  # value, if known at compile time
-    # Bars ahead still contributed by a lead-type leak (a lead, a centered window
-    # or a start-aligned resample) after any later lags. If a later lag cancels it,
-    # a remaining lateness is plain timing (E001), not a future read.
+    # bars of lead still in effect after later lags (0 means any lateness is just timing)
     lead: int = 0
 
     @property
@@ -142,11 +115,6 @@ def _best(items: list[Timed]) -> Timed | None:
 def _lead(items: list[Timed]) -> int:
     b = _best(items)
     return b.lead if b is not None else 0
-
-
-# ---------------------------------------------------------------------------
-# Result
-# ---------------------------------------------------------------------------
 
 
 @dataclass
@@ -181,11 +149,6 @@ class CheckResult:
         return "\n\n".join(d.render(source, filename) for d in self.diagnostics)
 
 
-# ---------------------------------------------------------------------------
-# The checker
-# ---------------------------------------------------------------------------
-
-
 class _Checker:
     def __init__(self, strategy: A.Strategy, env: Environment) -> None:
         self.s = strategy
@@ -200,7 +163,6 @@ class _Checker:
         self.assumptions: list[str] = []
         self._report = False  # only the final pass reports expression errors
 
-    # -- helpers --------------------------------------------------------------
     def err(
         self,
         code: Code,
@@ -225,7 +187,6 @@ class _Checker:
     def _names_in_scope(self) -> list[str]:
         return [*self.signals, *self.params, *self.data, *self.env.fields]
 
-    # -- pass 1: declarations ---------------------------------------------------
     def declare(self) -> None:
         seen: dict[str, A.Span] = {}
 
@@ -315,8 +276,7 @@ class _Checker:
             self.err(Code.E104, "size is declared twice", z.span)
 
     def declare_data(self, d: A.Data) -> None:
-        # Until the declaration is known to be valid, uses of the name are not reported
-        # again (the declaration's own error is the one to fix).
+        # placeholder so a bad declaration doesn't cascade into "unknown name" errors
         self.data[d.name] = (d, ALWAYS, Reason(f"`{d.name}` (declaration has an error)", d.span))
         ds = self.env.datasets.get(d.source)
         if ds is None:
@@ -455,7 +415,6 @@ class _Checker:
         )
         self.membership = (MEMBERSHIP_STAMP, Reason("membership (error reported)", u.span))
 
-    # -- constants ----------------------------------------------------------------
     def const_value(self, e: A.Expr) -> float | bool | None:
         match e:
             case A.Num(value=num):
@@ -483,7 +442,6 @@ class _Checker:
                 return x / y if y != 0 else None
         return None
 
-    # -- pass 2: signal dependency graph ------------------------------------------
     def signal_refs(self, e: A.Expr, shift: int, out: dict[str, int]) -> None:
         """Collect, for each signal referenced, the furthest-ahead bar it is read at."""
         match e:
@@ -573,12 +531,10 @@ class _Checker:
                     )
         return bad
 
-    # -- pass 3: stamps ------------------------------------------------------------
     def infer_signals(self, bad: set[str]) -> None:
         for s in self.signals:
             self.stamps[s] = Timed(Ty.NUM, ALWAYS, Reason(f"`{s}`", self.signals[s].span))
-        # Kleene iteration from the bottom of the lattice. Cycles step back at least
-        # one bar, so this converges in at most len(signals) + 1 rounds.
+        # Kleene iteration; cycles step back >= 1 bar so this converges
         limit = len(self.signals) + 2
         for _ in range(limit):
             changed = False
@@ -593,7 +549,7 @@ class _Checker:
                 self.stamps[s] = t
             if not changed:
                 break
-        # Final pass: now report expression errors with the settled stamps.
+        # final pass reports errors with the settled stamps
         self._report = True
         for s, sig in self.signals.items():
             if s in bad:
@@ -615,7 +571,7 @@ class _Checker:
         t = self.timed(sig.expr)
         reason = Reason(f"signal `{sig.name}`", sig.span, None, t.reason)
         stamp = t.stamp
-        # A declared stamp later than the inferred one is a sound weakening: use it.
+        # a later declared stamp is a safe weakening
         if sig.declared is not None and sig.declared > stamp:
             stamp = sig.declared
             reason = Reason(
@@ -742,7 +698,6 @@ class _Checker:
             max(0, t.lead - k),
         )
 
-    # -- calls ---------------------------------------------------------------
     def timed_call(self, e: A.Call) -> Timed:
         b = BUILTINS.get(e.fn)
         if b is None:
@@ -900,7 +855,6 @@ class _Checker:
                 return Timed(b.result, stamp, Reason(f"`{here}`", e.span, None, inner), None, lead0)
         raise AssertionError(b.timing)
 
-    # -- pass 4: decisions (T-Decide) --------------------------------------------------
     def check_decisions(self) -> list[RuleInfo]:
         infos: list[RuleInfo] = []
         mstamp, mreason = self.membership
@@ -931,7 +885,7 @@ class _Checker:
         root = reason.root()
         code = reason.root_code() or Code.E001
         if code in (Code.E002, Code.E004, Code.E011) and lead <= 0:
-            # The future read was cancelled by a later lag; what is left is timing.
+            # lead was cancelled by a later lag, so it's a timing error
             code = Code.E001
             r: Reason | None = reason
             while r is not None and r.cause is not None:
@@ -949,7 +903,6 @@ class _Checker:
             notes.append("because: " + " <- ".join(chain[:6]))
         help_text = self._fix_for(code, root, event, stamp)
         if code is Code.E001:
-            # A timing error belongs to the decision; the leaf is explained in a note.
             span = where.span if where.span.line else root.span
             if root.span.line and root.span != span:
                 notes.append(f"{root.text} (line {root.span.line}, column {root.span.col})")
@@ -1021,7 +974,6 @@ class _Checker:
         if not isinstance(v, float) or not v.is_integer() or v < 1:
             self.err(Code.E103, "max_positions must be a whole number of at least 1", n_expr.span)
 
-    # -- driver ---------------------------------------------------------------------
     def run(self) -> CheckResult:
         self.declare()
         bad = self.check_cycles()

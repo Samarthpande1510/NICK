@@ -1,4 +1,4 @@
-"""Parse NICK source text (syntax option E) into the AST in :mod:`nick.ast`."""
+"""Parse NICK source into the AST."""
 
 from __future__ import annotations
 
@@ -49,7 +49,6 @@ class _KnownAt:
 
 @v_args(meta=True)
 class _ToAst(Transformer[Token, A.Strategy]):
-    # -- expressions -------------------------------------------------------------
     def number(self, meta: Any, c: list[Token]) -> A.Expr:
         return A.Num(float(c[0]), _span_tok(c[0]))
 
@@ -130,7 +129,6 @@ class _ToAst(Transformer[Token, A.Strategy]):
             return A.Cond(args[0], args[1], args[2], span)
         return A.Call(fn, tuple(args), tuple(kwargs), span)
 
-    # -- declarations --------------------------------------------------------------
     def universe(self, meta: Any, c: list[Token]) -> A.Decl:
         return A.Universe(str(c[0]), _span_meta(meta))
 
@@ -276,11 +274,19 @@ def parse(source: str) -> A.Strategy:
         else:
             span = _span_tok(tok)
             msg = f"unexpected `{tok}`"
-        raise ParseError(Diagnostic(Code.E106, msg, span, "here", help=_expected(e) or None)) from None
+        raise ParseError(
+            Diagnostic(Code.E106, msg, span, "here", help=_expected(e) or None)
+        ) from None
     except UnexpectedCharacters as e:
         span = A.Span(e.line, e.column, e.line, e.column + 1)
         raise ParseError(
-            Diagnostic(Code.E106, f"unexpected character `{e.char}`", span, "here", help=_expected(e) or None)
+            Diagnostic(
+                Code.E106,
+                f"unexpected character `{e.char}`",
+                span,
+                "here",
+                help=_expected(e) or None,
+            )
         ) from None
     except Exception as e:  # errors raised inside the transformer
         inner = getattr(e, "orig_exc", e)

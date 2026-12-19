@@ -1,9 +1,4 @@
-"""In-memory market data: a date x symbol panel plus the dated side tables.
-
-Every datum here has a *knowledge time*: the event at which it became known in
-real time. The reference evaluator reads values; the dynamic oracle
-(:mod:`nick.oracle`) uses the knowledge times to decide what it may perturb.
-"""
+"""Date x symbol market data with the dated side tables."""
 
 from __future__ import annotations
 
@@ -18,7 +13,16 @@ from nick.avail import Phase
 FloatArr = NDArray[np.float64]
 BoolArr = NDArray[np.bool_]
 
-_VALUE_COLS = ("eps", "revenue", "book_value", "net_income", "score", "e_score", "s_score", "g_score")
+_VALUE_COLS = (
+    "eps",
+    "revenue",
+    "book_value",
+    "net_income",
+    "score",
+    "e_score",
+    "s_score",
+    "g_score",
+)
 
 PRICE_FIELDS = ("open", "high", "low", "close", "volume", "vwap")
 
@@ -80,7 +84,9 @@ class Panel:
         )
 
     def week_id(self) -> NDArray[np.int64]:
-        return np.array([d.isocalendar()[0] * 100 + d.isocalendar()[1] for d in self.dates], dtype=np.int64)
+        return np.array(
+            [d.isocalendar()[0] * 100 + d.isocalendar()[1] for d in self.dates], dtype=np.int64
+        )
 
     def month_id(self) -> NDArray[np.int64]:
         return np.array([d.year * 100 + d.month for d in self.dates], dtype=np.int64)
@@ -111,7 +117,7 @@ def random_panel(
     low = np.minimum(open_, close) * (1 - np.abs(rng.normal(0, 0.005, size=(T, S))))
     vol = rng.integers(1_000, 100_000, size=(T, S)).astype(np.float64)
     vwap = (high + low + close) / 3
-    # Missing bars (trading halts, bad prints): every field is missing together.
+    # missing bars (halts)
     hole = rng.random((T, S)) < gaps
     for arr in (open_, high, low, close, vol, vwap):
         arr[hole] = np.nan
@@ -128,7 +134,9 @@ def random_panel(
                     re_pub = pub + int(rng.integers(1, 20))
                     if re_pub < T:
                         rows.append(
-                            Filing(s, q, re_pub, {k: float(rng.normal(5, 1)) for k in _VALUE_COLS}, end)
+                            Filing(
+                                s, q, re_pub, {k: float(rng.normal(5, 1)) for k in _VALUE_COLS}, end
+                            )
                         )
                 if pub < T:
                     rows.append(
@@ -154,7 +162,9 @@ def random_panel(
     if with_actions:
         for s in range(S):
             if rng.random() < 0.5:
-                actions.append(Action(s, int(rng.integers(1, T)), float(rng.choice([2.0, 5.0, 1.02]))))
+                actions.append(
+                    Action(s, int(rng.integers(1, T)), float(rng.choice([2.0, 5.0, 1.02])))
+                )
     return Panel(
         dates,
         [f"S{i}" for i in range(S)],

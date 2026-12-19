@@ -1,24 +1,4 @@
-"""Availability stamps: *when* a value becomes known.
-
-This is the time lattice of the availability type system of Fonseca (2026),
-"Look-Ahead-Freedom as Temporal Non-Interference", specialised to daily bars.
-NICK does not invent the idea; it gives it a concrete form for strategies.
-
-A trading day (bar) ``t`` has a fixed sequence of events::
-
-    PRE_OPEN(t) < OPEN(t) < SESSION(t) < CLOSE(t) < POST_CLOSE(t) < PRE_OPEN(t+1) < ...
-
-Every expression is evaluated *at* bar ``t`` and has a stamp that says, relative
-to ``t``, at which event its value becomes knowable. Stamps form a total order
-with a bottom (``ALWAYS``: compile-time constants) and a top (``NEVER``: values
-that depend on the end of the dataset, such as a full-sample mean, and so are
-never knowable at any finite time).
-
-The order is lexicographic on ``(bar offset, phase)``. Lagging by ``k`` bars
-subtracts ``k`` from the bar offset; reading ``k`` bars ahead adds ``k``.
-The join of two stamps (``max``) is the stamp of any value computed from both:
-a value is known only once all of its inputs are known (rule T-OP).
-"""
+"""Availability stamps: when a value becomes known (Fonseca 2026, specialised to daily bars)."""
 
 from __future__ import annotations
 
@@ -56,12 +36,10 @@ class Avail:
     bar: int = 0
     phase: Phase = Phase.PRE_OPEN
 
-    # -- constructors -------------------------------------------------------
     @staticmethod
     def at(bar: int, phase: Phase) -> Avail:
         return Avail(_Kind.AT, bar, phase)
 
-    # -- lattice operations -------------------------------------------------
     def _key(self) -> tuple[int, int, int]:
         if self.kind is _Kind.AT:
             return (1, self.bar, int(self.phase))
@@ -77,16 +55,11 @@ class Avail:
         return max(self, other)
 
     def shift(self, bars: int) -> Avail:
-        """The stamp of this value read ``bars`` bars later (``bars < 0`` = a lag).
-
-        ``x[k]`` (``x`` lagged by ``k``) at bar ``t`` is ``x`` at bar ``t-k``, so its
-        stamp is ``shift(-k)``. Constants and NEVER are unaffected by shifting.
-        """
+        """Move the stamp by `bars` (x[k] is shift(-k))."""
         if self.kind is not _Kind.AT:
             return self
         return Avail(_Kind.AT, self.bar + bars, self.phase)
 
-    # -- predicates ---------------------------------------------------------
     @property
     def is_never(self) -> bool:
         return self.kind is _Kind.NEVER
@@ -99,7 +72,6 @@ class Avail:
         """The decision rule: a trade executing at ``event`` may use this value."""
         return self < event
 
-    # -- display ------------------------------------------------------------
     def __str__(self) -> str:
         if self.kind is _Kind.ALWAYS:
             return "compile time"
@@ -148,7 +120,7 @@ class ExecEvent(enum.Enum):
         raise KeyError(word)
 
 
-# Named stamps a source program may write in an annotation, e.g. ``series<close>``.
+# names allowed after @ in annotations
 ANNOTATION_NAMES: dict[str, Avail] = {
     "const": ALWAYS,
     "pre_open": Avail.at(0, Phase.PRE_OPEN),

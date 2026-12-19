@@ -1,15 +1,4 @@
-"""Property test: the checker is sound with respect to the dynamic oracle.
-
-Hypothesis generates random strategies from the whole language (fields, lags and
-leads, every built-in, conditionals, self-referential signals, outside data,
-cross-sectional functions, every execution event). For each one the checker
-gives a verdict. If it accepts, the oracle perturbs everything that is not yet
-known when each trade executes and the decisions must not change. One
-counterexample means the type system has a hole.
-
-This is the "check the checker" test from the project brief (section 8.4) and
-Fonseca's two-run definition of look-ahead freedom.
-"""
+"""Random strategies: if the checker accepts one, the oracle must find no leak."""
 
 from __future__ import annotations
 
@@ -61,7 +50,9 @@ def bool_expr(scope: list[str], depth: int) -> st.SearchStrategy[A.Expr]:
     return st.one_of(
         cmp,
         call(BOOL_FUNCS, scope, depth - 1),
-        st.builds(lambda a, b, op: A.Binary(op, a, b), inner, inner, st.sampled_from(["and", "or"])),
+        st.builds(
+            lambda a, b, op: A.Binary(op, a, b), inner, inner, st.sampled_from(["and", "or"])
+        ),
         st.builds(lambda a: A.Unary("not", a), inner),
         st.builds(lambda a, k: A.Lag(a, A.Num(k)), inner, st.integers(-1, 2)),
     )
@@ -86,7 +77,9 @@ def call(funcs, scope: list[str], depth: int) -> st.SearchStrategy[A.Expr]:
             elif kind is Arg.PERIOD:
                 args.append(A.Str(draw(st.sampled_from(["W", "M"]))))
             elif kind is Arg.HOW:
-                args.append(A.Str(draw(st.sampled_from(["last", "first", "mean", "sum", "max", "min"]))))
+                args.append(
+                    A.Str(draw(st.sampled_from(["last", "first", "mean", "sum", "max", "min"])))
+                )
         if b.name == "clip":
             args[1], args[2] = A.Num(-1.0), A.Num(1.0)
         kwargs: list[tuple[str, A.Expr]] = []
@@ -116,16 +109,30 @@ def strategies(draw):
         if draw(st.integers(0, 4)) == 0:
             # a self-referential signal that steps back at least one bar
             k = draw(st.integers(1, 2))
-            expr = A.Binary("+", A.Binary("*", A.Call("nz", (A.Lag(A.Name(name), A.Num(k)), A.Num(0.0))), A.Num(0.5)), expr)
+            expr = A.Binary(
+                "+",
+                A.Binary(
+                    "*", A.Call("nz", (A.Lag(A.Name(name), A.Num(k)), A.Num(0.0))), A.Num(0.5)
+                ),
+                expr,
+            )
         decls.append(A.Signal(name, expr))
         scope.append(name)
     for _ in range(draw(st.integers(1, 2))):
         action = draw(st.sampled_from(["enter_long", "exit"]))
-        decls.append(A.Rule(action, draw(bool_expr(scope, 2)), draw(st.sampled_from(list(ExecEvent)))))
+        decls.append(
+            A.Rule(action, draw(bool_expr(scope, 2)), draw(st.sampled_from(list(ExecEvent))))
+        )
     if not any(isinstance(d, A.Rule) and d.action == "enter_long" for d in decls):
-        decls.append(A.Rule("enter_long", draw(bool_expr(scope, 1)), draw(st.sampled_from(list(ExecEvent)))))
+        decls.append(
+            A.Rule("enter_long", draw(bool_expr(scope, 1)), draw(st.sampled_from(list(ExecEvent))))
+        )
     if draw(st.booleans()):
-        decls.append(A.Size(A.Call("inverse_vol", (draw(num_expr(scope, 1)),), (("max_positions", A.Num(5)),))))
+        decls.append(
+            A.Size(
+                A.Call("inverse_vol", (draw(num_expr(scope, 1)),), (("max_positions", A.Num(5)),))
+            )
+        )
     return A.Strategy("random", tuple(decls))
 
 
@@ -135,7 +142,11 @@ STATS = {"accepted": 0, "rejected": 0}
 @settings(
     max_examples=400,
     deadline=None,
-    suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large, HealthCheck.filter_too_much],
+    suppress_health_check=[
+        HealthCheck.too_slow,
+        HealthCheck.data_too_large,
+        HealthCheck.filter_too_much,
+    ],
 )
 @given(strategies(), st.integers(0, 2**32 - 1))
 def test_accepted_strategies_never_leak(s: A.Strategy, seed: int) -> None:

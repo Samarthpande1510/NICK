@@ -1,11 +1,4 @@
-"""What the checker knows about the data a strategy may read.
-
-Availability types are only as good as the stamps on the leaves. This module is
-the single place where leaf stamps are defined: market fields, outside datasets
-and universes. Each entry states the assumption it rests on, so that the
-guarantee NICK gives can be stated precisely ("no look-ahead, *given* that the
-data's timestamps are correct").
-"""
+"""Leaf stamps for market fields, datasets and universes."""
 
 from __future__ import annotations
 
@@ -20,7 +13,6 @@ class MarketField:
     name: str
     stamp: Avail
     doc: str
-    # Why a NEVER-stamped field is unusable, shown in the error.
     leak_reason: str | None = None
     fix: str | None = None
 
@@ -112,8 +104,7 @@ DATASETS: dict[str, Dataset] = {
     ]
 }
 
-# A dataset row published on calendar day d may arrive after the close of d, so
-# the conservative stamp of a row is post-close of its publication bar.
+# a row published on day d may come out after the close, so post-close of d
 PUBLICATION_PHASE = Phase.POST_CLOSE
 
 
@@ -124,8 +115,7 @@ class UniverseInfo:
     doc: str
 
 
-# Membership of a point-in-time universe on bar t is announced in advance, so it
-# is known before the open of t.
+# index changes are announced in advance
 MEMBERSHIP_STAMP = Avail.at(0, Phase.PRE_OPEN)
 
 

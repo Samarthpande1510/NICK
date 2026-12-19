@@ -1,18 +1,4 @@
-"""Reference evaluator: the meaning of a NICK strategy, written to be obviously right.
-
-This is deliberately slow. Each value is computed for one bar at a time,
-directly from its definition, with no vectorisation and no reuse of the type
-checker's logic. Its job is to be the ground truth that the dynamic oracle
-(:mod:`nick.oracle`) runs twice, and later the ground truth the fast engine is
-tested against (the "slow, obviously correct" baseline).
-
-Conventions:
-
-* Values are float arrays over symbols; booleans are 1.0 / 0.0; a missing
-  value is NaN. A comparison involving NaN is false.
-* Windows need all ``n`` bars present (``min_periods = n``); otherwise NaN.
-* Bars outside the data (before the first or after the last) are NaN.
-"""
+"""Slow reference evaluator. Ground truth for the oracle and the engine."""
 
 from __future__ import annotations
 
@@ -63,26 +49,24 @@ class Evaluator:
         self._data_cache: dict[str, FloatArr] = {}
         self._series: dict[tuple[object, ...], list[Vec]] = {}
 
-    # -- constants -----------------------------------------------------------------
     def _const(self, e: A.Expr) -> float:
         match e:
-            case A.Num(value=v):
-                return float(v)
-            case A.Bool(value=b):
-                return 1.0 if b else 0.0
-            case A.Name(ident=i) if i in self.params:
-                return self.params[i]
-            case A.Unary(op="-", operand=x):
-                return -self._const(x)
-            case A.Binary(op=op, left=a, right=b) if op in ("+", "-", "*", "/"):
-                x, y = self._const(a), self._const(b)
+            case A.Num(value=num):
+                return float(num)
+            case A.Bool(value=flag):
+                return 1.0 if flag else 0.0
+            case A.Name(ident=ident) if ident in self.params:
+                return self.params[ident]
+            case A.Unary(op="-", operand=inner):
+                return -self._const(inner)
+            case A.Binary(op=op, left=lhs, right=rhs) if op in ("+", "-", "*", "/"):
+                x, y = self._const(lhs), self._const(rhs)
                 return {"+": x + y, "-": x - y, "*": x * y, "/": x / y if y else math.nan}[op]
         raise EvalError(f"not a constant: {A.pretty(e)}")
 
     def _int(self, e: A.Expr) -> int:
         return int(self._const(e))
 
-    # -- membership ------------------------------------------------------------------
     def member(self, t: int) -> Vec:
         if not (0 <= t < self.T):
             return np.zeros(self.S)
@@ -91,7 +75,6 @@ class Evaluator:
         # Today's list: whoever is a member on the last bar, for every date.
         return self.p.member[self.T - 1].astype(np.float64)
 
-    # -- main entry ---------------------------------------------------------------------
     def value(self, e: A.Expr, t: int) -> Vec:
         if not (0 <= t < self.T):
             return np.full(self.S, math.nan)
@@ -131,7 +114,9 @@ class Evaluator:
                 return self._binary(op, self.value(a, t), self.value(b, t))
             case A.Cond(cond=c, then=a, other=b):
                 cv = self.value(c, t)
-                return np.where(np.isnan(cv), math.nan, np.where(cv > 0.5, self.value(a, t), self.value(b, t)))
+                return np.where(
+                    np.isnan(cv), math.nan, np.where(cv > 0.5, self.value(a, t), self.value(b, t))
+                )
             case A.Call():
                 return self._call(e, t)
         raise EvalError(f"cannot evaluate {e!r}")
@@ -163,7 +148,6 @@ class Evaluator:
             r = cmp[op](x, y)
             return np.where(nan, 0.0, r.astype(np.float64))
 
-    # -- names ------------------------------------------------------------------------
     def _name(self, i: str, t: int) -> Vec:
         if i in self.signals:
             return self.value(self.signals[i].expr, t)
@@ -194,10 +178,10 @@ class Evaluator:
         lag = d.known_at.lag_bars if d.known_at else 0
         rows = self.p.filings.get(d.source, [])
         out = np.full((self.T, self.S), math.nan)
-        # The join uses whatever column the strategy declared. If that is an event-time
-        # column, or nothing at all, rows appear as of their period end: exactly the
-        # mistake the checker's E007 rejects, so the oracle can witness it.
-        by_pub = d.known_at is not None and ds.columns.get(d.known_at.column) is Role.PUBLICATION_TIME
+        # joining on an event-time column (or none) shows rows at period end, the E007 bug
+        by_pub = (
+            d.known_at is not None and ds.columns.get(d.known_at.column) is Role.PUBLICATION_TIME
+        )
 
         def when(r: Filing) -> int:
             return r.pub_bar if by_pub else r.period_end_bar
@@ -205,14 +189,15 @@ class Evaluator:
         if ds.point_in_time:
             # At bar t: the most recently available row with when(row) <= t - lag.
             for s in range(self.S):
-                mine = sorted((r for r in rows if r.symbol == s), key=lambda r: (when(r), r.pub_bar))
+                mine = sorted(
+                    (r for r in rows if r.symbol == s), key=lambda r: (when(r), r.pub_bar)
+                )
                 for t in range(self.T):
                     vals = [r for r in mine if when(r) <= t - lag]
                     if vals:
                         out[t, s] = vals[-1].values[d.field_name]
         else:
-            # Revised data: once a period's first row is out, it shows that period's
-            # *final* value (after every later restatement).
+            # revised data: a period shows its final (restated) value from its first release
             for s in range(self.S):
                 mine = [r for r in rows if r.symbol == s]
                 final: dict[int, float] = {}
@@ -225,7 +210,6 @@ class Evaluator:
         self._data_cache[name] = out
         return out
 
-    # -- calls ----------------------------------------------------------------------------
     def _window(self, x: A.Expr, t: int, lo: int, hi: int) -> FloatArr | None:
         """Values of x at bars t+lo .. t+hi (inclusive), shape (n, S); None if any bar is outside."""
         if t + lo < 0 or t + hi >= self.T:
@@ -238,7 +222,7 @@ class Evaluator:
         nan = self._full(math.nan)
 
         def win(n: int) -> tuple[int, int]:
-            center = isinstance(kw.get("center"), A.Bool) and bool(kw["center"].value)  # type: ignore[union-attr]
+            center = isinstance(kw.get("center"), A.Bool) and bool(kw["center"].value)
             if center:
                 h = (n - 1) // 2
                 return -(n - 1 - h), h
@@ -339,8 +323,15 @@ class Evaluator:
                 d = np.diff(w, axis=0)
                 r = (d > 0).all(axis=0) if fn == "rising" else (d < 0).all(axis=0)
                 return r.astype(np.float64)
-            if fn in ("cumsum", "cummax", "cummin", "expanding_mean", "expanding_std", "expanding_zscore"):
-                hist = np.stack([self.value(args[0], u) for u in range(0, t + 1)])
+            if fn in (
+                "cumsum",
+                "cummax",
+                "cummin",
+                "expanding_mean",
+                "expanding_std",
+                "expanding_zscore",
+            ):
+                hist = np.stack([self.value(args[0], u) for u in range(t + 1)])
                 if fn == "cumsum":
                     return np.nansum(hist, axis=0)
                 if fn == "cummax":
@@ -394,10 +385,22 @@ class Evaluator:
                 cur = self.value(args[0], t)
                 out = cur.copy()
                 for s in np.where(np.isnan(cur))[0]:
-                    prev = next(((u, self.value(args[0], u)[s]) for u in range(t - 1, -1, -1)
-                                 if not np.isnan(self.value(args[0], u)[s])), None)
-                    nxt = next(((u, self.value(args[0], u)[s]) for u in range(t + 1, self.T)
-                                if not np.isnan(self.value(args[0], u)[s])), None)
+                    prev = next(
+                        (
+                            (u, self.value(args[0], u)[s])
+                            for u in range(t - 1, -1, -1)
+                            if not np.isnan(self.value(args[0], u)[s])
+                        ),
+                        None,
+                    )
+                    nxt = next(
+                        (
+                            (u, self.value(args[0], u)[s])
+                            for u in range(t + 1, self.T)
+                            if not np.isnan(self.value(args[0], u)[s])
+                        ),
+                        None,
+                    )
                     if prev and nxt:
                         out[s] = prev[1] + (nxt[1] - prev[1]) * (t - prev[0]) / (nxt[0] - prev[0])
                 return out
@@ -411,7 +414,9 @@ class Evaluator:
                 vals = v[ok]
                 if fn == "rank":
                     m = len(vals)
-                    ranks = np.array([((vals < x).sum() + ((vals == x).sum() - 1) / 2) for x in vals])
+                    ranks = np.array(
+                        [((vals < x).sum() + ((vals == x).sum() - 1) / 2) for x in vals]
+                    )
                     out[ok] = ranks / (m - 1) if m > 1 else 0.5
                 elif fn == "cs_zscore":
                     sd = vals.std(ddof=1) if len(vals) > 1 else math.nan
@@ -429,12 +434,10 @@ class Evaluator:
                 return self._resample(e, t)
         raise EvalError(f"no reference semantics for `{fn}`")
 
-    def _incremental(self, tag: tuple[object, ...], t: int, step: Callable[[int, Vec | None], Vec]) -> Vec:
-        """Values of a recursive filter, computed bar by bar only up to ``t``.
-
-        Only bars <= t are ever touched, so a self-referential signal that steps back
-        a bar can use these filters without re-entering itself.
-        """
+    def _incremental(
+        self, tag: tuple[object, ...], t: int, step: Callable[[int, Vec | None], Vec]
+    ) -> Vec:
+        """Recursive filter computed only up to bar t (safe inside self-referential signals)."""
         state = self._series.setdefault(tag, [])
         while len(state) <= t:
             u = len(state)
@@ -446,7 +449,9 @@ class Evaluator:
             v = self.value(x, u)
             if prev is None:
                 return v.copy()
-            return np.where(np.isnan(prev), v, np.where(np.isnan(v), prev, alpha * v + (1 - alpha) * prev))
+            return np.where(
+                np.isnan(prev), v, np.where(np.isnan(v), prev, alpha * v + (1 - alpha) * prev)
+            )
 
         return self._incremental(("ema", id(x), alpha), t, step)
 
@@ -470,7 +475,9 @@ class Evaluator:
             return self._full(math.nan)
         gain, loss = st[: self.S], st[self.S :]
         with np.errstate(all="ignore"):
-            return np.where(np.isnan(loss), math.nan, np.where(loss == 0, 100.0, 100 - 100 / (1 + gain / loss)))
+            return np.where(
+                np.isnan(loss), math.nan, np.where(loss == 0, 100.0, 100 - 100 / (1 + gain / loss))
+            )
 
     def _resample(self, e: A.Call, t: int) -> Vec:
         x = e.args[0]
@@ -496,9 +503,7 @@ class Evaluator:
         if align == "start":
             bars = [u for u in range(self.T) if pid[u] == pid[t]]
             return agg(bars)
-        # "end": the last period that has finished by bar t. The trading calendar is
-        # known in advance, so bar t is known to end its period if t+1 is in a new one
-        # (or t is the last bar of the data, whose next bar is assumed to start a period).
+        # align="end": last finished period (the trading calendar is known in advance)
         ends_here = t == self.T - 1 or pid[t + 1] != pid[t]
         target = pid[t] if ends_here else None
         if target is None:
@@ -509,7 +514,6 @@ class Evaluator:
         bars = [u for u in range(t + 1) if pid[u] == target]
         return agg(bars)
 
-    # -- decisions --------------------------------------------------------------------------
     def decisions_at(self, t: int) -> tuple[list[Vec], Vec | None]:
         out: list[Vec] = []
         for r in self.s.of_type(A.Rule):

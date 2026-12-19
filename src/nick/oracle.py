@@ -1,20 +1,4 @@
-"""The dynamic leak oracle: an independent check of the static checker.
-
-Fonseca (2026, sec. 8.2) defines look-ahead freedom as non-interference: the
-decision taken for bar t must not change when any datum that is not yet known
-when the trade executes is changed. The oracle tests exactly that definition:
-
-1. evaluate the strategy on the data with the slow reference evaluator;
-2. replace every datum whose knowledge time is at or after the execution event
-   of bar t with random values (prices, volumes, index membership, published
-   rows of outside datasets, corporate actions), and add a few new future rows;
-3. evaluate again and compare the decisions for bar t.
-
-A difference is a *witnessed* leak. No difference proves nothing on its own, so
-the property tests run the oracle on many random strategies, bars and
-perturbations: if the checker accepts a strategy and the oracle ever finds a
-difference, the checker is unsound and the test fails.
-"""
+"""Dynamic leak oracle: perturb everything not yet known and check decisions don't change."""
 
 from __future__ import annotations
 
@@ -72,7 +56,11 @@ def perturb(panel: Panel, t: int, event: ExecEvent, rng: np.random.Generator) ->
             if _not_known(r.pub_bar, Phase.POST_CLOSE, cut):
                 new.append(
                     Filing(
-                        r.symbol, r.period, r.pub_bar, {k: float(rng.normal(0, 10)) for k in r.values}, r.period_end_bar
+                        r.symbol,
+                        r.period,
+                        r.pub_bar,
+                        {k: float(rng.normal(0, 10)) for k in r.values},
+                        r.period_end_bar,
                     )
                 )
             else:
@@ -85,7 +73,11 @@ def perturb(panel: Panel, t: int, event: ExecEvent, rng: np.random.Generator) ->
                 if pub < T:
                     new.append(
                         Filing(
-                            r.symbol, r.period, pub, {k: float(rng.normal(0, 10)) for k in r.values}, r.period_end_bar
+                            r.symbol,
+                            r.period,
+                            pub,
+                            {k: float(rng.normal(0, 10)) for k in r.values},
+                            r.period_end_bar,
                         )
                     )
         p.filings[src] = new
@@ -93,7 +85,13 @@ def perturb(panel: Panel, t: int, event: ExecEvent, rng: np.random.Generator) ->
     for _ in range(int(rng.integers(0, 3))):
         lo = max(cut[0], 1)
         if lo < T:
-            acts.append(Action(int(rng.integers(0, S)), int(rng.integers(lo, T)), float(rng.choice([2.0, 3.0, 0.5]))))
+            acts.append(
+                Action(
+                    int(rng.integers(0, S)),
+                    int(rng.integers(lo, T)),
+                    float(rng.choice([2.0, 3.0, 0.5])),
+                )
+            )
     p.actions = acts
     return p
 
@@ -123,7 +121,9 @@ def find_leak(
     if bars is None:
         bars = sorted({int(x) for x in rng.integers(0, panel.T, size=6)})
     events = sorted({r.event for r in rules}, key=lambda e: e.stamp)
-    entries = sorted({r.event for r in rules if r.action.startswith("enter")}, key=lambda e: e.stamp)
+    entries = sorted(
+        {r.event for r in rules if r.action.startswith("enter")}, key=lambda e: e.stamp
+    )
     entry_ev = entries[0] if entries else None
     for t in bars:
         dec0, size0 = base.decisions_at(t)
@@ -135,7 +135,12 @@ def find_leak(
                     if r.event is ev and not _same(dec0[i], dec1[i]):
                         return Witness(t, i, ev, dec0[i], dec1[i])
                 # inverse_vol sizes positions when the earliest entry executes
-                if ev is entry_ev and size0 is not None and size1 is not None and not _same(size0, size1):
+                if (
+                    ev is entry_ev
+                    and size0 is not None
+                    and size1 is not None
+                    and not _same(size0, size1)
+                ):
                     return Witness(t, -1, ev, size0, size1)
     return None
 

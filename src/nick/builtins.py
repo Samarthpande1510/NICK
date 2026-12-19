@@ -1,29 +1,4 @@
-"""NICK's built-in functions and their availability rules.
-
-Fonseca's checker treats value operations as opaque, which is sound but causes
-false rejections. NICK instead has a closed set of built-ins whose timing is
-known exactly, and gives each one a precise availability rule. Every rule below
-is one of a few shapes:
-
-``POINTWISE``     stamp = join of the argument stamps (Fonseca's T-OP).
-``WINDOW``        a causal window over the last ``n`` bars, ending at ``t``. The
-                  newest input is the latest, so stamp = join of the arguments
-                  (T-Window). With ``center=true`` the window reaches ``(n-1)//2``
-                  bars ahead, so the stamp moves that far into the future.
-``EXPANDING``     all bars from the start up to ``t`` (T-Scan): join of arguments.
-``LEAD``          ``x`` read ``k`` bars ahead: stamp shifted by ``+k``.
-``FULL_SAMPLE``   uses every bar, including the last one in the data: ``NEVER``.
-``BACKFILL``      fills a gap from the *next* valid value: ``NEVER`` (unbounded lead).
-``CROSS_SECTION`` across the universe on the same bar: join of the arguments and
-                  of the universe membership stamp.
-``RESAMPLE``      aggregate into weeks or months. ``align="end"`` gives each bar the
-                  last *completed* period (causal). ``align="start"`` stamps the
-                  whole period with its final value, which reaches up to one
-                  period minus one bar ahead.
-
-A built-in may also declare its *homogeneity degree*: f(c*x) = c**d * f(x). The
-engine uses it to adjust windows point-in-time for splits (see ``nick.data``).
-"""
+"""Built-in functions and their timing rules."""
 
 from __future__ import annotations
 
@@ -68,7 +43,6 @@ class Builtin:
     optional: tuple[tuple[str, Arg], ...] = ()  # keyword arguments with defaults
     homogeneity: int | None = None
     fix: str | None = None  # suggested replacement when the rule rejects it
-    # Extra bars of history the function reads beyond its window (e.g. crosses_* read t-1).
     extra_lookback: int = 0
 
 
@@ -76,7 +50,6 @@ S, B, W, C = Arg.SERIES, Arg.BOOL_SERIES, Arg.WINDOW, Arg.CONST
 CENTER = (("center", Arg.CONST),)
 
 _ALL: list[Builtin] = [
-    # -- pointwise ------------------------------------------------------------
     Builtin("abs", (S,), Ty.NUM, Timing.POINTWISE, "Absolute value.", homogeneity=1),
     Builtin("log", (S,), Ty.NUM, Timing.POINTWISE, "Natural logarithm."),
     Builtin("exp", (S,), Ty.NUM, Timing.POINTWISE, "Exponential."),
@@ -94,7 +67,6 @@ _ALL: list[Builtin] = [
         "Carry the last known value forward over gaps.",
         homogeneity=1,
     ),
-    # -- causal windows ---------------------------------------------------------
     Builtin("sma", (S, W), Ty.NUM, Timing.WINDOW, "Simple moving average.", CENTER, 1),
     Builtin("ema", (S, W), Ty.NUM, Timing.WINDOW, "Exponential moving average, span n.", (), 1),
     Builtin("wma", (S, W), Ty.NUM, Timing.WINDOW, "Linearly weighted moving average.", CENTER, 1),
@@ -167,7 +139,6 @@ _ALL: list[Builtin] = [
     Builtin(
         "falling", (S, W), Ty.BOOL, Timing.WINDOW, "x decreased on each of the last n bars.", (), 0
     ),
-    # -- expanding ---------------------------------------------------------------
     Builtin("cumsum", (S,), Ty.NUM, Timing.EXPANDING, "Running sum from the first bar.", (), 1),
     Builtin("cummax", (S,), Ty.NUM, Timing.EXPANDING, "Running maximum.", (), 1),
     Builtin("cummin", (S,), Ty.NUM, Timing.EXPANDING, "Running minimum.", (), 1),
@@ -185,7 +156,6 @@ _ALL: list[Builtin] = [
         0,
     ),
     Builtin("bars_since", (B,), Ty.NUM, Timing.EXPANDING, "Bars since cond was last true."),
-    # -- reads the future (always rejected unless lagged back) ---------------------
     Builtin(
         "future",
         (S, Arg.BARS),
@@ -202,7 +172,6 @@ _ALL: list[Builtin] = [
         "x, k bars ahead (same as future).",
         fix="use x[k] to look back, not ahead",
     ),
-    # -- full-sample statistics ----------------------------------------------------
     Builtin(
         "zscore",
         (S,),
@@ -251,7 +220,6 @@ _ALL: list[Builtin] = [
         "The q-quantile of x over the whole dataset.",
         fix="use rolling_rank(x, n) and compare it with q",
     ),
-    # -- gap filling from the future ---------------------------------------------------
     Builtin(
         "bfill",
         (S,),
@@ -268,7 +236,6 @@ _ALL: list[Builtin] = [
         "Linear interpolation between the previous and next valid values.",
         fix="use ffill(x)",
     ),
-    # -- cross-sectional (same bar, across the universe) -----------------------------
     Builtin(
         "rank",
         (S,),
@@ -298,7 +265,6 @@ _ALL: list[Builtin] = [
         (),
         0,
     ),
-    # -- resampling ----------------------------------------------------------------------
     Builtin(
         "resample",
         (S, Arg.PERIOD, Arg.HOW),
@@ -313,10 +279,8 @@ _ALL: list[Builtin] = [
 
 BUILTINS: dict[str, Builtin] = {b.name: b for b in _ALL}
 
-# Longest possible period in trading bars, for align="start" resampling.
-# A calendar week has at most 5 trading days and a month at most 23.
+# max trading bars in a week / month
 PERIOD_MAX_BARS = {"W": 5, "M": 23}
 HOWS = {"last", "first", "mean", "sum", "max", "min"}
 
-# Builtins whose windows step to the left by one extra bar (they read x[1]).
 STRATEGY_FUNCTIONS = {"equal_weight", "inverse_vol"}
