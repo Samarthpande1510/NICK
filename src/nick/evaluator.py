@@ -221,7 +221,7 @@ class Evaluator:
             return -(n - 1), 0
 
         pointwise1: dict[str, Callable[[Vec], Vec]] = {
-            "abs": np.abs,
+            "magnitude": np.abs,
             "log": lambda v: np.log(np.where(v > 0, v, math.nan)),
             "exp": np.exp,
             "sqrt": lambda v: np.sqrt(np.where(v >= 0, v, math.nan)),
@@ -235,7 +235,7 @@ class Evaluator:
                 return np.minimum(a, b) if fn == "min" else np.maximum(a, b)
             if fn == "clip":
                 return np.clip(self.value(args[0], t), self._const(args[1]), self._const(args[2]))
-            if fn == "nz":
+            if fn == "if_missing":
                 v = self.value(args[0], t)
                 return np.where(np.isnan(v), self.value(args[1], t), v)
             if fn == "ffill":
@@ -289,7 +289,7 @@ class Evaluator:
                 n = self._int(args[0 + 1])
                 alpha = 2.0 / (n + 1)
                 return self._recursive_smooth(args[0], t, alpha)
-            if fn == "rsi":
+            if fn == "relative_strength_index":
                 n = self._int(args[1])
                 return self._rsi(args[0], t, n)
             if fn in ("returns", "log_returns", "momentum"):
@@ -307,13 +307,13 @@ class Evaluator:
                 else:
                     r = (a < b) & (a1 >= b1)
                 return r.astype(np.float64)
-            if fn in ("rising", "falling"):
+            if fn in ("climbing", "dropping"):
                 n = self._int(args[1])
                 w = self._window(args[0], t, -n, 0)
                 if w is None:
                     return self._full(0.0)
                 d = np.diff(w, axis=0)
-                r = (d > 0).all(axis=0) if fn == "rising" else (d < 0).all(axis=0)
+                r = (d > 0).all(axis=0) if fn == "climbing" else (d < 0).all(axis=0)
                 return r.astype(np.float64)
             if fn in (
                 "cumsum",

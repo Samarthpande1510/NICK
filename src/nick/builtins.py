@@ -50,7 +50,7 @@ S, B, W, C = Arg.SERIES, Arg.BOOL_SERIES, Arg.WINDOW, Arg.CONST
 CENTER = (("center", Arg.CONST),)
 
 _ALL: list[Builtin] = [
-    Builtin("abs", (S,), Ty.NUM, Timing.POINTWISE, "Absolute value.", homogeneity=1),
+    Builtin("magnitude", (S,), Ty.NUM, Timing.POINTWISE, "Absolute value.", homogeneity=1),
     Builtin("log", (S,), Ty.NUM, Timing.POINTWISE, "Natural logarithm."),
     Builtin("exp", (S,), Ty.NUM, Timing.POINTWISE, "Exponential."),
     Builtin("sqrt", (S,), Ty.NUM, Timing.POINTWISE, "Square root."),
@@ -58,7 +58,13 @@ _ALL: list[Builtin] = [
     Builtin("min", (S, S), Ty.NUM, Timing.POINTWISE, "Smaller of two values.", homogeneity=1),
     Builtin("max", (S, S), Ty.NUM, Timing.POINTWISE, "Larger of two values.", homogeneity=1),
     Builtin("clip", (S, C, C), Ty.NUM, Timing.POINTWISE, "Limit to [lo, hi]."),
-    Builtin("nz", (S, S), Ty.NUM, Timing.POINTWISE, "Replace a missing value with another value."),
+    Builtin(
+        "if_missing",
+        (S, S),
+        Ty.NUM,
+        Timing.POINTWISE,
+        "Replace a missing value with another value.",
+    ),
     Builtin(
         "ffill",
         (S,),
@@ -101,7 +107,7 @@ _ALL: list[Builtin] = [
         0,
     ),
     Builtin(
-        "rsi",
+        "relative_strength_index",
         (S, W),
         Ty.NUM,
         Timing.WINDOW,
@@ -134,10 +140,10 @@ _ALL: list[Builtin] = [
         extra_lookback=1,
     ),
     Builtin(
-        "rising", (S, W), Ty.BOOL, Timing.WINDOW, "x increased on each of the last n bars.", (), 0
+        "climbing", (S, W), Ty.BOOL, Timing.WINDOW, "x increased on each of the last n bars.", (), 0
     ),
     Builtin(
-        "falling", (S, W), Ty.BOOL, Timing.WINDOW, "x decreased on each of the last n bars.", (), 0
+        "dropping", (S, W), Ty.BOOL, Timing.WINDOW, "x decreased on each of the last n bars.", (), 0
     ),
     Builtin("cumsum", (S,), Ty.NUM, Timing.EXPANDING, "Running sum from the first bar.", (), 1),
     Builtin("cummax", (S,), Ty.NUM, Timing.EXPANDING, "Running maximum.", (), 1),

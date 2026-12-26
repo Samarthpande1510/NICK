@@ -113,7 +113,9 @@ def strategies(draw):
             expr = A.Binary(
                 "+",
                 A.Binary(
-                    "*", A.Call("nz", (A.Lag(A.Name(name), A.Num(k)), A.Num(0.0))), A.Num(0.5)
+                    "*",
+                    A.Call("if_missing", (A.Lag(A.Name(name), A.Num(k)), A.Num(0.0))),
+                    A.Num(0.5),
                 ),
                 expr,
             )

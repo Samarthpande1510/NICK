@@ -101,12 +101,14 @@ def test_annotation_too_early():
 
 
 def test_recursion_least_fixed_point():
-    r = run("signal s = nz(s[1], 0) * 0.5 + close[1]\nentry long when s > 0 execute at open\n")
+    r = run(
+        "signal s = if_missing(s[1], 0) * 0.5 + close[1]\nentry long when s > 0 execute at open\n"
+    )
     assert r.ok and r.signal_stamps["s"] == Avail.at(-1, Phase.CLOSE)
 
 
 def test_mutual_recursion():
-    body = "signal a = nz(b[1], 0) + close\nsignal b = a * 2\nentry long when b > 0 execute at next_open\n"
+    body = "signal a = if_missing(b[1], 0) + close\nsignal b = a * 2\nentry long when b > 0 execute at next_open\n"
     assert run(body).ok
     body0 = "signal a = b + close\nsignal b = a * 2\nentry long when b > 0 execute at next_open\n"
     assert codes(body0) == {"E009"}
@@ -201,3 +203,20 @@ def test_data_publication_lag_stamps():
 def test_cross_section_needs_point_in_time_membership():
     src = "strategy t\nuniverse NIFTY50\nentry long when rank(close[1]) > 0.5 execute at open\n"
     assert {d.code for d in check(parse(src)).errors} == {Code.E008}
+
+
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        ("abs(close)", "magnitude(close)"),
+        ("nz(close, 0)", "if_missing(close, 0)"),
+        ("rsi(close, 14)", "relative_strength_index(close, 14)"),
+        ("rising(close, 3)", "climbing(close, 3)"),
+        ("falling(close, 3)", "dropping(close, 3)"),
+    ],
+)
+def test_renamed_builtins(old, new):
+    rule = "entry long when {} execute at next_open\n"
+    assert "E100" in codes(rule.format(old))
+    cond = new if new.startswith(("climbing", "dropping")) else new + " > 0"
+    assert codes(rule.format(cond)) == set()

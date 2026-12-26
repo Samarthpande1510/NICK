@@ -93,7 +93,7 @@ Each expression has a value type (number or bool) and a stamp. Writing `A(e)` fo
 | --- | --- |
 | `e1 op e2`, `f(e1, ..., en)` pointwise, `if(c, a, b)` | `max(A(e1), ..., A(en))` |
 | `e[k]`, k a compile-time integer | `A(e)` shifted back k bars |
-| trailing window `sma(e, n)`, `rolling_*`, `rsi`, `returns`, `crosses_*`... | `A(e)` |
+| trailing window `sma(e, n)`, `rolling_*`, `relative_strength_index`, `returns`, `crosses_*`... | `A(e)` |
 | centered window (`center = true`) | `A(e)` shifted ahead `(n−1) div 2` bars |
 | expanding (`cumsum`, `expanding_*`, `ffill`, `bars_since`) | `A(e)` |
 | `future(e, k)`, `lead(e, k)` | `A(e)` shifted ahead k bars |
@@ -123,7 +123,7 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 
 | Function | Arguments | Result | Timing | Meaning |
 | --- | --- | --- | --- | --- |
-| `abs` | series | number | pointwise | Absolute value. |
+| `magnitude` | series | number | pointwise | Absolute value. |
 | `log` | series | number | pointwise | Natural logarithm. |
 | `exp` | series | number | pointwise | Exponential. |
 | `sqrt` | series | number | pointwise | Square root. |
@@ -131,7 +131,7 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 | `min` | series, series | number | pointwise | Smaller of two values. |
 | `max` | series, series | number | pointwise | Larger of two values. |
 | `clip` | series, constant number, constant number | number | pointwise | Limit to [lo, hi]. |
-| `nz` | series, series | number | pointwise | Replace a missing value with another value. |
+| `if_missing` | series, series | number | pointwise | Replace a missing value with another value. |
 | `ffill` | series | number | expanding window | Carry the last known value forward over gaps. |
 | `sma` | series, window length; center= | number | causal window | Simple moving average. |
 | `ema` | series, window length | number | causal window | Exponential moving average, span n. |
@@ -142,14 +142,14 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 | `rolling_max` | series, window length; center= | number | causal window | Highest of the last n bars. |
 | `rolling_zscore` | series, window length; center= | number | causal window | (x - mean) / std over the last n bars. |
 | `rolling_rank` | series, window length | number | causal window | Percentile of x within its last n bars, in [0, 1]. |
-| `rsi` | series, window length | number | causal window | Relative strength index (Wilder). |
+| `relative_strength_index` | series, window length | number | causal window | Relative strength index (Wilder). |
 | `returns` | series, window length | number | causal window | x / x[n] - 1. |
 | `log_returns` | series, window length | number | causal window | log(x / x[n]). |
 | `momentum` | series, window length | number | causal window | x - x[n]. |
 | `crosses_above` | series, series | bool | causal window | a > b now and a <= b one bar ago. |
 | `crosses_below` | series, series | bool | causal window | a < b now and a >= b one bar ago. |
-| `rising` | series, window length | bool | causal window | x increased on each of the last n bars. |
-| `falling` | series, window length | bool | causal window | x decreased on each of the last n bars. |
+| `climbing` | series, window length | bool | causal window | x increased on each of the last n bars. |
+| `dropping` | series, window length | bool | causal window | x decreased on each of the last n bars. |
 | `cumsum` | series | number | expanding window | Running sum from the first bar. |
 | `cummax` | series | number | expanding window | Running maximum. |
 | `cummin` | series | number | expanding window | Running minimum. |

@@ -1,7 +1,7 @@
 # expect: ok
-strategy rsi
+strategy relative_strength
 universe NIFTY50_PIT
-signal r @close = rsi(close, 14)
+signal r @close = relative_strength_index(close, 14)
 entry long when r < 30 execute at next_open
 exit when r > 70 execute at next_open
 size equal_weight(max_positions = 10)
