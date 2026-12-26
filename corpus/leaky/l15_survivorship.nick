@@ -1,0 +1,7 @@
+# expect: E008
+# Today's NIFTY 50 list applied to the past.
+strategy survivorship
+universe NIFTY50
+entry long when close > sma(close, 50) execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

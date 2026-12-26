@@ -1,17 +1,64 @@
 [project]
-name = "stratlang"
-version = "0.1.0"
-description = "Add your description here"
+name = "nick-lang"
+version = "0.1.0.dev0"
+description = "NICK (No Information from Coming Knowledge): a trading-strategy language whose compiler rejects look-ahead bias, implementing the availability types of Fonseca (2026)."
 readme = "README.md"
 authors = [
     { name = "Samarth", email = "samarthpande68@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+license = { text = "MIT" }
+dependencies = [
+    "lark>=1.2",
+    "numpy>=1.26",
+    "polars>=1.0",
+]
+
+[project.optional-dependencies]
+data = [
+    "yfinance>=0.2.50",
+    "pyarrow>=15",
+    "pandas>=3.1.2",
+]
 
 [project.scripts]
-stratlang = "stratlang:main"
+nk = "nick.cli:main"
+nick = "nick.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "hypothesis>=6.100",
+    "pyarrow>=15",
+    "ruff>=0.6",
+    "mypy>=1.10",
+]
 
 [build-system]
-requires = ["uv_build>=0.9.24,<0.10.0"]
+requires = ["uv_build>=0.9.24,<0.12.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "nick"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["nick"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src/nick"]
+
+[[tool.mypy.overrides]]
+# numpy stubs are too strict for the reference evaluator's array code
+module = ["nick.evaluator", "nick.oracle", "nick.panel", "nick.data.adjust"]
+disable_error_code = ["no-any-return", "assignment", "arg-type", "operator", "index", "misc", "return-value", "union-attr", "call-overload"]

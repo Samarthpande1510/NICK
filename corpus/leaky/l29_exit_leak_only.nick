@@ -1,0 +1,8 @@
+# expect: E003
+# A clean entry with a leaky exit is still a leaky strategy.
+strategy exit_leak_only
+universe NIFTY50_PIT
+entry long when close > sma(close, 20) execute at next_open
+exit when close > mean(close) execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

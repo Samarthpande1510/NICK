@@ -1,0 +1,66 @@
+// NICK surface grammar (syntax option E, chosen 19 Dec 2026).
+//
+// Every statement starts with a keyword, so newlines are not significant and a
+// long expression may span several lines. The grammar is LALR(1).
+
+start: "strategy" NAME decl*
+
+?decl: universe | params | allow | data | signal | rule | size | cost
+
+universe: "universe" NAME
+params: "params" param ("," param)*
+param: NAME [":" TYPE] "=" expr
+TYPE: "int" | "float" | "bool"
+allow: "allow" NAME
+data: "data" NAME "=" NAME "." NAME [known_at]
+known_at: "known_at" "(" NAME ["+" INT] ")"
+signal: "signal" NAME [annotation] "=" expr
+annotation: "@" NAME ["[" INT "]"]
+
+rule: entry | exit
+entry: "entry" SIDE "when" expr execute
+exit: "exit" "when" expr execute
+SIDE: "long" | "short"
+execute: "execute" "at" EVENT
+EVENT: "next_open" | "next_close" | "open" | "close"
+
+size: "size" expr
+cost: "cost" NUMBER PCT_UNIT
+PCT_UNIT: "%" | "bps"
+
+// ---- expressions, lowest precedence first --------------------------------
+?expr: or_expr
+?or_expr: and_expr ("or" and_expr)*
+?and_expr: not_expr ("and" not_expr)*
+?not_expr: "not" not_expr -> not_
+         | cmp_expr
+?cmp_expr: sum_expr (CMP_OP sum_expr)?
+CMP_OP: "<=" | ">=" | "==" | "!=" | "<" | ">"
+?sum_expr: product (ADD_OP product)*
+ADD_OP: "+" | "-"
+?product: unary (MUL_OP unary)*
+MUL_OP: "*" | "/"
+?unary: "-" unary -> neg
+      | postfix
+?postfix: atom
+        | postfix "[" expr "]" -> lag
+?atom: NUMBER -> number
+     | "true" -> true
+     | "false" -> false
+     | STRING -> string
+     | NAME -> name
+     | NAME "(" [arguments] ")" -> call
+     | "(" expr ")"
+arguments: argument ("," argument)*
+?argument: expr
+         | NAME "=" expr -> kwarg
+
+NAME: /(?!(strategy|universe|params|allow|data|signal|entry|exit|when|execute|at|size|cost|and|or|not|true|false|known_at|long|short)\b)[A-Za-z_][A-Za-z0-9_]*/
+NUMBER: /\d+(\.\d+)?([eE][+-]?\d+)?/
+INT: /\d+/
+STRING: /"[^"\n]*"/
+
+COMMENT: /(#|\/\/)[^\n]*/
+%import common.WS
+%ignore WS
+%ignore COMMENT

@@ -1,0 +1,6 @@
+# expect: E002
+strategy expanding_of_future
+universe NIFTY50_PIT
+entry long when expanding_mean(future(close, 3)) > close execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

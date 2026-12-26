@@ -1,0 +1,8 @@
+# expect: E001
+# Results published today may come after the close.
+strategy data_no_lag_at_close
+universe NIFTY50_PIT
+data eps = fundamentals.eps known_at(report_date)
+entry long when eps > eps[1] execute at close
+size equal_weight(max_positions = 10)
+cost 0.1%

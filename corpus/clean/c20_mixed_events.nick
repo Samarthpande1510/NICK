@@ -1,0 +1,8 @@
+# expect: ok
+# Entries at the next open, exits at the same day's close using the open.
+strategy mixed_events
+universe NIFTY50_PIT
+entry long when crosses_above(sma(close, 10), sma(close, 30)) execute at next_open
+exit when open < close[1] * 0.97 execute at close
+size equal_weight(max_positions = 10)
+cost 0.1%

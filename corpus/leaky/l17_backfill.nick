@@ -1,0 +1,6 @@
+# expect: E010
+strategy backfill
+universe NIFTY50_PIT
+entry long when bfill(volume) > volume[1] execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

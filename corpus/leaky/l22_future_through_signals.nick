@@ -1,0 +1,8 @@
+# expect: E002
+strategy future_through_signals
+universe NIFTY50_PIT
+signal a = future(close, 2)
+signal b = a[1]
+entry long when b > close execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

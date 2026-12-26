@@ -1,0 +1,7 @@
+# expect: E002
+strategy self_future
+universe NIFTY50_PIT
+signal s = if_missing(s[-1], 0) * 0.5 + close
+entry long when s > close execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

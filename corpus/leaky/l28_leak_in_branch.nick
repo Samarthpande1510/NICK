@@ -1,0 +1,6 @@
+# expect: E002
+strategy leak_in_branch
+universe NIFTY50_PIT
+entry long when if(volume > 0, future(close, 1), close) > close execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

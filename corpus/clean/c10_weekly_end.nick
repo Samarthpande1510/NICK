@@ -1,0 +1,7 @@
+# expect: ok
+strategy weekly_end
+universe NIFTY50_PIT
+signal wk @close = resample(close, "W", "last")
+entry long when crosses_above(close, wk) execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

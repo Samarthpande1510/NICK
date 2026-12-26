@@ -1,0 +1,7 @@
+# expect: E002
+strategy future_function
+universe NIFTY50_PIT
+signal tomorrow_up = future(close, 1) > close
+entry long when tomorrow_up execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

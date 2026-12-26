@@ -1,0 +1,7 @@
+# expect: E002
+# The pandas shift(-1) mistake: a negative lag reads tomorrow.
+strategy negative_lag
+universe NIFTY50_PIT
+entry long when close[-1] > close execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

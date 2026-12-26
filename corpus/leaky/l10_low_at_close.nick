@@ -1,0 +1,7 @@
+# expect: E001
+# Today's low is final only at the close.
+strategy low_at_close
+universe NIFTY50_PIT
+entry long when low < rolling_min(low[1], 20) execute at close
+size equal_weight(max_positions = 10)
+cost 0.1%

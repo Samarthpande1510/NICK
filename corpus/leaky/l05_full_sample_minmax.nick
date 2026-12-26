@@ -1,0 +1,7 @@
+# expect: E003
+# Min-max scaling with the whole dataset's min and max.
+strategy full_sample_minmax
+universe NIFTY50_PIT
+entry long when minmax(volume) > 0.9 execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

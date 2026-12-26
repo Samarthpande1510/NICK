@@ -1,0 +1,8 @@
+# expect: ok
+# Today's open is known before today's close.
+strategy gap_at_close
+universe NIFTY50_PIT
+entry long when open > close[1] * 1.01 execute at close
+exit when open < close[1] execute at close
+size equal_weight(max_positions = 10)
+cost 0.1%

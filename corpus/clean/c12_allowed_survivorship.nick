@@ -1,0 +1,8 @@
+# expect: ok
+# The bias is accepted openly and reported with every result.
+strategy allowed_survivorship
+universe NIFTY50
+allow survivorship
+entry long when close > sma(close, 200) execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

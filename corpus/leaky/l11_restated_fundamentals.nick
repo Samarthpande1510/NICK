@@ -1,0 +1,8 @@
+# expect: E006
+# Fundamentals as revised today, not as first published.
+strategy restated_fundamentals
+universe NIFTY50_PIT
+data eps = fundamentals_latest.eps known_at(report_date + 1)
+entry long when rank(eps / close) > 0.8 execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

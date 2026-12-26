@@ -1,0 +1,518 @@
+"""Slow reference evaluator. Ground truth for the oracle and the engine."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass
+
+import numpy as np
+
+from nick import ast as A
+from nick.builtins import PERIOD_MAX_BARS
+from nick.catalog import Environment, Role
+from nick.panel import Filing, FloatArr, Panel
+
+Vec = FloatArr
+
+
+@dataclass
+class Decisions:
+    rules: list[FloatArr]
+    size: FloatArr | None
+
+
+class EvalError(Exception):
+    pass
+
+
+class Evaluator:
+    def __init__(self, strategy: A.Strategy, panel: Panel, env: Environment | None = None) -> None:
+        self.s = strategy
+        self.p = panel
+        self.env = env or Environment()
+        self.T, self.S = panel.T, panel.S
+        self.params: dict[str, float] = {}
+        for prm in strategy.of_type(A.Param):
+            self.params[prm.name] = self._const(prm.default)
+        self.signals = {sig.name: sig for sig in strategy.of_type(A.Signal)}
+        self.data = {d.name: d for d in strategy.of_type(A.Data)}
+        uni = strategy.of_type(A.Universe)
+        self.universe = uni[0].name if uni else "NIFTY50_PIT"
+        info = self.env.universes.get(self.universe)
+        self.pit_universe = bool(info and info.point_in_time)
+        self._cache: dict[tuple[int, int], Vec] = {}
+        self._busy: set[tuple[int, int]] = set()
+        self._adj_factor = self._adjustment_factors()
+        self._data_cache: dict[str, FloatArr] = {}
+        self._series: dict[tuple[object, ...], list[Vec]] = {}
+
+    def _const(self, e: A.Expr) -> float:
+        match e:
+            case A.Num(value=num):
+                return float(num)
+            case A.Bool(value=flag):
+                return 1.0 if flag else 0.0
+            case A.Name(ident=ident) if ident in self.params:
+                return self.params[ident]
+            case A.Unary(op="-", operand=inner):
+                return -self._const(inner)
+            case A.Binary(op=op, left=lhs, right=rhs) if op in ("+", "-", "*", "/"):
+                x, y = self._const(lhs), self._const(rhs)
+                return {"+": x + y, "-": x - y, "*": x * y, "/": x / y if y else math.nan}[op]
+        raise EvalError(f"not a constant: {A.pretty(e)}")
+
+    def _int(self, e: A.Expr) -> int:
+        return int(self._const(e))
+
+    def member(self, t: int) -> Vec:
+        if not (0 <= t < self.T):
+            return np.zeros(self.S)
+        if self.pit_universe:
+            return self.p.member[t].astype(np.float64)
+        return self.p.member[self.T - 1].astype(np.float64)
+
+    def value(self, e: A.Expr, t: int) -> Vec:
+        if not (0 <= t < self.T):
+            return np.full(self.S, math.nan)
+        key = (id(e), t)
+        hit = self._cache.get(key)
+        if hit is not None:
+            return hit
+        if key in self._busy:
+            raise EvalError(f"circular evaluation of {A.pretty(e)} at bar {t}")
+        self._busy.add(key)
+        try:
+            out = self._eval(e, t)
+        finally:
+            self._busy.discard(key)
+        self._cache[key] = out
+        return out
+
+    def _full(self, v: float) -> Vec:
+        return np.full(self.S, v, dtype=np.float64)
+
+    def _eval(self, e: A.Expr, t: int) -> Vec:
+        match e:
+            case A.Num(value=v):
+                return self._full(float(v))
+            case A.Bool(value=b):
+                return self._full(1.0 if b else 0.0)
+            case A.Name(ident=i):
+                return self._name(i, t)
+            case A.Lag(expr=x, k=k):
+                return self.value(x, t - self._int(k))
+            case A.Unary(op="-", operand=x):
+                return -self.value(x, t)
+            case A.Unary(op="not", operand=x):
+                v = self.value(x, t)
+                return np.where(np.isnan(v), math.nan, 1.0 - v)
+            case A.Binary(op=op, left=a, right=b):
+                return self._binary(op, self.value(a, t), self.value(b, t))
+            case A.Cond(cond=c, then=a, other=b):
+                cv = self.value(c, t)
+                return np.where(
+                    np.isnan(cv), math.nan, np.where(cv > 0.5, self.value(a, t), self.value(b, t))
+                )
+            case A.Call():
+                return self._call(e, t)
+        raise EvalError(f"cannot evaluate {e!r}")
+
+    @staticmethod
+    def _binary(op: str, x: Vec, y: Vec) -> Vec:
+        with np.errstate(all="ignore"):
+            if op == "+":
+                return x + y
+            if op == "-":
+                return x - y
+            if op == "*":
+                return x * y
+            if op == "/":
+                return np.where(y == 0, math.nan, x / np.where(y == 0, 1.0, y))
+            nan = np.isnan(x) | np.isnan(y)
+            if op in ("and", "or"):
+                xb, yb = np.nan_to_num(x) > 0.5, np.nan_to_num(y) > 0.5
+                r = (xb & yb) if op == "and" else (xb | yb)
+                return r.astype(np.float64)
+            cmp: dict[str, Callable[[Vec, Vec], Vec]] = {
+                "<": np.less,
+                "<=": np.less_equal,
+                ">": np.greater,
+                ">=": np.greater_equal,
+                "==": np.equal,
+                "!=": np.not_equal,
+            }
+            r = cmp[op](x, y)
+            return np.where(nan, 0.0, r.astype(np.float64))
+
+    def _name(self, i: str, t: int) -> Vec:
+        if i in self.signals:
+            return self.value(self.signals[i].expr, t)
+        if i in self.params:
+            return self._full(self.params[i])
+        if i in self.data:
+            return self._data_series(i)[t]
+        if i == "adj_close":
+            return self.p.fields["close"][t] / self._adj_factor[t]
+        if i in self.p.fields:
+            return self.p.fields[i][t].astype(np.float64)
+        raise EvalError(f"unknown name {i}")
+
+    def _adjustment_factors(self) -> FloatArr:
+        f = np.ones((self.T, self.S))
+        for a in self.p.actions:
+            if 0 <= a.ex_bar < self.T:
+                f[: a.ex_bar, a.symbol] *= a.ratio
+        return f
+
+    def _data_series(self, name: str) -> FloatArr:
+        cached = self._data_cache.get(name)
+        if cached is not None:
+            return cached
+        d = self.data[name]
+        ds = self.env.datasets[d.source]
+        lag = d.known_at.lag_bars if d.known_at else 0
+        rows = self.p.filings.get(d.source, [])
+        out = np.full((self.T, self.S), math.nan)
+        by_pub = (
+            d.known_at is not None and ds.columns.get(d.known_at.column) is Role.PUBLICATION_TIME
+        )
+
+        def when(r: Filing) -> int:
+            return r.pub_bar if by_pub else r.period_end_bar
+
+        if ds.point_in_time:
+            for s in range(self.S):
+                mine = sorted(
+                    (r for r in rows if r.symbol == s), key=lambda r: (when(r), r.pub_bar)
+                )
+                for t in range(self.T):
+                    vals = [r for r in mine if when(r) <= t - lag]
+                    if vals:
+                        out[t, s] = vals[-1].values[d.field_name]
+        else:
+            for s in range(self.S):
+                mine = [r for r in rows if r.symbol == s]
+                final: dict[int, float] = {}
+                for r in sorted(mine, key=lambda r: r.pub_bar):
+                    final[r.period] = r.values[d.field_name]
+                for t in range(self.T):
+                    seen = [r.period for r in mine if when(r) <= t - lag]
+                    if seen:
+                        out[t, s] = final[max(seen)]
+        self._data_cache[name] = out
+        return out
+
+    def _window(self, x: A.Expr, t: int, lo: int, hi: int) -> FloatArr | None:
+        if t + lo < 0 or t + hi >= self.T:
+            return None
+        return np.stack([self.value(x, u) for u in range(t + lo, t + hi + 1)])
+
+    def _call(self, e: A.Call, t: int) -> Vec:
+        fn, args = e.fn, e.args
+        kw = dict(e.kwargs)
+        nan = self._full(math.nan)
+
+        def win(n: int) -> tuple[int, int]:
+            center = isinstance(kw.get("center"), A.Bool) and bool(kw["center"].value)
+            if center:
+                h = (n - 1) // 2
+                return -(n - 1 - h), h
+            return -(n - 1), 0
+
+        pointwise1: dict[str, Callable[[Vec], Vec]] = {
+            "magnitude": np.abs,
+            "log": lambda v: np.log(np.where(v > 0, v, math.nan)),
+            "exp": np.exp,
+            "sqrt": lambda v: np.sqrt(np.where(v >= 0, v, math.nan)),
+            "sign": np.sign,
+        }
+        with np.errstate(all="ignore"):
+            if fn in pointwise1:
+                return pointwise1[fn](self.value(args[0], t))
+            if fn in ("min", "max"):
+                a, b = self.value(args[0], t), self.value(args[1], t)
+                return np.minimum(a, b) if fn == "min" else np.maximum(a, b)
+            if fn == "clip":
+                return np.clip(self.value(args[0], t), self._const(args[1]), self._const(args[2]))
+            if fn == "if_missing":
+                v = self.value(args[0], t)
+                return np.where(np.isnan(v), self.value(args[1], t), v)
+            if fn == "ffill":
+                out = nan.copy()
+                for u in range(t, -1, -1):
+                    v = self.value(args[0], u)
+                    fill = np.isnan(out) & ~np.isnan(v)
+                    out[fill] = v[fill]
+                    if not np.isnan(out).any():
+                        break
+                return out
+
+            if fn in (
+                "sma",
+                "wma",
+                "rolling_sum",
+                "rolling_std",
+                "rolling_min",
+                "rolling_max",
+                "rolling_zscore",
+                "rolling_rank",
+            ):
+                n = self._int(args[1])
+                lo, hi = win(n)
+                w = self._window(args[0], t, lo, hi)
+                if w is None or np.isnan(w).any(axis=0).all():
+                    return nan
+                bad = np.isnan(w).any(axis=0)
+                if fn == "sma":
+                    r = w.mean(axis=0)
+                elif fn == "wma":
+                    wt = np.arange(1, n + 1, dtype=np.float64)
+                    r = (w * wt[:, None]).sum(axis=0) / wt.sum()
+                elif fn == "rolling_sum":
+                    r = w.sum(axis=0)
+                elif fn == "rolling_std":
+                    r = w.std(axis=0, ddof=1) if n > 1 else nan.copy()
+                elif fn == "rolling_min":
+                    r = w.min(axis=0)
+                elif fn == "rolling_max":
+                    r = w.max(axis=0)
+                elif fn == "rolling_zscore":
+                    sd = w.std(axis=0, ddof=1) if n > 1 else nan.copy()
+                    cur = self.value(args[0], t)
+                    r = np.where(sd > 0, (cur - w.mean(axis=0)) / sd, math.nan)
+                else:
+                    cur = self.value(args[0], t)
+                    r = (w <= cur).mean(axis=0)
+                return np.where(bad, math.nan, r)
+            if fn == "ema":
+                n = self._int(args[0 + 1])
+                alpha = 2.0 / (n + 1)
+                return self._recursive_smooth(args[0], t, alpha)
+            if fn == "relative_strength_index":
+                n = self._int(args[1])
+                return self._rsi(args[0], t, n)
+            if fn in ("returns", "log_returns", "momentum"):
+                n = self._int(args[1])
+                a, b = self.value(args[0], t), self.value(args[0], t - n)
+                if fn == "momentum":
+                    return a - b
+                ratio = np.where(b > 0, a / np.where(b > 0, b, 1.0), math.nan)
+                return ratio - 1 if fn == "returns" else np.log(ratio)
+            if fn in ("crosses_above", "crosses_below"):
+                a, b = self.value(args[0], t), self.value(args[1], t)
+                a1, b1 = self.value(args[0], t - 1), self.value(args[1], t - 1)
+                if fn == "crosses_above":
+                    r = (a > b) & (a1 <= b1)
+                else:
+                    r = (a < b) & (a1 >= b1)
+                return r.astype(np.float64)
+            if fn in ("climbing", "dropping"):
+                n = self._int(args[1])
+                w = self._window(args[0], t, -n, 0)
+                if w is None:
+                    return self._full(0.0)
+                d = np.diff(w, axis=0)
+                r = (d > 0).all(axis=0) if fn == "climbing" else (d < 0).all(axis=0)
+                return r.astype(np.float64)
+            if fn in (
+                "cumsum",
+                "cummax",
+                "cummin",
+                "expanding_mean",
+                "expanding_std",
+                "expanding_zscore",
+            ):
+                hist = np.stack([self.value(args[0], u) for u in range(t + 1)])
+                if fn == "cumsum":
+                    return np.nansum(hist, axis=0)
+                if fn == "cummax":
+                    return np.nanmax(hist, axis=0) if not np.isnan(hist).all() else nan
+                if fn == "cummin":
+                    return np.nanmin(hist, axis=0) if not np.isnan(hist).all() else nan
+                m = np.nanmean(hist, axis=0)
+                if fn == "expanding_mean":
+                    return m
+                cnt = (~np.isnan(hist)).sum(axis=0)
+                sd = np.where(cnt > 1, np.nanstd(hist, axis=0, ddof=1), math.nan)
+                if fn == "expanding_std":
+                    return sd
+                return np.where(sd > 0, (hist[-1] - m) / sd, math.nan)
+            if fn == "bars_since":
+                out = nan.copy()
+                for u in range(t, -1, -1):
+                    c = self.value(args[0], u) > 0.5
+                    hit = np.isnan(out) & c
+                    out[hit] = t - u
+                return out
+            if fn in ("future", "lead"):
+                return self.value(args[0], t + self._int(args[1]))
+            if fn in ("zscore", "mean", "std", "demean", "minmax", "quantile"):
+                hist = np.stack([self.value(args[0], u) for u in range(self.T)])
+                cur = self.value(args[0], t)
+                m = np.nanmean(hist, axis=0)
+                if fn == "mean":
+                    return m
+                sd = np.nanstd(hist, axis=0, ddof=1)
+                if fn == "std":
+                    return sd
+                if fn == "zscore":
+                    return np.where(sd > 0, (cur - m) / sd, math.nan)
+                if fn == "demean":
+                    return cur - m
+                if fn == "minmax":
+                    lo_, hi_ = np.nanmin(hist, axis=0), np.nanmax(hist, axis=0)
+                    return np.where(hi_ > lo_, (cur - lo_) / (hi_ - lo_), math.nan)
+                return np.nanquantile(hist, self._const(args[1]), axis=0)
+            if fn == "bfill":
+                out = self.value(args[0], t).copy()
+                for u in range(t + 1, self.T):
+                    if not np.isnan(out).any():
+                        break
+                    v = self.value(args[0], u)
+                    fill = np.isnan(out) & ~np.isnan(v)
+                    out[fill] = v[fill]
+                return out
+            if fn == "interpolate":
+                cur = self.value(args[0], t)
+                out = cur.copy()
+                for s in np.where(np.isnan(cur))[0]:
+                    prev = next(
+                        (
+                            (u, self.value(args[0], u)[s])
+                            for u in range(t - 1, -1, -1)
+                            if not np.isnan(self.value(args[0], u)[s])
+                        ),
+                        None,
+                    )
+                    nxt = next(
+                        (
+                            (u, self.value(args[0], u)[s])
+                            for u in range(t + 1, self.T)
+                            if not np.isnan(self.value(args[0], u)[s])
+                        ),
+                        None,
+                    )
+                    if prev and nxt:
+                        out[s] = prev[1] + (nxt[1] - prev[1]) * (t - prev[0]) / (nxt[0] - prev[0])
+                return out
+            if fn in ("rank", "cs_zscore", "cs_demean", "top", "bottom"):
+                v = self.value(args[0], t)
+                mem = self.member(t) > 0.5
+                ok = mem & ~np.isnan(v)
+                out = nan.copy() if fn in ("rank", "cs_zscore", "cs_demean") else self._full(0.0)
+                if not ok.any():
+                    return out
+                vals = v[ok]
+                if fn == "rank":
+                    m = len(vals)
+                    ranks = np.array(
+                        [((vals < x).sum() + ((vals == x).sum() - 1) / 2) for x in vals]
+                    )
+                    out[ok] = ranks / (m - 1) if m > 1 else 0.5
+                elif fn == "cs_zscore":
+                    sd = vals.std(ddof=1) if len(vals) > 1 else math.nan
+                    out[ok] = (vals - vals.mean()) / sd if sd and sd > 0 else math.nan
+                elif fn == "cs_demean":
+                    out[ok] = vals - vals.mean()
+                else:
+                    k = self._int(args[1])
+                    order = np.argsort(-vals if fn == "top" else vals, kind="stable")
+                    chosen = np.zeros(len(vals), dtype=bool)
+                    chosen[order[:k]] = True
+                    out[ok] = chosen.astype(np.float64)
+                return out
+            if fn == "resample":
+                return self._resample(e, t)
+        raise EvalError(f"no reference semantics for `{fn}`")
+
+    def _incremental(
+        self, tag: tuple[object, ...], t: int, step: Callable[[int, Vec | None], Vec]
+    ) -> Vec:
+        state = self._series.setdefault(tag, [])
+        while len(state) <= t:
+            u = len(state)
+            state.append(step(u, state[-1] if state else None))
+        return state[t]
+
+    def _recursive_smooth(self, x: A.Expr, t: int, alpha: float) -> Vec:
+        def step(u: int, prev: Vec | None) -> Vec:
+            v = self.value(x, u)
+            if prev is None:
+                return v.copy()
+            return np.where(
+                np.isnan(prev), v, np.where(np.isnan(v), prev, alpha * v + (1 - alpha) * prev)
+            )
+
+        return self._incremental(("ema", id(x), alpha), t, step)
+
+    def _rsi(self, x: A.Expr, t: int, n: int) -> Vec:
+        a = 1.0 / n
+
+        def step(u: int, prev: Vec | None) -> Vec:
+            if u == 0:
+                return np.full(2 * self.S, math.nan)
+            assert prev is not None
+            d = self.value(x, u) - self.value(x, u - 1)
+            g, lo = np.maximum(d, 0), np.maximum(-d, 0)
+            pg, pl = prev[: self.S], prev[self.S :]
+            gain = np.where(np.isnan(pg), g, a * g + (1 - a) * pg)
+            loss = np.where(np.isnan(pl), lo, a * lo + (1 - a) * pl)
+            return np.concatenate([gain, loss])
+
+        st = self._incremental(("rsi", id(x), n), t, step)
+        if t < n:
+            return self._full(math.nan)
+        gain, loss = st[: self.S], st[self.S :]
+        with np.errstate(all="ignore"):
+            return np.where(
+                np.isnan(loss), math.nan, np.where(loss == 0, 100.0, 100 - 100 / (1 + gain / loss))
+            )
+
+    def _resample(self, e: A.Call, t: int) -> Vec:
+        x = e.args[0]
+        period = e.args[1].value if isinstance(e.args[1], A.Str) else "W"
+        how = e.args[2].value if isinstance(e.args[2], A.Str) else "last"
+        align_e = dict(e.kwargs).get("align")
+        align = align_e.value if isinstance(align_e, A.Str) else "end"
+        pid = self.p.week_id() if period == "W" else self.p.month_id()
+        assert PERIOD_MAX_BARS[period] >= 1
+
+        def agg(bars: list[int]) -> Vec:
+            w = np.stack([self.value(x, u) for u in bars])
+            f: dict[str, Callable[..., Vec]] = {
+                "last": lambda a: a[-1],
+                "first": lambda a: a[0],
+                "mean": lambda a: a.mean(axis=0),
+                "sum": lambda a: a.sum(axis=0),
+                "max": lambda a: a.max(axis=0),
+                "min": lambda a: a.min(axis=0),
+            }
+            return f[how](w)
+
+        if align == "start":
+            bars = [u for u in range(self.T) if pid[u] == pid[t]]
+            return agg(bars)
+        ends_here = t == self.T - 1 or pid[t + 1] != pid[t]
+        target = pid[t] if ends_here else None
+        if target is None:
+            prev = [u for u in range(t) if pid[u] != pid[t]]
+            if not prev:
+                return self._full(math.nan)
+            target = pid[prev[-1]]
+        bars = [u for u in range(t + 1) if pid[u] == target]
+        return agg(bars)
+
+    def decisions_at(self, t: int) -> tuple[list[Vec], Vec | None]:
+        out: list[Vec] = []
+        for r in self.s.of_type(A.Rule):
+            c = self.value(r.cond, t)
+            fire = np.nan_to_num(c) > 0.5
+            if r.action.startswith("enter"):
+                fire = fire & (self.member(t) > 0.5)
+            out.append(fire.astype(np.float64))
+        size: Vec | None = None
+        for z in self.s.of_type(A.Size):
+            if isinstance(z.expr, A.Call) and z.expr.fn == "inverse_vol" and z.expr.args:
+                size = self.value(z.expr.args[0], t)
+        return out, size

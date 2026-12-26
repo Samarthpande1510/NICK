@@ -1,0 +1,6 @@
+# expect: E001
+strategy rank_at_close
+universe NIFTY50_PIT
+entry long when rank(returns(close, 5)) > 0.9 execute at close
+size equal_weight(max_positions = 10)
+cost 0.1%

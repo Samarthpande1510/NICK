@@ -1,0 +1,9 @@
+# expect: ok
+strategy momentum_rank
+universe NIFTY50_PIT
+params lookback: int = 60
+signal mom @close = returns(close, lookback)
+entry long when top(mom, 10) execute at next_open
+exit when not top(mom, 15) execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

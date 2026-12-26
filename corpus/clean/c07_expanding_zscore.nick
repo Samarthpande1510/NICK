@@ -1,0 +1,6 @@
+# expect: ok
+strategy expanding_zscore
+universe NIFTY50_PIT
+entry long when expanding_zscore(returns(close, 1)) < -2 execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

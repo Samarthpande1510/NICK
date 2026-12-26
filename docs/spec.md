@@ -1,0 +1,220 @@
+# NICK language specification
+
+Version 0.1 (milestone 1). NICK stands for No Information from Coming Knowledge.
+
+NICK is a language for daily-bar trading strategies. Its compiler accepts a strategy only if every trading decision uses information that was available before the trade executes. The type system is the availability-type system of Fonseca (2026), *Look-Ahead-Freedom as Temporal Non-Interference*, applied to a fixed set of strategy built-ins whose timing is known exactly.
+
+## 1. A first example
+
+```
+strategy sma_cross
+universe NIFTY50_PIT
+params fast = 20, slow = 50
+
+signal fast_ma @close = sma(close, fast)
+signal slow_ma @close = sma(close, slow)
+signal vol     @close = rolling_std(returns(close, 1), 20)
+
+entry long when crosses_above(fast_ma, slow_ma) execute at next_open
+exit       when crosses_below(fast_ma, slow_ma) execute at next_open
+
+size inverse_vol(vol, max_positions = 10)
+cost 0.1%
+```
+
+`nk check sma_cross.nick` accepts it. `nk explain sma_cross.nick` prints when each signal is known and when each rule trades.
+
+## 2. Lexical structure
+
+- Comments start with `#` or `//` and run to the end of the line.
+- Whitespace, including newlines, is not significant. Every statement starts with a keyword, so a long expression may span several lines.
+- Names: `[A-Za-z_][A-Za-z0-9_]*`, excluding the reserved words `strategy universe params allow data signal entry exit when execute at size cost and or not true false known_at long short`.
+- Numbers: `20`, `0.5`, `1e-3`. Strings: `"W"` (used only for options).
+
+## 3. Grammar
+
+```
+strategy  := "strategy" NAME decl*
+decl      := universe | params | allow | data | signal | rule | size | cost
+universe  := "universe" NAME
+params    := "params" param ("," param)*
+param     := NAME [":" ("int" | "float" | "bool")] "=" expr
+allow     := "allow" NAME
+data      := "data" NAME "=" NAME "." NAME ["known_at" "(" NAME ["+" INT] ")"]
+signal    := "signal" NAME ["@" EVENTNAME ["[" INT "]"]] "=" expr
+rule      := "entry" ("long" | "short") "when" expr execute
+           | "exit" "when" expr execute
+execute   := "execute" "at" ("open" | "close" | "next_open" | "next_close")
+size      := "size" expr
+cost      := "cost" NUMBER ("%" | "bps")
+
+expr      := or
+or        := and ("or" and)*
+and       := not ("and" not)*
+not       := "not" not | cmp
+cmp       := sum [("<" | "<=" | ">" | ">=" | "==" | "!=") sum]
+sum       := product (("+" | "-") product)*
+product   := unary (("*" | "/") unary)*
+unary     := "-" unary | postfix
+postfix   := atom ("[" expr "]")*
+atom      := NUMBER | STRING | "true" | "false" | NAME
+           | NAME "(" [arg ("," arg)*] ")" | "(" expr ")"
+arg       := expr | NAME "=" expr
+```
+
+Comparisons do not chain. Binary operators are left-associative. `x[k]` is `x` lagged by `k` bars. `if(c, a, b)` is the conditional.
+
+## 4. Time model
+
+Each trading day (bar) `t` has five events, always in this order:
+
+```
+pre-open(t) < open(t) < session(t) < close(t) < post-close(t) < pre-open(t+1) < ...
+```
+
+Every value has an **availability stamp**: the earliest event, relative to the bar it is computed for, at which the value is known. A stamp is a pair `(bar offset, event)`, ordered lexicographically, plus a bottom element `compile time` (constants and parameters) and a top element `never` (anything that depends on the end of the data).
+
+| Leaf | Stamp |
+| --- | --- |
+| number, parameter | compile time |
+| `open` | open of t |
+| `high`, `low`, `close`, `volume`, `vwap` | close of t |
+| `adj_close` (back-adjusted) | never |
+| `data x = src.col known_at(pub + k)` | post-close of t−k (point-in-time source); never otherwise |
+| index membership, point-in-time universe | pre-open of t |
+
+A row of an outside dataset published on day `d` may arrive after the close, so its stamp is the post-close of `d`.
+
+## 5. Typing rules
+
+Each expression has a value type (number or bool) and a stamp. Writing `A(e)` for the stamp:
+
+| Construct | Stamp |
+| --- | --- |
+| `e1 op e2`, `f(e1, ..., en)` pointwise, `if(c, a, b)` | `max(A(e1), ..., A(en))` |
+| `e[k]`, k a compile-time integer | `A(e)` shifted back k bars |
+| trailing window `sma(e, n)`, `rolling_*`, `relative_strength_index`, `returns`, `crosses_*`... | `A(e)` |
+| centered window (`center = true`) | `A(e)` shifted ahead `(n−1) div 2` bars |
+| expanding (`cumsum`, `expanding_*`, `ffill`, `bars_since`) | `A(e)` |
+| `future(e, k)`, `lead(e, k)` | `A(e)` shifted ahead k bars |
+| full sample (`zscore`, `mean`, `std`, `demean`, `minmax`, `quantile`) | never |
+| back-fill (`bfill`, `interpolate`) | never |
+| cross-section (`rank`, `cs_zscore`, `cs_demean`, `top`, `bottom`) | `max(A(e), membership)` |
+| `resample(e, P, how)` (align end) | `A(e)` |
+| `resample(e, P, how, align = "start")` | `A(e)` shifted ahead (longest period − 1) bars: 4 for "W", 22 for "M" |
+
+**Decision rule.** A rule that executes at event `E` is accepted only if the stamp of its condition, joined with the membership stamp for entries, is **strictly before** `E`. Position sizes are checked against the earliest entry event. Strictness means a value cannot be used to trade at the event that produces it: today's close cannot be used to trade at today's close, and today's open cannot be used to trade at today's open.
+
+Execution events: `open` = open of t, `close` = close of t, `next_open` = open of t+1, `next_close` = close of t+1.
+
+**Signals.** A signal's stamp is the stamp of its expression. Signals may refer to each other and to themselves only through lags that step back at least one bar along every cycle; stamps are then the least fixed point, found by iteration. A cycle that does not step back is error E009.
+
+**Annotations.** `signal s @close = e` declares that `s` is known by the close of t (`@close[1]` means the close of t−1). If the inferred stamp is later, it is error E005. A declared stamp later than the inferred one is accepted and used downstream (a safe weakening).
+
+**Constants.** Window lengths, lags, bar counts and `max_positions` must be compile-time constants: literals, parameters, or arithmetic on them.
+
+**Where errors are reported.** Only at decision points. A leaky signal that no rule uses is a warning (W002), not an error. Each error names the root cause, the innermost construct that made the value late. A lead cancelled by a later lag, as in `future(close, 1)[1]`, is not a future read.
+
+## 6. Assumptions
+
+`allow survivorship` accepts a universe that is today's member list. `allow restatements` and `allow adjusted_prices` accept revised data and back-adjusted prices. Each `allow` turns that error into warning W001 and the assumption is printed with every result. Leads, full-sample statistics and timing errors can never be allowed.
+
+## 7. Built-in functions
+
+| Function | Arguments | Result | Timing | Meaning |
+| --- | --- | --- | --- | --- |
+| `magnitude` | series | number | pointwise | Absolute value. |
+| `log` | series | number | pointwise | Natural logarithm. |
+| `exp` | series | number | pointwise | Exponential. |
+| `sqrt` | series | number | pointwise | Square root. |
+| `sign` | series | number | pointwise | -1, 0 or 1. |
+| `min` | series, series | number | pointwise | Smaller of two values. |
+| `max` | series, series | number | pointwise | Larger of two values. |
+| `clip` | series, constant number, constant number | number | pointwise | Limit to [lo, hi]. |
+| `if_missing` | series, series | number | pointwise | Replace a missing value with another value. |
+| `ffill` | series | number | expanding window | Carry the last known value forward over gaps. |
+| `sma` | series, window length; center= | number | causal window | Simple moving average. |
+| `ema` | series, window length | number | causal window | Exponential moving average, span n. |
+| `wma` | series, window length; center= | number | causal window | Linearly weighted moving average. |
+| `rolling_sum` | series, window length; center= | number | causal window | Sum of the last n bars. |
+| `rolling_std` | series, window length; center= | number | causal window | Sample std. dev. of the last n bars. |
+| `rolling_min` | series, window length; center= | number | causal window | Lowest of the last n bars. |
+| `rolling_max` | series, window length; center= | number | causal window | Highest of the last n bars. |
+| `rolling_zscore` | series, window length; center= | number | causal window | (x - mean) / std over the last n bars. |
+| `rolling_rank` | series, window length | number | causal window | Percentile of x within its last n bars, in [0, 1]. |
+| `relative_strength_index` | series, window length | number | causal window | Relative strength index (Wilder). |
+| `returns` | series, window length | number | causal window | x / x[n] - 1. |
+| `log_returns` | series, window length | number | causal window | log(x / x[n]). |
+| `momentum` | series, window length | number | causal window | x - x[n]. |
+| `crosses_above` | series, series | bool | causal window | a > b now and a <= b one bar ago. |
+| `crosses_below` | series, series | bool | causal window | a < b now and a >= b one bar ago. |
+| `climbing` | series, window length | bool | causal window | x increased on each of the last n bars. |
+| `dropping` | series, window length | bool | causal window | x decreased on each of the last n bars. |
+| `cumsum` | series | number | expanding window | Running sum from the first bar. |
+| `cummax` | series | number | expanding window | Running maximum. |
+| `cummin` | series | number | expanding window | Running minimum. |
+| `expanding_mean` | series | number | expanding window | Mean of all bars up to t. |
+| `expanding_std` | series | number | expanding window | Std. dev. of all bars up to t. |
+| `expanding_zscore` | series | number | expanding window | (x - mean) / std using all bars up to t. |
+| `bars_since` | bool series | number | expanding window | Bars since cond was last true. |
+| `future` | series, bar count | number | reads ahead | x, k bars ahead. |
+| `lead` | series, bar count | number | reads ahead | x, k bars ahead (same as future). |
+| `zscore` | series | number | full sample | (x - mean) / std over the whole dataset. |
+| `mean` | series | number | full sample | Mean over the whole dataset. |
+| `std` | series | number | full sample | Std. dev. over the whole dataset. |
+| `demean` | series | number | full sample | x minus its full-sample mean. |
+| `minmax` | series | number | full sample | Scale x to [0, 1] with the full-sample min and max. |
+| `quantile` | series, constant number | number | full sample | The q-quantile of x over the whole dataset. |
+| `bfill` | series | number | back-fill | Fill gaps with the next valid value. |
+| `interpolate` | series | number | back-fill | Linear interpolation between the previous and next valid values. |
+| `rank` | series | number | cross-section | Percentile rank across the universe, in [0, 1]. |
+| `cs_zscore` | series | number | cross-section | z-score across the universe. |
+| `cs_demean` | series | number | cross-section | x minus the universe mean. |
+| `top` | series, bar count | bool | cross-section | True for the k members with the largest x. |
+| `bottom` | series, bar count | bool | cross-section | True for the k members with the smallest x. |
+| `resample` | series, period, aggregation; align= | number | resample | Aggregate x by week ("W") or month ("M"). align="end" (default) gives each bar the last completed period; align="start" labels a period with its own final value. |
+
+Sizing functions, valid only in `size`: `equal_weight(max_positions = n)` and `inverse_vol(vol, max_positions = n)`.
+
+## 8. Diagnostics
+
+| Code | Meaning |
+| --- | --- |
+| E001 | a decision uses a value not known strictly before it executes |
+| E002 | reads the future (`future`, `lead`, negative lag, self-reference ahead) |
+| E003 | full-sample statistic |
+| E004 | centered window |
+| E005 | declared availability is earlier than inferred |
+| E006 | data is not point-in-time (revised data, back-adjusted prices) |
+| E007 | outside data with no publication time, or joined on its event time |
+| E008 | universe is not point-in-time (survivorship bias) |
+| E009 | signal depends on itself on the same bar |
+| E010 | gap filled from a later value |
+| E011 | resample labels a period with its final value |
+| E100–E106 | unknown name, bad arguments, type mismatch, non-constant, duplicate, missing declaration, invalid value |
+| W001, W002 | accepted assumption, unused signal |
+
+## 9. Meaning and the guarantee
+
+The reference evaluator (`nick.evaluator`) defines what every construct computes, one bar at a time. A strategy is **look-ahead free** if, for every bar t and every rule executing at E, changing any datum that is not known strictly before E(t) leaves the rule's decision at t unchanged (Fonseca's non-interference definition).
+
+The claim NICK makes is: if `nk check` accepts a strategy, it is look-ahead free, **given** that the data's own timestamps are correct (prices belong to the bar they are stamped with, publication dates are true publication dates, index changes are dated correctly) and that the trading calendar is known in advance.
+
+This is tested, not proved, in milestone 1:
+
+- `tests/test_corpus.py`: 30 leaky and 20 clean strategies. The checker gives the expected verdict on all 50, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
+- `tests/test_soundness.py`: Hypothesis generates random strategies from the whole language. Whenever the checker accepts one, the oracle perturbs all not-yet-known data and the decisions must not change.
+
+A machine-checked proof is future work.
+
+## 10. Data
+
+`nk data download` fetches NIFTY 50 daily data from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes the adjustment and stores raw prices plus a dated table of splits and dividends. Windows are adjusted point-in-time: the window seen from bar t is adjusted only for actions with ex-date at or before t (Tu, Xiang and Huang 2026 show why back-adjustment leaks). Index membership is point-in-time only if a file of dated index changes is supplied; otherwise strategies must say `allow survivorship`.
+
+## References
+
+- Fonseca (2026). *Look-Ahead-Freedom as Temporal Non-Interference*. arXiv:2607.04958.
+- Tu, Xiang and Huang (2026). *Adjustment-Anchor Dependence in Formulaic Alpha Languages*. arXiv:2611.07751.
+- Nystrom (2021). *Crafting Interpreters*.
+- Pierce (2002). *Types and Programming Languages*.
+- Aho, Lam, Sethi and Ullman (2006). *Compilers: Principles, Techniques, and Tools*.

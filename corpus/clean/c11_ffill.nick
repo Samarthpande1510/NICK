@@ -1,0 +1,6 @@
+# expect: ok
+strategy ffill
+universe NIFTY50_PIT
+entry long when ffill(volume) > sma(volume, 20) * 2 execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

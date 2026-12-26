@@ -1,0 +1,8 @@
+# expect: ok
+# ESG scores used only after their publication date.
+strategy esg_published
+universe NIFTY50_PIT
+data esg = esg.score known_at(publish_date + 1)
+entry long when rank(esg) > 0.7 and close > sma(close, 50) execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

@@ -1,0 +1,231 @@
+"""NIFTY 50 daily data: download, validate, store as Parquet, load as a Panel."""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import urllib.request
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import polars as pl
+
+from nick.data.adjust import CorporateAction, cumulative_factor, unadjust_splits
+from nick.panel import Action, Panel
+
+CONSTITUENTS_URL = "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv"
+PRICE_COLS = ["open", "high", "low", "close", "volume"]
+
+
+@dataclass
+class Issue:
+    symbol: str
+    date: date | None
+    problem: str
+
+
+@dataclass
+class Dataset:
+    prices: pl.DataFrame
+    actions: pl.DataFrame
+    membership: pl.DataFrame
+    meta: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def point_in_time_membership(self) -> bool:
+        return bool(self.meta.get("membership_point_in_time", False))
+
+
+def parse_constituents(text: str) -> list[str]:
+    rows = list(csv.DictReader(io.StringIO(text)))
+    key = next(k for k in rows[0] if k.strip().lower() == "symbol")
+    return sorted(r[key].strip() for r in rows if r[key].strip())
+
+
+def fetch_constituents(url: str = CONSTITUENTS_URL) -> list[str]:
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 nick-data"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return parse_constituents(r.read().decode("utf-8-sig"))
+
+
+def membership_from_changes(current: list[str], changes: pl.DataFrame, start: date) -> pl.DataFrame:
+    members = {s: None for s in current}
+    open_since: dict[str, date | None] = dict.fromkeys(current)
+    rows: list[dict[str, Any]] = []
+    for ch in changes.sort("date", descending=True).iter_rows(named=True):
+        d, added, removed = ch["date"], ch["added"], ch["removed"]
+        if added in members:
+            rows.append({"symbol": added, "start": d, "end": open_since.get(added)})
+            members.pop(added)
+        if removed:
+            members[removed] = None
+            open_since[removed] = d
+    for s in members:
+        rows.append({"symbol": s, "start": start, "end": open_since.get(s)})
+    return pl.DataFrame(rows, schema={"symbol": pl.Utf8, "start": pl.Date, "end": pl.Date}).sort(
+        "symbol", "start"
+    )
+
+
+def _from_yahoo(
+    symbol: str, start: date, end: date | None
+) -> tuple[pl.DataFrame, list[CorporateAction]]:
+    import yfinance as yf  # type: ignore[import-untyped]  # optional: uv sync --extra data
+
+    h = yf.Ticker(f"{symbol}.NS").history(start=start, end=end, auto_adjust=False, actions=True)
+    if h.empty:
+        return pl.DataFrame(), []
+    dates = [ts.date() for ts in h.index]
+    splits = [(d, float(r)) for d, r in zip(dates, h["Stock Splits"], strict=True) if r and r > 0]
+    divs = [(d, float(v)) for d, v in zip(dates, h["Dividends"], strict=True) if v and v > 0]
+    raw = {
+        c: unadjust_splits(h[c.capitalize()].to_numpy(dtype=float), dates, splits)
+        for c in PRICE_COLS[:4]
+    }
+    vol = h["Volume"].to_numpy(dtype=float)
+    for ex, r in splits:
+        vol[np.array([d < ex for d in dates])] /= r
+    df = pl.DataFrame({"date": dates, "symbol": symbol, **raw, "volume": vol})
+    acts = [CorporateAction(symbol, d, "split", r) for d, r in splits]
+    acts += [CorporateAction(symbol, d, "dividend", v) for d, v in divs]
+    return df, acts
+
+
+def download(
+    symbols: list[str],
+    start: date,
+    end: date | None = None,
+    changes: pl.DataFrame | None = None,
+    progress: bool = True,
+) -> Dataset:
+    frames, actions, failed = [], [], []
+    for i, s in enumerate(symbols, 1):
+        if progress:
+            print(f"[{i}/{len(symbols)}] {s}", flush=True)
+        try:
+            df, acts = _from_yahoo(s, start, end)
+        except (OSError, ValueError, KeyError, RuntimeError) as e:
+            failed.append(f"{s}: {e}")
+            continue
+        if df.is_empty():
+            failed.append(f"{s}: no data")
+            continue
+        frames.append(df)
+        actions += acts
+    prices = pl.concat(frames).sort("symbol", "date") if frames else pl.DataFrame()
+    acts_df = pl.DataFrame(
+        [
+            {"symbol": a.symbol, "ex_date": a.ex_date, "kind": a.kind, "value": a.value}
+            for a in actions
+        ],
+        schema={"symbol": pl.Utf8, "ex_date": pl.Date, "kind": pl.Utf8, "value": pl.Float64},
+    )
+    pit = changes is not None
+    if changes is not None:
+        membership = membership_from_changes(symbols, changes, start)
+    else:
+        membership = pl.DataFrame(
+            {"symbol": symbols, "start": [start] * len(symbols), "end": [None] * len(symbols)},
+            schema={"symbol": pl.Utf8, "start": pl.Date, "end": pl.Date},
+        )
+    meta = {
+        "source": "Yahoo Finance via yfinance (split adjustment removed)",
+        "downloaded_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "start": start.isoformat(),
+        "end": end.isoformat() if end else None,
+        "symbols": symbols,
+        "failed": failed,
+        "membership_point_in_time": pit,
+        "notes": [
+            "prices are raw; use the actions table for point-in-time adjustment",
+            "Yahoo data is the latest vintage: past bars may have been corrected since",
+        ],
+    }
+    return Dataset(prices, acts_df, membership, meta)
+
+
+def validate(prices: pl.DataFrame) -> list[Issue]:
+    issues: list[Issue] = []
+    checks = [
+        (pl.col("close") <= 0, "non-positive close"),
+        (pl.col("open") <= 0, "non-positive open"),
+        (pl.col("high") < pl.max_horizontal("open", "close"), "high below open/close"),
+        (pl.col("low") > pl.min_horizontal("open", "close"), "low above open/close"),
+        (pl.col("volume") < 0, "negative volume"),
+        (
+            pl.any_horizontal(pl.col(PRICE_COLS).is_nan() | pl.col(PRICE_COLS).is_null()),
+            "missing value",
+        ),
+    ]
+    for cond, msg in checks:
+        for r in prices.filter(cond).select("symbol", "date").iter_rows():
+            issues.append(Issue(r[0], r[1], msg))
+    dup = prices.group_by("symbol", "date").len().filter(pl.col("len") > 1)
+    for r in dup.iter_rows():
+        issues.append(Issue(r[0], r[1], "duplicate date"))
+    jumps = (
+        prices.sort("symbol", "date")
+        .with_columns(
+            (pl.col("close") / pl.col("close").shift(1).over("symbol") - 1).abs().alias("move")
+        )
+        .filter(pl.col("move") > 0.4)
+    )
+    for r in jumps.select("symbol", "date", "move").iter_rows():
+        issues.append(Issue(r[0], r[1], f"close moved {r[2]:.0%} in one day (split or bad print?)"))
+    return issues
+
+
+def save(ds: Dataset, out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    ds.prices.write_parquet(out / "prices.parquet")
+    ds.actions.write_parquet(out / "actions.parquet")
+    ds.membership.write_parquet(out / "membership.parquet")
+    (out / "meta.json").write_text(json.dumps(ds.meta, indent=2, default=str))
+
+
+def load(path: Path) -> Dataset:
+    return Dataset(
+        pl.read_parquet(path / "prices.parquet"),
+        pl.read_parquet(path / "actions.parquet"),
+        pl.read_parquet(path / "membership.parquet"),
+        json.loads((path / "meta.json").read_text()),
+    )
+
+
+def to_panel(ds: Dataset) -> Panel:
+    dates = sorted(ds.prices["date"].unique().to_list())
+    symbols = sorted(ds.prices["symbol"].unique().to_list())
+    di = {d: i for i, d in enumerate(dates)}
+    si = {s: j for j, s in enumerate(symbols)}
+    T, S = len(dates), len(symbols)
+    fields = {c: np.full((T, S), np.nan) for c in PRICE_COLS}
+    for row in ds.prices.iter_rows(named=True):
+        i, j = di[row["date"]], si[row["symbol"]]
+        for c in PRICE_COLS:
+            fields[c][i, j] = row[c]
+    fields["vwap"] = (fields["high"] + fields["low"] + fields["close"]) / 3
+    member = np.zeros((T, S), dtype=bool)
+    for m in ds.membership.iter_rows(named=True):
+        col = si.get(m["symbol"])
+        if col is None:
+            continue
+        for i, d in enumerate(dates):
+            if d >= m["start"] and (m["end"] is None or d < m["end"]):
+                member[i, col] = True
+    actions: list[Action] = []
+    for sym in symbols:
+        j = si[sym]
+        acts = [
+            CorporateAction(sym, r["ex_date"], r["kind"], r["value"])
+            for r in ds.actions.filter(pl.col("symbol") == sym).iter_rows(named=True)
+        ]
+        if not acts:
+            continue
+        factor = cumulative_factor(fields["close"][:, j], dates, acts)
+        for step in np.flatnonzero(np.diff(factor) != 0) + 1:
+            actions.append(Action(j, int(step), float(factor[step] / factor[step - 1])))
+    return Panel(dates, symbols, fields, member, {}, actions)

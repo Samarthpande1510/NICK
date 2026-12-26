@@ -1,0 +1,7 @@
+# expect: ok
+# future(close, 1)[1] is today's close: precise typing accepts it.
+strategy future_then_lag
+universe NIFTY50_PIT
+entry long when future(close, 1)[1] > sma(close, 20) execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%

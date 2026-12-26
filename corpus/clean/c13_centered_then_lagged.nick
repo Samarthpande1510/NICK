@@ -1,0 +1,8 @@
+# expect: ok
+# A centered 21-bar window lagged by 10 bars uses only the past.
+strategy centered_then_lagged
+universe NIFTY50_PIT
+signal trend = sma(close, 21, center = true)[10]
+entry long when close > trend execute at next_open
+size equal_weight(max_positions = 10)
+cost 0.1%
