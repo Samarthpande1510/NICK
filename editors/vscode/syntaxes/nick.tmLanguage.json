@@ -37,6 +37,9 @@
       "include": "#execute"
     },
     {
+      "include": "#costpart"
+    },
+    {
       "include": "#keyword"
     },
     {
@@ -221,6 +224,17 @@
         }
       }
     },
+    "costpart": {
+      "match": "\\b(cost)\\s+([A-Za-z_][A-Za-z0-9_]*)(?=\\s+[0-9.])",
+      "captures": {
+        "1": {
+          "name": "keyword.control.statement.nick"
+        },
+        "2": {
+          "name": "entity.name.tag.cost.nick"
+        }
+      }
+    },
     "execute": {
       "match": "\\b(execute_at)\\s+(price)\\s*\\(\\s*(next_close|next_open|close|open)\\b",
       "captures": {
@@ -246,7 +260,7 @@
           "name": "keyword.control.statement.nick"
         },
         {
-          "match": "\\b(execute_at|conflict|equally|stocks|short|times|long|when|by|to|up)\\b",
+          "match": "\\b(execute_at|conflict|equally|stocks|short|times|long|sell|when|buy|by|to|up)\\b",
           "name": "keyword.control.rule.nick"
         },
         {
