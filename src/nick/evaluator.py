@@ -147,7 +147,13 @@ class Evaluator:
 
     def _name(self, i: str, t: int) -> Vec:
         if i in self.signals:
-            return self.value(self.signals[i].expr, t)
+            e = self.signals[i].expr
+            b = t
+            while b > 0 and (id(e), b - 1) not in self._cache and (id(e), b - 1) not in self._busy:
+                b -= 1
+            for k in range(b, t):
+                self.value(e, k)
+            return self.value(e, t)
         if i in self.params:
             return self._full(self.params[i])
         if i in self.data:
