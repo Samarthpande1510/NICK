@@ -52,7 +52,8 @@ def cumulative_factor(
             if not later:
                 continue
             i = later[0]
-        prev = raw_close[i - 1] if i > 0 else math.nan
+        seen = raw_close[:i][~np.isnan(raw_close[:i])]
+        prev = float(seen[-1]) if len(seen) else math.nan
         c[i:] *= a.ratio(prev)
     return c
 

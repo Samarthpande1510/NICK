@@ -74,6 +74,48 @@ Median of 7 runs on one core, with the machine's details.
 **Pass:** under 0.1 seconds to check any corpus file, and under 10 seconds to backtest 50 stocks over 15 years. The
 comparison with other tools has no pass mark.
 
+## Test 5: how much does look-ahead inflate results on real prices?
+
+Written on 27 December 2026, before any strategy with a mistake was run on real prices. Already known at this point: the
+results of the two averages crossing in `corpus/clean/c01_sma_cross.nick`, which has no mistake, on this same data.
+
+**Data.** NIFTY 50 with its members on every date, 4 January 2010 to 24 December 2026, 97 stocks. Prices from NSE's daily
+files, dividends and splits as described in the guide. It can't be shared, so the files are named by their SHA-256:
+
+- `prices.parquet` 51fa773c4bec2f8c1d29a47885b982877ba2cc47bc203aea3e9b79dc92386ab9
+- `actions.parquet` b062d2ee74c33ad69fb17d5e97eb8af55a233f888abba42279cc39836e279a64
+- `membership.parquet` e3f7e7f7f4534034105c46572c654e902d51a05bd54f0edbbf421ba5a5351aa8
+
+7 stocks that no longer trade have no dividends in it. Both versions of a strategy use the same data, so this hardly
+changes the difference between them. If the dividends are added later, both results are reported.
+
+**Part A, published mistakes.** The outside examples of test 1, each with the mistake and fixed. Two of the 25 need company
+results, which this data doesn't have, so 23 are run. The fixed versions were written for test 1 and don't change here.
+
+**Part B, one missing shift.** The strategies of test 3 that trade at the next open, which is 8 of the 9. The only change
+is that every order fills at the open of the day whose close decided it.
+
+**Settings.** NICK's engine runs both versions. The checker is only switched off, nothing else changes. Whole shares, ₹1
+crore to start, and if a stock has an entry and an exit on the same day the exit wins. Part A holds up to 50 stocks with
+equal money and pays 0.1% for each buy and each sale, so almost every signal is taken and picking stocks can't decide the
+result. Part B keeps each strategy's own settings.
+
+**What is measured.** The return per year with the mistake, minus the return per year without it. Also the Sharpe ratio and
+the largest drop. The range around each difference is a 95% interval from 2,000 resamples of the paired daily returns, in
+blocks of 20 days, seed 2027. The headline is the median over the strategies, for parts A and B separately, together with
+the smallest and the largest.
+
+**How much is luck?** Two versions of a strategy can differ without any cheating. So every fixed version is also run one
+day late: each rule uses yesterday's answer. That has no look-ahead. Its difference from the fixed version shows how much
+a harmless change of the same size moves the result.
+
+**Other settings, to see if the answer holds.** No costs. The first and the second half of the period. In part A, 10 stocks
+chosen by `best by momentum(close, 20)[1]`.
+
+**Pass.** None, this is a measurement. Every strategy is listed, also those where the mistake changes nothing or makes the
+result worse. What we expect: mistakes that read the next days' prices inflate results a lot, and averages over the whole
+history much less.
+
 ## Limits we already know
 
 - The same person chose the examples and wrote the NICK versions. A second reader should check the labels before the
@@ -104,3 +146,4 @@ comparison with other tools has no pass mark.
 - **27 December 2026, test 3.** In Backtrader a strategy at the close gets one extra flat day at the end, because
   Backtrader fills an order at the close only when another day follows. Its strategies also start before every
   indicator is ready, as NICK's do.
+- **27 December 2026.** Test 5 added, after tests 1 to 4 and before running any of it.

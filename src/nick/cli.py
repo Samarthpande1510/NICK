@@ -175,6 +175,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"no data at {data}: run `nk data download` first, or pass --data")
         return 2
     ds = nifty.load(data)
+    if "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("dividends") != "as paid":
+        print("warning: old dividends are too small in this download, run `nk data download` again")
+    elif "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("prices_from") != "nse":
+        print("note: prices are Yahoo's, which have mistakes; `nk data nse` takes them from NSE")
     panel = nifty.to_panel(ds)
     start = date.fromisoformat(args.start) if args.start else None
     end = date.fromisoformat(args.end) if args.end else None
@@ -338,7 +342,7 @@ def cmd_data_download(args: argparse.Namespace) -> int:
     )
     if membership is not None and not args.membership:
         ds.meta["membership_until"] = nifty.BUILTIN_MEMBERSHIP_UNTIL.isoformat()
-    issues = nifty.validate(ds.prices) if not ds.prices.is_empty() else []
+    issues = nifty.validate(ds.prices, ds.actions) if not ds.prices.is_empty() else []
     ds.meta["issues"] = [f"{i.symbol} {i.date}: {i.problem}" for i in issues]
     nifty.save(ds, Path(args.out))
     n_sym = ds.prices["symbol"].n_unique() if ds.prices.height else 0
@@ -349,8 +353,7 @@ def cmd_data_download(args: argparse.Namespace) -> int:
     )
     for f in ds.meta["failed"]:
         print(f"  no prices: {f}")
-    if ds.meta["failed"]:
-        print("  run `nk data nse` to get these from NSE's own files")
+    print("next, run `nk data nse` to take the prices from NSE's own files")
     if not ds.point_in_time_membership:
         print(
             "membership: today's list only (strategies must use `allow survivorship` until history is added)"
@@ -363,26 +366,35 @@ def cmd_data_nse(args: argparse.Namespace) -> int:
 
     folder = Path(args.path)
     ds = nifty.load(folder)
-    failed = [f.split(":")[0] for f in ds.meta.get("failed", [])]
-    if not failed:
-        print("every stock already has prices")
+    if ds.meta.get("prices_from") == "nse":
+        print("this data already has NSE's prices")
+        print("  for newer days, run `nk data download` and then `nk data nse` again")
         return 0
-    print(f"looking for {', '.join(failed)} in NSE's daily files")
+    if ds.meta.get("dividends") != "as paid":
+        print("this download is from an older NICK: run `nk data download` again first")
+        return 1
+    print("reading NSE's daily files (5 to 25 minutes the first time, then they are kept)")
     try:
-        new, missing = nse.fill(ds, Path(args.cache))
+        new = nse.replace_prices(ds, Path(args.cache))
     except OSError as e:
         print(f"error: NSE stopped answering ({e})")
         print("  the days already downloaded are kept; run the same command again to continue")
         return 1
     nifty.save(new, folder)
-    found = new.meta["from_nse"]
-    print(f"added {new.prices.height - ds.prices.height} rows for {', '.join(found) or 'no stock'}")
-    if missing:
-        print(f"NSE has no file for {len(missing)} day(s), first {missing[0]}")
+    n = new.actions["kind"].value_counts()
+    count = dict(zip(n["kind"].to_list(), n["count"].to_list(), strict=True))
+    print(
+        f"saved {new.prices.height} rows for {new.prices['symbol'].n_unique()} stocks, "
+        "all prices from NSE"
+    )
+    print(
+        f"  {count.get('split', 0)} splits and bonuses, {count.get('demerger', 0)} demergers, "
+        f"{count.get('rights', 0)} rights issues, {count.get('dividend', 0)} dividends"
+    )
     for f in new.meta["failed"]:
         print(f"  no prices: {f}")
-    if found:
-        print("  note: NSE's files don't list dividends, so these stocks have none")
+    for i in new.meta["issues"]:
+        print(f"  check: {i}")
     return 0
 
 
@@ -390,7 +402,7 @@ def cmd_data_check(args: argparse.Namespace) -> int:
     from nick.data import nifty
 
     ds = nifty.load(Path(args.path))
-    issues = nifty.validate(ds.prices)
+    issues = nifty.validate(ds.prices, ds.actions)
     print(
         f"{ds.prices.height} rows, {ds.prices['symbol'].n_unique()} symbols, "
         f"{ds.prices['date'].min()!s} to {ds.prices['date'].max()!s}"
@@ -450,7 +462,7 @@ def main(argv: list[str] | None = None) -> int:
         help="use today's members for every date (survivorship bias)",
     )
     dl.set_defaults(fn=cmd_data_download)
-    dn = dsub.add_parser("nse", help="add the stocks Yahoo has no prices for, from NSE's files")
+    dn = dsub.add_parser("nse", help="take every price from NSE's own daily files")
     dn.add_argument("path", nargs="?", default="data/nifty50")
     dn.add_argument("--cache", default="data/nse_cache", help="where to keep the daily files")
     dn.set_defaults(fn=cmd_data_nse)

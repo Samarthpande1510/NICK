@@ -29,6 +29,13 @@ def test_parse_trade_rules():
     assert strat("on conflict entry").of_type(A.OnConflict)[0].winner == "entry"
 
 
+def test_on_conflict_right_after_a_cost():
+    s = strat("cost 0.1%\non conflict exit")
+    assert s.of_type(A.OnConflict)[0].winner == "exit"
+    assert s.of_type(A.Cost)[0].side == "both"
+    assert strat("cost stt 0.1% on sell\non conflict entry").of_type(A.Cost)[0].side == "sell"
+
+
 def test_trade_rules_check_clean():
     assert not codes("on conflict exit\nadd up to 3 times\nbest by momentum(close, 20)")
 
