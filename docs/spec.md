@@ -266,7 +266,7 @@ A machine-checked proof is future work.
 - `nifty50_events.csv` adds the bonuses, demergers and rights issues that Yahoo leaves out. A bonus works like a split. A demerger is paid out in cash: the last close minus the first open, or the value listed in the file. A rights issue is paid out as the value of the right, `(close - offer price) * r / (1 + r)` for `r` new shares per old one.
 - Yahoo also shrinks old dividends for bonuses and rights issues. NICK undoes this, unless that would make the amounts less round, which means Yahoo hadn't shrunk them.
 - If Yahoo rescaled older prices on a day and none of the above explains it, `nk data nse` prints the day.
-- `nifty50_events.csv` also has the 61 dividends of the 7 stocks Yahoo no longer has, and replaces 20 that Yahoo gets wrong. They come from NSE's daily corporate-action files, read twice a week from 2010 to 2026. When an ex-date moved, the last file before it counts. A value of 0 means the dividend was never paid.
+- `nifty50_events.csv` also has the 61 dividends of the 7 stocks Yahoo no longer has, and fixes 18 that come out wrong from Yahoo (wrong amount or day, missing, or never paid). They come from NSE's daily corporate-action files, read twice a week from 2010 to 2026. When an ex-date moved, the last file before it counts. A value of 0 means the dividend was never paid.
 
 `nk run` uses `data/nifty50` if it exists. Otherwise, or with `--data sample`, it uses the practice prices in `src/nick/data/sample`: 36 made-up stocks, 2015 to 2024, with splits, dividends and a changing index of 30. The report always says that they are made up.
 

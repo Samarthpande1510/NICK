@@ -149,3 +149,9 @@ history much less.
 - **27 December 2026.** Test 5 added, after tests 1 to 4 and before running any of it.
 - **27 December 2026, test 5.** The script was tried on made-up prices first, with no change to the plan. After the run, one
   comparison was added that was not planned: buying every index member and holding it.
+- **28 December 2026, test 5.** The dividends of the 7 stocks that no longer trade were added from NSE's daily
+  corporate-action files (61 dividends). Comparing those files with Yahoo for every other stock also found 18 that
+  were wrong in our data: 8 amounts of Tata Steel off by 1%, 4 other wrong amounts, 2 missing, 2 on the wrong day and 2
+  that were never paid. All are in `src/nick/data/nifty50_events.csv`. Only `actions.parquet` changed, and its SHA-256 is
+  now 37f932cb5b5546eccbedfd49ffb66e076974c87d4d0919c606432aa6a6b4e318. Test 5 was run again with the same script and
+  settings. The first results are kept in `results/test5_real_first_data.csv`. This is the frozen dataset for the paper.

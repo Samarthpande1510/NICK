@@ -104,7 +104,7 @@ every day, which is part of its time.
 NIFTY 50, 2010 to 2026, prices from NSE's daily files, 0.1% for each buy and sale. Each strategy is run with the mistake and
 without it, in NICK's engine. All numbers are returns per year.
 
-**In 15 of 31 strategies the mistake made the result look better, in 8 it made it look worse, and in 8 there is no clear
+**In 15 of 31 strategies the mistake made the result look better, in 9 it made it look worse, and in 7 there is no clear
 difference.** Better or worse means that the whole 95% range is on that side of zero, even if the change is small. So look-ahead doesn't always flatter a strategy. It makes the number wrong, and you can't tell in
 which direction.
 
@@ -113,14 +113,14 @@ decided them. Every result moves by at least 8 points a year.
 
 | Strategy | With the mistake | Fixed | Difference, points a year | 95% range |
 | --- | --- | --- | --- | --- |
-| breakout 10 days | 65.9% | -1.2% | +67.2 | +60.2 to +75.1 |
-| calm stocks | 65.7% | 2.2% | +63.5 | +57.5 to +70.1 |
-| top momentum | 49.3% | -2.1% | +51.4 | +45.5 to +57.9 |
-| stop loss | 35.4% | 9.1% | +26.3 | +17.8 to +35.1 |
-| sma cross | 14.3% | 5.6% | +8.7 | +7.2 to +10.3 |
-| rsi | -11.2% | 11.1% | -22.3 | -25.6 to -19.3 |
-| short the high | -37.5% | -7.5% | -30.0 | -34.3 to -26.0 |
-| zscore | -34.8% | 3.0% | -37.9 | -43.1 to -32.8 |
+| breakout 10 days | 66.0% | -1.4% | +67.5 | +60.4 to +75.4 |
+| calm stocks | 65.9% | 2.3% | +63.6 | +57.6 to +70.3 |
+| top momentum | 49.2% | -2.2% | +51.4 | +45.5 to +57.9 |
+| stop loss | 35.3% | 8.6% | +26.6 | +18.1 to +35.1 |
+| sma cross | 14.5% | 5.8% | +8.7 | +7.1 to +10.3 |
+| rsi | -11.2% | 11.2% | -22.3 | -25.7 to -19.4 |
+| short the high | -37.5% | -7.4% | -30.1 | -34.4 to -26.0 |
+| zscore | -34.8% | 3.1% | -37.9 | -43.2 to -32.8 |
 
 The mistake credits the strategy with the move of the day that gave the signal. That helps if it buys after a rise, and
 hurts if it buys after a fall or shorts after a rise.
@@ -130,50 +130,56 @@ hurts if it buys after a fall or shorts after a rise.
 | Strategy | With the mistake | Fixed | Difference, points a year | 95% range |
 | --- | --- | --- | --- | --- |
 | exit on next candle | 38.6% | -5.6% | +44.2 | +39.7 to +49.0 |
-| week labelled at its start | 30.7% | 3.8% | +26.9 | +24.6 to +29.5 |
-| chikou span | 30.7% | 4.2% | +26.5 | +23.4 to +30.2 |
+| week labelled at its start | 30.8% | 3.9% | +26.9 | +24.7 to +29.6 |
+| chikou span | 30.7% | 4.2% | +26.5 | +23.4 to +30.1 |
 | close signal filled at open | 27.0% | 4.6% | +22.4 | +20.4 to +24.5 |
-| tomorrows return | 23.6% | 4.7% | +18.9 | +17.2 to +21.1 |
-| swing low on its own day | 19.4% | 4.1% | +15.4 | +13.4 to +17.4 |
-| shooting star | 5.9% | -5.8% | +11.7 | +10.6 to +12.9 |
-| month high before it happens | 16.1% | 5.3% | +10.7 | +9.0 to +12.6 |
-| todays index members | 10.3% | 4.7% | +5.6 | +3.8 to +7.5 |
-| whole history minmax | 4.4% | 1.6% | +2.8 | -0.1 to +5.8 |
-| filled at the signal close | 6.3% | 4.5% | +1.8 | +1.5 to +2.2 |
-| whole history zscore | 1.9% | 1.6% | +0.3 | -1.3 to +2.0 |
-| todays range at the open | 4.9% | 4.7% | +0.1 | -0.8 to +1.1 |
-| adjusted price level | 4.8% | 4.8% | +0.0 | -1.0 to +0.9 |
-| group mean of all rows | 4.7% | 4.7% | -0.1 | -0.2 to +0.1 |
-| mean of the file | 5.2% | 5.4% | -0.2 | -0.4 to -0.0 |
-| backfilled atr | 4.2% | 4.4% | -0.3 | -0.9 to +0.1 |
-| whole history threshold | 3.1% | 4.4% | -1.4 | -3.4 to +0.6 |
-| bands from all residuals | 0.6% | 2.3% | -1.7 | -3.7 to +0.3 |
-| size by highest price | 1.1% | 4.2% | -3.1 | -4.7 to -1.4 |
-| gap traded at the open | 5.0% | 8.1% | -3.2 | -4.4 to -2.1 |
-| centered average | -20.0% | 4.7% | -24.6 | -27.3 to -22.3 |
-| centered dpo | -22.5% | 5.2% | -27.7 | -31.3 to -24.5 |
+| tomorrows return | 23.7% | 4.7% | +18.9 | +17.2 to +21.2 |
+| swing low on its own day | 19.5% | 4.1% | +15.4 | +13.4 to +17.4 |
+| shooting star | 5.8% | -5.8% | +11.7 | +10.6 to +12.9 |
+| month high before it happens | 16.1% | 5.4% | +10.7 | +9.0 to +12.5 |
+| todays index members | 10.3% | 4.8% | +5.6 | +3.7 to +7.4 |
+| whole history minmax | 4.5% | 1.6% | +2.9 | -0.0 to +5.9 |
+| filled at the signal close | 6.4% | 4.6% | +1.8 | +1.5 to +2.2 |
+| whole history zscore | 1.9% | 1.6% | +0.3 | -1.4 to +2.0 |
+| todays range at the open | 4.9% | 4.8% | +0.1 | -0.9 to +1.1 |
+| adjusted price level | 4.8% | 4.8% | +0.0 | -1.0 to +1.0 |
+| group mean of all rows | 4.6% | 4.8% | -0.1 | -0.3 to -0.0 |
+| mean of the file | 5.3% | 5.4% | -0.2 | -0.4 to -0.0 |
+| backfilled atr | 4.2% | 4.5% | -0.3 | -0.9 to +0.1 |
+| whole history threshold | 3.1% | 4.5% | -1.3 | -3.4 to +0.6 |
+| bands from all residuals | 0.7% | 2.3% | -1.6 | -3.7 to +0.3 |
+| size by highest price | 1.2% | 4.2% | -3.0 | -4.6 to -1.4 |
+| gap traded at the open | 5.0% | 8.2% | -3.2 | -4.4 to -2.1 |
+| centered average | -19.9% | 4.7% | -24.7 | -27.3 to -22.3 |
+| centered dpo | -22.5% | 5.3% | -27.7 | -31.3 to -24.5 |
 
 The median is +0.3 points, but it hides two groups. Reading later prices directly moves the result a lot. Averages over the
 whole history hardly move it, which is what we expected. Two of the three centered windows make the result much worse,
 because a price above its centered average tends to fall next.
 
 **How much is luck?** Running each fixed strategy one day late, which is not cheating, moves its result by 1.1 points in the
-middle case and never by more than 2.0.
+middle case and never by more than 2.1.
 
 **Other settings.** The medians, in points a year:
 
 | | Part A | Part B |
 | --- | --- | --- |
-| main | +0.3 | +17.5 |
-| no costs | +0.3 | +17.8 |
-| 2010 to mid-2018 | +1.2 | +18.2 |
-| mid-2018 to 2026 | +0.1 | +16.0 |
+| main | +0.3 | +17.7 |
+| no costs | +0.3 | +18.0 |
+| 2010 to mid-2018 | +1.1 | +18.5 |
+| mid-2018 to 2026 | +0.1 | +15.9 |
 | 10 stocks instead of 50 | +2.8 | not run |
 
 In part B the same 5 strategies look better and the same 3 look worse every time.
 
-One comparison was not in the plan: buying every member and holding it until it leaves the index made 11.2% a year. None of
+One comparison was not in the plan: buying every member and holding it until it leaves the index made 11.3% a year. None of
 the 31 fixed strategies beat that.
+
+**Two versions of the data.** The first run had no dividends for 7 stocks that no longer trade. They were added afterwards
+from NSE's corporate-action files, together with fixes for 18 dividends that came out wrong from Yahoo, and everything was run again. The
+tables show the second run. The answer didn't change: no difference in the two tables above moved by more than 0.4 points,
+and no strategy switched between looking better and looking worse. One changed from no clear difference to slightly worse
+(group mean of all rows, -0.1 points in both runs). The first results are in `results/test5_real_first_data.csv`.
 
 ## What the tests changed in NICK
 
@@ -187,7 +193,7 @@ Writing test 5 showed one more: `on conflict` right after a `cost` line was a sy
 
 - One author chose the outside examples, wrote the NICK versions and wrote the checker. Someone else should check them.
 - 25 examples show that NICK handles the known kinds of mistake. They don't show how common each kind is.
-- Test 5 is one index, daily prices and 31 simple strategies. 7 stocks that no longer trade have no dividends in it.
+- Test 5 is one index, daily prices and 31 simple strategies.
 
 ## Run them
 

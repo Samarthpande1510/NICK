@@ -82,7 +82,7 @@ Indices press releases; the download prints any difference from today's official
 no longer has (HDFC Ltd, Ranbaxy, ...) and trading days Yahoo misses, like budget Saturdays. The first run reads about
 4,200 files and takes 5 to 25 minutes; they are kept in `data/nse_cache`. Splits and dividends still come from Yahoo.
 `src/nick/data/nifty50_events.csv` lists what Yahoo doesn't have, each with its source: bonuses, demergers, rights
-issues, mergers, delistings, the dividends of 7 stocks that no longer trade, and 20 dividends that Yahoo gets wrong.
+issues, mergers, delistings, the dividends of 7 stocks that no longer trade, and fixes for 18 dividends that come out wrong from Yahoo.
 
 `nk run` checks the file, then backtests each strategy on the downloaded data. Without a download it uses
 the practice prices in `src/nick/data/sample`: 36 made-up stocks from 2015 to 2024, written by `tools/sample_data.py`.

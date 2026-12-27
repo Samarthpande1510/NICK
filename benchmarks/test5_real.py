@@ -32,7 +32,7 @@ CAPITAL = 10_000_000.0
 DAYS = 252
 FILES = {
     "prices.parquet": "51fa773c4bec2f8c1d29a47885b982877ba2cc47bc203aea3e9b79dc92386ab9",
-    "actions.parquet": "b062d2ee74c33ad69fb17d5e97eb8af55a233f888abba42279cc39836e279a64",
+    "actions.parquet": "37f932cb5b5546eccbedfd49ffb66e076974c87d4d0919c606432aa6a6b4e318",
     "membership.parquet": "e3f7e7f7f4534034105c46572c654e902d51a05bd54f0edbbf421ba5a5351aa8",
 }
 SETTINGS = ("main", "no costs", "first half", "second half", "10 stocks")
