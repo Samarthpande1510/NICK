@@ -76,6 +76,7 @@ def membership_from_changes(current: list[str], changes: pl.DataFrame, start: da
 
 
 MEMBERSHIP_SCHEMA = {"symbol": pl.Utf8, "start": pl.Date, "end": pl.Date}
+BUILTIN_MEMBERSHIP_UNTIL = date(2025, 8, 31)
 
 
 def read_membership(path: Path | None = None) -> pl.DataFrame:

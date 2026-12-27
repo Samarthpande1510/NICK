@@ -236,7 +236,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         known = _membership_known_until(ds)
         if known is not None and out.dates[-1] > known:
             print(
-                f"  note         the membership history ends {known}; after that the index is assumed "
+                f"  note         the membership history only goes up to {known}; after that the index is assumed "
                 "unchanged, so later joins and exits are missing"
             )
         folder = Path(args.out) / s.name
@@ -250,8 +250,18 @@ def _membership_known_until(ds: object) -> date | None:
     m = getattr(ds, "membership", None)
     if m is None or m.is_empty():
         return None
+    until = getattr(ds, "meta", {}).get("membership_until")
+    if until:
+        return date.fromisoformat(until)
     dates = m["start"].to_list() + [d for d in m["end"].to_list() if d is not None]
-    return max(dates) if dates else None
+    if not dates:
+        return None
+    from nick.data import nifty
+
+    builtin = nifty.read_membership()
+    b = builtin["start"].to_list() + [d for d in builtin["end"].to_list() if d is not None]
+    last: date = max(dates)
+    return nifty.BUILTIN_MEMBERSHIP_UNTIL if last == max(b) else last
 
 
 def _save(out: object, folder: Path) -> None:
@@ -310,6 +320,8 @@ def cmd_data_download(args: argparse.Namespace) -> int:
     ds = nifty.download(
         today, date.fromisoformat(args.start), changes=changes, membership=membership
     )
+    if membership is not None and not args.membership:
+        ds.meta["membership_until"] = nifty.BUILTIN_MEMBERSHIP_UNTIL.isoformat()
     issues = nifty.validate(ds.prices) if not ds.prices.is_empty() else []
     ds.meta["issues"] = [f"{i.symbol} {i.date}: {i.problem}" for i in issues]
     nifty.save(ds, Path(args.out))

@@ -94,7 +94,7 @@ def test_run(tmp_path, capsys):
     assert "total return" in text and "max drawdown" in text
     assert (out / "sma_cross" / "equity.csv").exists()
     assert (out / "sma_cross" / "trades.csv").exists()
-    assert "membership history ends 2020-01-01" in text
+    assert "membership history only goes up to 2020-01-01" in text
     assert main(["run", str(CORPUS / "leaky/l02_future_function.nick"), "--data", str(data)]) == 1
     assert "not run" in capsys.readouterr().out
 
@@ -159,3 +159,16 @@ def test_json_lists_strategies(tmp_path, capsys):
         {"name": "a", "universe": "banks", "ok": True},
         {"name": "b", "universe": "all_today", "ok": False},
     ]
+
+
+def test_membership_note_uses_builtin_coverage():
+    from nick.cli import _membership_known_until
+    from nick.data import nifty
+
+    class D:
+        def __init__(self, meta):
+            self.membership = nifty.read_membership()
+            self.meta = meta
+
+    assert _membership_known_until(D({})) == nifty.BUILTIN_MEMBERSHIP_UNTIL
+    assert str(_membership_known_until(D({"membership_until": "2024-01-31"}))) == "2024-01-31"
