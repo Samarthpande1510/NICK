@@ -1,0 +1,70 @@
+---
+title: Install it
+description: Put NICK on your computer in about five minutes.
+---
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components';
+import Lesson from '../../../components/Lesson.astro';
+
+<Lesson n={2} />
+
+You’ll type a few commands into a **terminal**. That’s the app where you give your computer typed instructions. On a Mac it’s called Terminal, and on Windows it’s PowerShell.
+
+<Steps>
+
+1. **Get uv.** It’s a free tool that installs Python programs, and NICK is one.
+
+   <Tabs syncKey="os">
+   <TabItem label="Mac or Linux">
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   </TabItem>
+   <TabItem label="Windows">
+
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+   </TabItem>
+   </Tabs>
+
+   Close the terminal and open a new one, so it notices uv.
+
+2. **Install NICK.** This includes the parts that download prices later.
+
+   ```bash
+   uv tool install --python 3.12 --with yfinance --with pyarrow --with pandas "git+https://github.com/Samarthpande1510/NICK"
+   ```
+
+3. **Check that it worked.**
+
+   ```bash
+   nk --version
+   ```
+
+   You should see `nk` and a number. `nk` is the command for everything in NICK.
+
+</Steps>
+
+:::tip[“command not found: nk”]
+Run `uv tool update-shell`, close the terminal, and open a new one.
+:::
+
+## A good place to write
+
+Any text editor works. We recommend [VS Code](https://code.visualstudio.com), which is free. With the NICK extension it colours your file, explains each word when you point at it, and underlines mistakes while you type.
+
+The extension isn’t in the VS Code store yet. Until it is, the [README explains how to build it](https://github.com/Samarthpande1510/NICK#-quick-start). You can do this whole course without it.
+
+## Make a folder
+
+Keep your strategies together in one folder:
+
+```bash
+mkdir my-strategies
+cd my-strategies
+```
+
+`mkdir` makes the folder and `cd` steps into it. Stay in this folder for the next lessons.

@@ -1,0 +1,83 @@
+---
+title: Read an error
+description: Break a strategy on purpose, read what NICK says, and fix it two ways.
+---
+import Lesson from '../../../components/Lesson.astro';
+
+<Lesson n={5} />
+
+An error in NICK isn’t a telling-off. It’s the moment the language does its job. Let’s cause one on purpose.
+
+## Break it
+
+In `my_first.nick`, change the time of the buy rule from `next_open` to `close`:
+
+```nick title="my_first.nick" expect="E001" {8}
+# My first strategy: follow the trend
+universe nifty { NIFTY50_PIT }
+
+strategy my_first on nifty {
+    signal fast = sma(close, 20)
+    signal slow = sma(close, 50)
+
+    entry long when crosses_above(fast, slow) execute_at price(close)
+    exit when crosses_below(fast, slow) execute_at price(next_open)
+
+    allocate 10 stocks equally
+    cost 0.1%
+}
+```
+
+Now run `nk check my_first.nick` again:
+
+```text output
+error[NICK-E001]: enter long rule uses a value that is not known until close of t
+ --> my_first.nick:8:21
+  |
+8 |     entry long when crosses_above(fast, slow) execute_at price(close)
+  |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ known at close of t
+  = note: the enter long rule executes at close of t; it may use only values known strictly before that
+  = note: `crosses_above(fast, slow)` is known at close of t
+  = note: because: `crosses_above(fast, slow)` <- signal `fast` <- `sma(close, 20)` <- `close` is known at the close of each bar
+  = note: `close` is known at the close of each bar (line 5, column 23)
+  = help: execute_at price(next_open), or lag the signal by one bar with [1]
+```
+
+## Read it in this order
+
+1. **The first line** says what’s wrong: the buy rule uses a value that isn’t known until the close of today (`t`).
+2. **The arrow `-->`** gives the place: `my_first.nick:8:21` is line 8, character 21.
+3. **The `^^^^` marks** point at the exact part.
+4. **`note`** lines explain why. Follow the last one: it all comes from `close`, which you only learn at the close.
+5. **`help`** suggests a fix. Often you can stop reading here.
+
+Our averages need today’s closing price. We asked to buy *at* today’s closing price. We can’t do both.
+
+## Two ways to fix it
+
+**Trade later.** Wait until tomorrow morning:
+
+```nick
+signal fast = sma(close, 20)
+signal slow = sma(close, 50)
+entry long when crosses_above(fast, slow) execute_at price(next_open)
+```
+
+**Or use older numbers.** Put `[1]` after the condition, so it uses yesterday’s answer:
+
+```nick
+signal fast = sma(close, 20)
+signal slow = sma(close, 50)
+entry long when crosses_above(fast, slow)[1] execute_at price(close)
+```
+
+Both are honest. Most people choose the first.
+
+## Errors and warnings
+
+- An **error** means NICK won’t run the file until you fix it.
+- A **warning** means it will run, but something looks odd, such as a signal you never use.
+
+Every error has a code, such as `E001`. When you meet one you don’t understand, look it up in [Find your error](../../errors/find/). Each has a short page with an example and a fix.
+
+Before you go on, change `close` back to `next_open`.

@@ -1,0 +1,136 @@
+---
+title: Your first strategy
+description: Write a complete NICK file, one line at a time.
+---
+import Lesson from '../../../components/Lesson.astro';
+import Art from '../../../components/Art.astro';
+import Numbers from '../../../components/Numbers.astro';
+
+<Lesson n={3} />
+
+<Art name="cat" alt="A sleeping cat with one paw touching water full of stars">
+
+Let’s dip a paw in. We’ll build one complete strategy, a line or two at a time.
+
+By the end you’ll have a file that NICK accepts, and you’ll know what every word in it does.
+
+</Art>
+
+## The idea
+
+We’ll **follow the trend**. When a stock starts rising, we buy it. When it starts falling, we sell it.
+
+But prices jump around every day, so how do we know a stock has “started rising”? A common trick is to use two averages:
+
+- the **fast** average, over the last 20 days, which reacts quickly
+- the **slow** average, over the last 50 days, which reacts slowly
+
+When the fast one climbs above the slow one, recent prices are beating older ones. That’s our sign to buy.
+
+## Write it
+
+Make a file called `my_first.nick` in your folder and type this in. Typing it yourself helps more than copying.
+
+```nick title="my_first.nick"
+# My first strategy: follow the trend
+universe nifty { NIFTY50_PIT }
+
+strategy my_first on nifty {
+    signal fast = sma(close, 20)
+    signal slow = sma(close, 50)
+
+    entry long when crosses_above(fast, slow) execute_at price(next_open)
+    exit when crosses_below(fast, slow) execute_at price(next_open)
+
+    allocate 10 stocks equally
+    cost 0.1%
+}
+```
+
+## What each line says
+
+### A note to yourself
+
+```nick
+# My first strategy: follow the trend
+```
+
+Anything after `#` is a **comment**. NICK skips it. It’s for people.
+
+### Which stocks
+
+```nick
+universe nifty { NIFTY50_PIT }
+```
+
+A **universe** is the set of stocks you’re allowed to trade. We call ours `nifty`. `NIFTY50_PIT` means the NIFTY 50 as it really was on each past day, including companies that later dropped out.
+
+### The strategy and its name
+
+```nick frame="none" skip
+strategy my_first on nifty {
+    ...
+}
+```
+
+This starts a strategy called `my_first` that trades `on` the stocks in `nifty`. Everything between `{` and `}` belongs to it.
+
+### Two averages
+
+```nick
+signal fast = sma(close, 20)
+signal slow = sma(close, 50)
+```
+
+A **signal** is a number you work out and give a name. `close` is the day’s closing price. `sma(close, 20)` is the average of the last 20 closing prices.
+
+Here’s the same thing with 3 days instead of 20, so you can check it by hand. On day 3 it’s (100 + 102 + 101) ÷ 3 = 101.
+
+<Numbers id="sma" />
+
+The dash means “not known yet”, because two days aren’t enough for a 3-day average.
+
+### When to buy
+
+```nick skip
+entry long when crosses_above(fast, slow) execute_at price(next_open)
+```
+
+Read it as a sentence: *enter a long position when `fast` crosses above `slow`, and trade at the next opening price.*
+
+- **entry** means start holding a stock.
+- **long** means you own it and earn when it goes up.
+- **when** is followed by your condition.
+- **execute_at price(next_open)** says when the trade happens: tomorrow morning, at the opening price.
+
+### When to sell
+
+```nick
+entry long when crosses_above(close, 100) execute_at price(next_open)
+exit when crosses_below(close, 100) execute_at price(next_open)
+```
+
+`exit` is the opposite of `entry`. In our file, we sell the morning after the fast average drops below the slow one.
+
+### How much money
+
+```nick
+allocate 10 stocks equally
+cost 0.1%
+```
+
+`allocate 10 stocks equally` splits your money into 10 equal parts and holds at most 10 stocks. `cost 0.1%` charges a fee of 0.1% on every buy and every sale, because real trading isn’t free.
+
+## Check it
+
+```bash
+nk check my_first.nick
+```
+
+```text
+my_first.nick: my_first: no look-ahead
+```
+
+You’ve written a strategy, and NICK agrees that it never peeks at the future.
+
+If you got an error instead, look for a missing bracket or a misspelled word on the line it shows. [Lesson 5](../read-an-error/) is all about reading errors.

@@ -1,0 +1,89 @@
+---
+title: Run a backtest
+description: Get real prices, run your strategy on them, and read the results.
+---
+import Lesson from '../../../components/Lesson.astro';
+
+<Lesson n={6} />
+
+Your strategy is honest. Now let’s see how it would have done.
+
+## Get the prices
+
+You do this once. Run these in your `my-strategies` folder:
+
+```bash
+nk data download --start 2010-01-01
+nk data nse
+```
+
+The first command gets the list of stocks, splits and dividends. The second replaces every price with the one from the exchange’s own daily files, because the free ones contain mistakes. It takes 5 to 25 minutes and about 150 MB, so make some tea.
+
+The prices stay on your computer. NICK doesn’t come with them, because we aren’t allowed to share them.
+
+## Run it
+
+```bash
+nk run my_first.nick --end 2020-12-31
+```
+
+`--end` stops the test at the end of 2020. In the next lesson you’ll see why we hide the later years.
+
+You’ll get something like this:
+
+```text
+strategy my_first on nifty (NIFTY50_PIT)
+  period       2010-01-04 to 2020-12-31 (2730 trading days)
+  capital      1,000,000
+  results
+    final value    2,092,332
+    total return   109.2%
+    per year       7.1%
+    volatility     14.3% a year
+    sharpe         0.55
+    max drawdown   -31.4%
+    trades         459 (won 40.5%)
+    costs paid     119,529
+```
+
+We’ve left out a few lines here. Yours also shows the data, the timing of each rule and some notes.
+
+## What the numbers mean
+
+| Line | In plain words | Here |
+| --- | --- | --- |
+| **capital** | The pretend money you started with | ₹10 lakh |
+| **final value** | What it became | about ₹20.9 lakh |
+| **per year** | The steady yearly growth that gets you there | 7.1% |
+| **volatility** | How bumpy the ride was. Lower is calmer. | 14.3% |
+| **sharpe** | Return compared with the bumps. Higher is better, and above 1 is rare for a simple strategy. | 0.55 |
+| **max drawdown** | The worst fall from a high point | at one point you’d be down 31.4% |
+| **trades (won)** | How many stocks you bought, and how many made money | 459, and 4 in 10 won |
+| **costs paid** | Fees over the whole test | about ₹1.2 lakh |
+
+Two things surprise most people:
+
+- **It lost on 6 trades out of 10 and still made money.** The winners were bigger than the losers. That’s normal for trend strategies.
+- **A 31.4% fall is hard to sit through.** On paper it’s one number. In real life it’s months of watching your money shrink.
+
+## Is 7.1% good?
+
+Always compare with doing something simple. Over 2010 to 2026, holding all the NIFTY 50 stocks made about 11.2% a year on this data. Our first strategy doesn’t beat that, and that’s fine. Most ideas don’t, and finding out for free is the whole point.
+
+## Read the notes
+
+NICK tells you about anything that could change the result. This run said:
+
+```text
+note  on 52 day(s) more stocks qualified than free slots and there is no
+      `best by`, so stocks were picked by name
+```
+
+On 52 days, more stocks gave a buy signal than we had room for, so NICK took them alphabetically. That’s a poor way to choose. We’ll fix it next.
+
+## Where the details are
+
+NICK saves two files you can open in Excel or any spreadsheet:
+
+- `results/my_first/equity.csv` has your money on every day.
+- `results/my_first/trades.csv` has every trade, with dates and prices.

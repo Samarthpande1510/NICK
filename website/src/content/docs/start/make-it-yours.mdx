@@ -1,0 +1,96 @@
+---
+title: Make it yours
+description: Three small changes to try yourself, and two habits that keep results honest.
+---
+import Lesson from '../../../components/Lesson.astro';
+
+<Lesson n={7} />
+
+You learn a language by changing things. Here are three changes to make to `my_first.nick`. Try each one before you open the answer, and run `nk check` after each.
+
+## 1. Choose the strongest stocks
+
+When too many stocks qualify, NICK picks them by name. Tell it to pick the ones that rose most over the last 60 days.
+
+*Hint: the line starts with `best by`, and `returns(x, n)` is the change over `n` days.*
+
+<details>
+<summary>Show the answer</summary>
+
+```nick
+allocate 10 stocks equally
+best by returns(close, 60)
+```
+
+</details>
+
+## 2. Add a safety net
+
+Sell a stock if it falls 10% below the price you paid.
+
+*Hint: `entry_price` is what you paid. A price 10% lower is `0.9 * entry_price`.*
+
+<details>
+<summary>Show the answer</summary>
+
+```nick
+rule_when_holding {
+    exit when close < 0.9 * entry_price execute_at price(next_open)
+}
+```
+
+This is called a **stop-loss**. `rule_when_holding` is a home for rules about stocks you already own. [More about it](../../language/holding/)
+
+</details>
+
+## 3. Only buy when there’s real interest
+
+Add a second condition: today’s volume must be above its 20-day average.
+
+*Hint: join two conditions with `and`.*
+
+<details>
+<summary>Show the answer</summary>
+
+```nick
+signal fast = sma(close, 20)
+signal slow = sma(close, 50)
+signal busy = volume > sma(volume, 20)
+
+entry long when crosses_above(fast, slow) and busy execute_at price(next_open)
+```
+
+</details>
+
+## If both rules fire on the same day
+
+With more exit rules, one day a stock may say “buy” and “sell” at once. NICK won’t guess. It lists those days and asks you to choose:
+
+```nick
+on conflict exit
+```
+
+Now the exit wins. Write `on conflict entry` if you’d rather the entry wins.
+
+## Two habits that keep you honest
+
+NICK stops you from using the future. It can’t stop you from fooling yourself. These two habits help.
+
+**Hide some years.** Build your strategy using `--end 2020-12-31`. When you’re happy with it, run it **once** on the years it has never seen:
+
+```bash
+nk run my_first.nick --start 2021-01-01
+```
+
+If it does well there too, that means something. If you go back and forth until the later years look good, they aren’t hidden any more.
+
+**Count your tries.** Test 100 random ideas and one will look brilliant by pure luck. The more you’ve tried, the less the best one means.
+
+## You’ve finished the course
+
+You can now write, check, run and change a strategy. From here:
+
+- [Ready-made strategies](../../reference/recipes/) to copy and change
+- [Find a function](../../functions/find/) when you’re thinking “I want to…”
+- [The cheat sheet](../../reference/cheat-sheet/), the whole language on one page
+- [Trading words](../../reference/words/), if a word is new to you
