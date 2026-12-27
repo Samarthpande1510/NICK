@@ -146,10 +146,6 @@ code --install-extension nick.vsix
 
 On those same 25 mistakes, vectorbt gave no warning. It doesn't promise to, so you wouldn't know.
 
-**What NICK can't see:** settings you picked by looking at the test years, stocks you picked with hindsight, and wrong dates
-in the data. It is also slower than vectorbt unless you test hundreds of stocks (0.66 s against 0.19 s for 50 stocks over 15
-years). And passing means your rules don't use the future. It doesn't mean they make money.
-
 [All results and their limits](benchmarks/README.md) · [The proof](docs/soundness.md)
 
 ## 🔨 Break it
