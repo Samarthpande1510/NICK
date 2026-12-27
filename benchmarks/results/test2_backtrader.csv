@@ -1,0 +1,11 @@
+kind,backtrader,said
+future bar,stopped,IndexError: array index out of range
+"future bar, with a check for the last day",ran without a word,217 trades
+same bar,ran without a word,216 trades
+centered window,ran without a word,176 trades
+whole history,ran without a word,49 trades
+position size,ran without a word,216 trades
+back-fill,ran without a word,202 trades
+data as of today,ran without a word,106 trades
+unfinished period,ran without a word,176 trades
+publication date,ran without a word,148 trades

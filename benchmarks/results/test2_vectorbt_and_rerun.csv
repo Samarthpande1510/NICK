@@ -1,0 +1,26 @@
+name,kind,vectorbt_leaky,vectorbt_said,vectorbt_fixed,rerun_leaky,rerun_fixed
+shooting_star,future bar,ran without a word,91 trades,ran without a word,caught,missed
+mean_of_the_file,whole history,ran without a word,56 trades,ran without a word,caught,missed
+size_by_highest_price,position size,ran without a word,148 trades,ran without a word,caught,missed
+whole_history_zscore,whole history,ran without a word,17 trades,ran without a word,caught,missed
+close_signal_filled_at_open,same bar,ran without a word,118 trades,ran without a word,missed,missed
+exit_on_next_candle,future bar,ran without a word,380 trades,ran without a word,caught,missed
+todays_range_at_the_open,same bar,ran without a word,148 trades,ran without a word,missed,missed
+backfilled_atr,back-fill,ran without a word,258 trades,ran without a word,caught,missed
+filled_at_the_signal_close,same bar,ran without a word,125 trades,ran without a word,missed,missed
+centered_average,centered window,ran without a word,215 trades,ran without a word,caught,missed
+tomorrows_return,future bar,ran without a word,125 trades,ran without a word,caught,missed
+gap_traded_at_the_open,same bar,ran without a word,176 trades,ran without a word,missed,missed
+adjusted_price_level,data as of today,ran without a word,16 trades,ran without a word,missed,missed
+week_labelled_at_its_start,unfinished period,ran without a word,128 trades,ran without a word,caught,missed
+month_high_before_it_happens,unfinished period,ran without a word,51 trades,ran without a word,caught,missed
+swing_low_on_its_own_day,centered window,ran without a word,174 trades,ran without a word,caught,missed
+whole_history_minmax,whole history,ran without a word,16 trades,ran without a word,caught,missed
+whole_history_threshold,whole history,ran without a word,113 trades,ran without a word,caught,missed
+group_mean_of_all_rows,whole history,ran without a word,264 trades,ran without a word,caught,missed
+bands_from_all_residuals,whole history,ran without a word,55 trades,ran without a word,caught,missed
+results_on_the_quarter_end,publication date,ran without a word,19 trades,ran without a word,missed,missed
+restated_results,data as of today,ran without a word,16 trades,ran without a word,missed,missed
+todays_index_members,data as of today,ran without a word,98 trades,ran without a word,missed,missed
+chikou_span,future bar,ran without a word,50 trades,ran without a word,caught,missed
+centered_dpo,centered window,ran without a word,214 trades,ran without a word,caught,missed

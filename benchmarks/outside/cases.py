@@ -248,8 +248,10 @@ CASES = [
         "future bar",
         "The position is closed at today's close because the next candle turns down.",
         (
-            f"{GH}/johnson70630/Cryptocurrency-Trading-Strategy-Using-LSTM-for-Predicting-"
-            "Profitable-Periods/issues/1",
+            (
+                f"{GH}/johnson70630/Cryptocurrency-Trading-Strategy-Using-LSTM-for-Predicting-"
+                "Profitable-Periods/issues/1"
+            ),
         ),
         """entry long when close > close[1] execute_at price(next_open)
         exit when close[-1] <= close execute_at price(close)
@@ -266,8 +268,10 @@ CASES = [
         "A volatility filter uses the full day's high and low for a trade earlier that day.",
         (
             f"{GH}/sam-bateman/trading-orb/issues/6",
-            "https://datadriveninvestor.com/articles/"
-            "backtesting-lies-how-look-ahead-bias-makes-broken-trading-bots-look-like-holy-grails",
+            (
+                "https://datadriveninvestor.com/articles/"
+                "backtesting-lies-how-look-ahead-bias-makes-broken-trading-bots-look-like-holy-grails"
+            ),
         ),
         """signal day_range = (high - low) / open
         signal ratio = sma(day_range, 5) / sma(day_range, 20)
@@ -366,8 +370,10 @@ CASES = [
         "Pine's lookahead_on shows the high of a longer period from its first bar.",
         (
             "https://tradingview.com/pine-script-docs/concepts/repainting",
-            "https://tradingview.com/support/solutions/43000614705-strategy-produces-"
-            "unrealistically-good-results-by-peeking-into-the-future",
+            (
+                "https://tradingview.com/support/solutions/43000614705-strategy-produces-"
+                "unrealistically-good-results-by-peeking-into-the-future"
+            ),
             MARKETCALLS,
             PATTERNSMART,
         ),

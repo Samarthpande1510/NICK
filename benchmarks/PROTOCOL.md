@@ -92,3 +92,15 @@ comparison with other tools has no pass mark.
   are in `outside/cases.py`. The examples were committed before the checker was run on any of them.
 - **27 December 2026, before running test 1.** The searches also turned up other projects that reject look-ahead when a
   strategy is compiled, such as sigc. They have to be compared in the paper. They are not part of this plan.
+- **27 December 2026, after the first run of tests 1 and 3.** Test 3 found a bug: NICK's relative strength index started
+  from a single day's change, not from the average of the first n days as Wilder defined it. Writing the soundness proof
+  found three more: a week was assumed to have at most 5 trading days (NSE has had Saturday sessions), a week still
+  running on the last day of the data was treated as finished, and an order placed at the open could be sized with that
+  day's close if another held stock had no opening price. All four are fixed. The results before the fixes are kept in
+  the files ending in `_before_fix`.
+- **27 December 2026, before the second run of test 1.** The random panels only had weekdays, so they could never show
+  the 5-day mistake. Half of them now trade on all seven days. The script also counts how many random strategies are
+  different, and in how many accepted ones the answer ever changes, because `open < open` can't leak.
+- **27 December 2026, test 3.** In Backtrader a strategy at the close gets one extra flat day at the end, because
+  Backtrader fills an order at the close only when another day follows. Its strategies also start before every
+  indicator is ready, as NICK's do.
