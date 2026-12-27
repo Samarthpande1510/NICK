@@ -249,19 +249,21 @@ def to_panel(ds: Dataset) -> Panel:
     si = {s: j for j, s in enumerate(symbols)}
     T, S = len(dates), len(symbols)
     fields = {c: np.full((T, S), np.nan) for c in PRICE_COLS}
-    for row in ds.prices.iter_rows(named=True):
-        i, j = di[row["date"]], si[row["symbol"]]
-        for c in PRICE_COLS:
-            fields[c][i, j] = row[c]
+    rows = np.array([di[d] for d in ds.prices["date"].to_list()], dtype=np.int64)
+    cols = np.array([si[s] for s in ds.prices["symbol"].to_list()], dtype=np.int64)
+    for c in PRICE_COLS:
+        fields[c][rows, cols] = ds.prices[c].cast(pl.Float64).fill_null(np.nan).to_numpy()
     fields["vwap"] = (fields["high"] + fields["low"] + fields["close"]) / 3
     member = np.zeros((T, S), dtype=bool)
+    day = np.array(dates, dtype="datetime64[D]")
     for m in ds.membership.iter_rows(named=True):
         col = si.get(m["symbol"])
         if col is None:
             continue
-        for i, d in enumerate(dates):
-            if d >= m["start"] and (m["end"] is None or d < m["end"]):
-                member[i, col] = True
+        inside = day >= np.datetime64(m["start"], "D")
+        if m["end"] is not None:
+            inside &= day < np.datetime64(m["end"], "D")
+        member[inside, col] = True
     actions: list[Action] = []
     for sym in symbols:
         j = si[sym]

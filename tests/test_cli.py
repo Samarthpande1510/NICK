@@ -49,10 +49,73 @@ def test_explain(capsys):
     assert "[ok ] enter long" in out
 
 
-def test_run(capsys):
-    assert main(["run", str(CORPUS / "clean/c01_sma_cross.nick")]) == 0
-    assert "milestone 2" in capsys.readouterr().out
-    assert main(["run", str(CORPUS / "leaky/l02_future_function.nick")]) == 1
+def _dataset(folder):
+    from datetime import date, timedelta
+
+    import numpy as np
+    import polars as pl
+
+    from nick.data.nifty import Dataset, save
+
+    rng = np.random.default_rng(4)
+    days = [date(2020, 1, 1) + timedelta(days=i) for i in range(400)]
+    rows = []
+    for sym in ["AAA", "BBB", "CCC"]:
+        px = 100 * np.cumprod(1 + rng.normal(0.0005, 0.02, len(days)))
+        for d, c in zip(days, px, strict=True):
+            rows.append(
+                {
+                    "date": d,
+                    "symbol": sym,
+                    "open": c,
+                    "high": c * 1.01,
+                    "low": c * 0.99,
+                    "close": c,
+                    "volume": 1e5,
+                }
+            )
+    actions = pl.DataFrame(
+        schema={"symbol": pl.Utf8, "ex_date": pl.Date, "kind": pl.Utf8, "value": pl.Float64}
+    )
+    mem = pl.DataFrame(
+        {"symbol": ["AAA", "BBB", "CCC"], "start": [days[0]] * 3, "end": [None] * 3},
+        schema={"symbol": pl.Utf8, "start": pl.Date, "end": pl.Date},
+    )
+    save(Dataset(pl.DataFrame(rows), actions, mem, {"membership_point_in_time": True}), folder)
+
+
+def test_run(tmp_path, capsys):
+    data = tmp_path / "data"
+    _dataset(data)
+    out = tmp_path / "results"
+    f = CORPUS / "clean/c01_sma_cross.nick"
+    assert main(["run", str(f), "--data", str(data), "--out", str(out)]) == 0
+    text = capsys.readouterr().out
+    assert "total return" in text and "max drawdown" in text
+    assert (out / "sma_cross" / "equity.csv").exists()
+    assert (out / "sma_cross" / "trades.csv").exists()
+    assert main(["run", str(CORPUS / "leaky/l02_future_function.nick"), "--data", str(data)]) == 1
+    assert "not run" in capsys.readouterr().out
+
+
+def test_run_without_data(tmp_path, capsys):
+    f = CORPUS / "clean/c01_sma_cross.nick"
+    assert main(["run", str(f), "--data", str(tmp_path / "none")]) == 2
+    assert "nk data download" in capsys.readouterr().out
+
+
+def test_run_reports_conflicts(tmp_path, capsys):
+    data = tmp_path / "data"
+    _dataset(data)
+    f = tmp_path / "c.nick"
+    f.write_text(
+        "universe u { NIFTY50_PIT }\nstrategy c on u {\n"
+        "entry long when close > 0 execute_at price(next_open)\n"
+        "exit when close > 0 execute_at price(next_open)\n"
+        "allocate 2 stocks equally\n}\n"
+    )
+    assert main(["run", str(f), "--data", str(data), "--out", str(tmp_path / "r")]) == 1
+    assert "on conflict exit" in capsys.readouterr().out
 
 
 def test_check_json(tmp_path, capsys):

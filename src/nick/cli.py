@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from datetime import date
 from pathlib import Path
@@ -144,11 +145,134 @@ def cmd_explain(args: argparse.Namespace) -> int:
     return 0 if r.ok else 1
 
 
+def _pct(x: float) -> str:
+    return "n/a" if math.isnan(x) else f"{x * 100:.1f}%"
+
+
+def _money(x: float) -> str:
+    return f"{x:,.0f}"
+
+
 def cmd_run(args: argparse.Namespace) -> int:
-    code = cmd_explain(argparse.Namespace(file=args.file))
-    if code == 0:
-        print("\nbacktest engine: coming in milestone 2; this run only checked the strategy")
+    from nick.data import nifty
+    from nick.engine import Backtest
+    from nick.evaluator import EvalError
+
+    path = Path(args.file)
+    src = path.read_text(encoding="utf-8")
+    try:
+        prog = parse(src)
+    except ParseError as e:
+        print(e.diagnostic.render(src, str(path)))
+        return 1
+    r = check_program(prog)
+    if not r.ok:
+        _report(r, src, path)
+        print("not run: fix the errors above first")
+        return 1
+    data = Path(args.data)
+    if not (data / "prices.parquet").exists():
+        print(f"no data at {data}: run `nk data download` first, or pass --data")
+        return 2
+    ds = nifty.load(data)
+    panel = nifty.to_panel(ds)
+    start = date.fromisoformat(args.start) if args.start else None
+    end = date.fromisoformat(args.end) if args.end else None
+    code = 0
+    for res in r.results:
+        s = res.strategy
+        if args.strategy and s.name != args.strategy:
+            continue
+        uni = s.of_type(A.Universe)
+        print(f"strategy {s.name} on {s.on} ({uni[0].name if uni else '?'})")
+        print(
+            f"  data         {data}: {panel.S} stocks, {panel.dates[0]} to {panel.dates[-1]}, "
+            f"downloaded {str(ds.meta.get('downloaded_at', '?'))[:10]}"
+        )
+        try:
+            out = Backtest(s, panel, capital=args.capital, start=start, end=end).run()
+        except EvalError as e:
+            print(f"  not run: {e}")
+            code = 1
+            continue
+        if not out.dates:
+            print("  not run: no trading days in the chosen period")
+            code = 1
+            continue
+        print(f"  period       {out.dates[0]} to {out.dates[-1]} ({len(out.dates)} trading days)")
+        print(f"  capital      {_money(args.capital)}")
+        for info in res.rules:
+            what = info.rule.action.replace("_", " ")
+            print(
+                f"  timing       {what}: data known at {info.stamp}, trades at {info.event.stamp}"
+            )
+        for c in s.of_type(A.Cost):
+            side = "" if c.side == "both" else f" on {c.side}"
+            print(f"  cost         {c.name} {c.fraction * 100:g}%{side}")
+        for a in res.assumptions:
+            print(f"  assumption   {a}")
+        if out.conflicts:
+            first = ", ".join(f"{c.day} {c.symbol}" for c in out.conflicts[:10])
+            more = f", and {len(out.conflicts) - 10} more" if len(out.conflicts) > 10 else ""
+            print(
+                f"error[NICK-E301]: entry and exit both fired on the same day "
+                f"({len(out.conflicts)} times)\n  {first}{more}\n"
+                "  help: add `on conflict exit` or `on conflict entry` to say which one wins"
+            )
+            code = 1
+            continue
+        m = out.metrics()
+        print("  results")
+        print(f"    final value    {_money(out.equity[-1])}")
+        print(f"    total return   {_pct(m['total_return'])}")
+        print(f"    per year       {_pct(m['cagr'])}")
+        print(f"    volatility     {_pct(m['volatility'])} a year")
+        print(f"    sharpe         {m['sharpe']:.2f}")
+        print(f"    max drawdown   {_pct(m['max_drawdown'])}")
+        print(f"    trades         {int(m['trades'])} (won {_pct(m['win_rate'])})")
+        print(f"    costs paid     {_money(m['costs_paid'])}")
+        for n in out.notes:
+            print(f"  note         {n}")
+        folder = Path(args.out) / s.name
+        _save(out, folder)
+        print(f"  saved        {folder}/equity.csv, {folder}/trades.csv")
+        print()
     return code
+
+
+def _save(out: object, folder: Path) -> None:
+    import polars as pl
+
+    from nick.engine import Result
+
+    assert isinstance(out, Result)
+    folder.mkdir(parents=True, exist_ok=True)
+    pl.DataFrame({"date": out.dates, "equity": out.equity}).write_csv(folder / "equity.csv")
+    pl.DataFrame(
+        [
+            {
+                "symbol": t.symbol,
+                "side": t.side,
+                "entry_date": t.entry_date,
+                "entry_price": t.entry_price,
+                "exit_date": t.exit_date,
+                "exit_price": t.exit_price,
+                "shares": t.shares,
+                "return": t.pnl,
+            }
+            for t in out.trades
+        ],
+        schema={
+            "symbol": pl.String,
+            "side": pl.String,
+            "entry_date": pl.Date,
+            "entry_price": pl.Float64,
+            "exit_date": pl.Date,
+            "exit_price": pl.Float64,
+            "shares": pl.Float64,
+            "return": pl.Float64,
+        },
+    ).write_csv(folder / "trades.csv")
 
 
 def cmd_data_download(args: argparse.Namespace) -> int:
@@ -225,8 +349,14 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("file")
     e.set_defaults(fn=cmd_explain)
 
-    r = sub.add_parser("run", help="check a strategy and run it")
+    r = sub.add_parser("run", help="check a strategy and backtest it")
     r.add_argument("file")
+    r.add_argument("--data", default="data/nifty50", help="downloaded dataset folder")
+    r.add_argument("--strategy", help="run only this strategy from the file")
+    r.add_argument("--start", help="first trading day, YYYY-MM-DD")
+    r.add_argument("--end", help="last trading day, YYYY-MM-DD")
+    r.add_argument("--capital", type=float, default=1_000_000.0)
+    r.add_argument("--out", default="results", help="where to save equity and trades")
     r.set_defaults(fn=cmd_run)
 
     d = sub.add_parser("data", help="download and inspect market data")
