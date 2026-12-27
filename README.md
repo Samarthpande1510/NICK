@@ -48,7 +48,7 @@ error[NICK-E001]: enter long rule uses a value that is not known until close of 
 | back-filling gaps | `bfill(volume)`, `interpolate(close)` | E010 |
 | start-labelled resampling | `resample(close, "W", "last", align = "start")` | E011 |
 
-It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](corpus) for 30 leaky and 20 clean strategies, and [`docs/spec.md`](docs/spec.md) for the full language.
+It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](corpus) for 30 leaky and 21 clean strategies, and [`docs/spec.md`](docs/spec.md) for the full language.
 
 ## Install
 
