@@ -81,10 +81,12 @@ Indices press releases; the download prints any difference from today's official
 `nk data nse` then replaces Yahoo's prices with the ones in NSE's own daily files. It also adds the stocks that Yahoo
 no longer has (HDFC Ltd, Ranbaxy, ...) and trading days Yahoo misses, like budget Saturdays. The first run reads about
 4,200 files and takes 5 to 25 minutes; they are kept in `data/nse_cache`. Splits and dividends still come from Yahoo.
-`src/nick/data/nifty50_events.csv` lists the bonuses, demergers, rights issues, mergers and delistings that Yahoo
-doesn't have, each with its source. Stocks that Yahoo no longer has get no dividends.
+`src/nick/data/nifty50_events.csv` lists what Yahoo doesn't have, each with its source: bonuses, demergers, rights
+issues, mergers, delistings, the dividends of 7 stocks that no longer trade, and 20 dividends that Yahoo gets wrong.
 
-`nk run` checks the file, then backtests each strategy on the downloaded data. It prints the data used, the period,
+`nk run` checks the file, then backtests each strategy on the downloaded data. Without a download it uses
+the practice prices in `src/nick/data/sample`: 36 made-up stocks from 2015 to 2024, written by `tools/sample_data.py`.
+They show how NICK works and say nothing about real markets. `--data sample` picks them at any time. It prints the data used, the period,
 when each rule trades, the costs and any assumptions, then the results (return, return per year, volatility, Sharpe,
 largest drop, trades, costs paid), and saves `equity.csv` and `trades.csv` under `results/<strategy>/`. Trades fill at
 the raw price of the chosen moment, in whole shares only; the money that doesn't buy a full share stays in cash. Splits
@@ -128,7 +130,7 @@ uv run pytest
 
 ## Data
 
-Prices come from NSE's daily files, and splits and dividends from Yahoo Finance. NICK stores raw prices with a dated table of splits, bonuses, demergers, rights issues and dividends, then adjusts windows point-in-time (back-adjusted prices leak, as Tu, Xiang and Huang 2026 show). NIFTY 50 membership history is bundled up to December 2026, and `nk run` says so when a backtest goes past that. Strategies on `NIFTY50`, today's list, must state `allow survivorship`, and the bias is reported with every result.
+Prices come from NSE's daily files, and splits and dividends from Yahoo Finance, corrected from NSE's files. NICK stores raw prices with a dated table of splits, bonuses, demergers, rights issues and dividends, then adjusts windows point-in-time (back-adjusted prices leak, as Tu, Xiang and Huang 2026 show). NIFTY 50 membership history is bundled up to December 2026, and `nk run` says so when a backtest goes past that. Strategies on `NIFTY50`, today's list, must state `allow survivorship`, and the bias is reported with every result.
 
 ## Status
 

@@ -260,14 +260,17 @@ A machine-checked proof is future work.
 
 `nk data download` fetches NIFTY 50 daily data from Yahoo Finance. Yahoo's prices and dividends are adjusted for later splits, so NICK undoes that and stores raw prices plus a dated table of splits and dividends. Windows are adjusted point-in-time: the window seen from bar t is adjusted only for actions with ex-date at or before t (Tu, Xiang and Huang 2026 show why back-adjustment leaks). This holds for every formula: at bar t, a price from an earlier bar is divided by the splits and dividends since then, and a volume is multiplied by the splits since then. NIFTY 50 membership is point-in-time up to December 2026 from a bundled history; `--membership` or `--changes` supplies another one. With `--today-only`, strategies must say `allow survivorship`.
 
-`nk data nse` replaces every price with the one in NSE's own daily file, because Yahoo's have mistakes: a repeated close on some days, missing trading days, and older prices scaled for events it doesn't list. Yahoo is kept only for splits and dividends, and both are checked against NSE's prices:
+`nk data nse` replaces every price with the one in NSE's own daily file, because Yahoo's have mistakes: a repeated close on some days, missing trading days, and older prices scaled for events it doesn't list. Yahoo is kept only for splits and dividends, and both are checked against NSE's files:
 
 - A split counts only if NSE's price fell by about that much on the day. If it didn't, NICK looks at the 5 trading days on each side, and reports the split if it isn't there either.
 - `nifty50_events.csv` adds the bonuses, demergers and rights issues that Yahoo leaves out. A bonus works like a split. A demerger is paid out in cash: the last close minus the first open, or the value listed in the file. A rights issue is paid out as the value of the right, `(close - offer price) * r / (1 + r)` for `r` new shares per old one.
 - Yahoo also shrinks old dividends for bonuses and rights issues. NICK undoes this, unless that would make the amounts less round, which means Yahoo hadn't shrunk them.
 - If Yahoo rescaled older prices on a day and none of the above explains it, `nk data nse` prints the day.
+- `nifty50_events.csv` also has the 61 dividends of the 7 stocks Yahoo no longer has, and replaces 20 that Yahoo gets wrong. They come from NSE's daily corporate-action files, read twice a week from 2010 to 2026. When an ex-date moved, the last file before it counts. A value of 0 means the dividend was never paid.
 
-Not covered: dividends of stocks Yahoo no longer has, and small bonus debentures (Britannia, Dr Reddy's).
+`nk run` uses `data/nifty50` if it exists. Otherwise, or with `--data sample`, it uses the practice prices in `src/nick/data/sample`: 36 made-up stocks, 2015 to 2024, with splits, dividends and a changing index of 30. The report always says that they are made up.
+
+Not covered: small bonus debentures (Britannia, Dr Reddy's).
 
 ## References
 

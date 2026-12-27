@@ -27,7 +27,7 @@ Shows when each signal is known and when each rule trades. [An example](../../st
 nk run my_first.nick
 ```
 
-Checks the file, then tests it on the prices you downloaded. [How to read the results](../../start/backtest/)
+Checks the file, then tests it. If you’ve downloaded real prices, it uses those. If not, it uses the made-up practice prices that come with NICK, and says so. [How to read the results](../../start/backtest/)
 
 | Add this | To |
 | --- | --- |
@@ -36,7 +36,8 @@ Checks the file, then tests it on the prices you downloaded. [How to read the re
 | `--capital 500000` | start with this much money (normally 1,000,000) |
 | `--strategy name` | run only one strategy from the file |
 | `--out folder` | save the results somewhere else (normally `results`) |
-| `--data folder` | use other prices (normally `data/nifty50`) |
+| `--data sample` | use the practice prices, even if you have real ones |
+| `--data folder` | use the prices in another folder (normally `data/nifty50`) |
 
 You can use several together:
 
@@ -44,7 +45,7 @@ You can use several together:
 nk run my_first.nick --start 2015-01-01 --end 2020-12-31 --capital 500000
 ```
 
-## `nk data`: get prices
+## `nk data`: get real prices
 
 ```bash
 nk data download --start 2010-01-01
