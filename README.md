@@ -64,7 +64,7 @@ Strategy files use the `.nick` extension.
 
 ```
 nk check corpus/clean/c01_sma_cross.nick
-nk run corpus/clean/c01_sma_cross.nick
+nk run corpus/clean/c01_sma_cross.nick    # backtest on data/nifty50; --start, --end, --capital, --data
 nk explain corpus/clean/c16_breakout.nick
 nk data download --start 2010-01-01      # NIFTY 50 daily, into data/nifty50
 nk data check
@@ -76,6 +76,13 @@ has the members it really had, and it downloads every stock that was ever a memb
 Indices press releases; `tools/nifty50_membership.py` converts it. Its dates are month-ends, so a change can show up to
 a month late, and it ends in August 2025: the download prints any difference from today's official list. Stocks that
 no longer trade (HDFC Ltd, Satyam, Ranbaxy, ...) have no Yahoo prices and are listed as failed.
+
+`nk run` checks the file, then backtests each strategy on the downloaded data. It prints the data used, the period,
+when each rule trades, the costs and any assumptions, then the results (return, return per year, volatility, Sharpe,
+largest drop, trades, costs paid), and saves `equity.csv` and `trades.csv` under `results/<strategy>/`. Trades fill at
+the raw price of the chosen moment; splits and dividends adjust held shares on their ex-date. If an entry and an exit
+fire for the same stock on the same day, the run lists every such day as an error unless `on conflict exit` or
+`on conflict entry` says which wins.
 
 `nk explain` prints when every signal is known and when every rule trades:
 

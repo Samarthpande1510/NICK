@@ -2,7 +2,7 @@
   "name": "nick-lang",
   "displayName": "NICK",
   "description": "NICK strategy language: colours, outline, hover help and look-ahead errors from nk check.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "samarth",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/Samarthpande1510/NICK" },
