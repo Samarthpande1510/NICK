@@ -233,11 +233,25 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"    costs paid     {_money(m['costs_paid'])}")
         for n in out.notes:
             print(f"  note         {n}")
+        known = _membership_known_until(ds)
+        if known is not None and out.dates[-1] > known:
+            print(
+                f"  note         the membership history ends {known}; after that the index is assumed "
+                "unchanged, so later joins and exits are missing"
+            )
         folder = Path(args.out) / s.name
         _save(out, folder)
         print(f"  saved        {folder}/equity.csv, {folder}/trades.csv")
         print()
     return code
+
+
+def _membership_known_until(ds: object) -> date | None:
+    m = getattr(ds, "membership", None)
+    if m is None or m.is_empty():
+        return None
+    dates = m["start"].to_list() + [d for d in m["end"].to_list() if d is not None]
+    return max(dates) if dates else None
 
 
 def _save(out: object, folder: Path) -> None:

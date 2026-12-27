@@ -94,6 +94,7 @@ def test_run(tmp_path, capsys):
     assert "total return" in text and "max drawdown" in text
     assert (out / "sma_cross" / "equity.csv").exists()
     assert (out / "sma_cross" / "trades.csv").exists()
+    assert "membership history ends 2020-01-01" in text
     assert main(["run", str(CORPUS / "leaky/l02_future_function.nick"), "--data", str(data)]) == 1
     assert "not run" in capsys.readouterr().out
 
