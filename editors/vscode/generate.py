@@ -90,7 +90,7 @@ def grammar() -> dict[str, object]:
         + sorted(STRATEGY_FUNCTIONS)
         + ["if"]
     )
-    fields = [n for n, f in MARKET_FIELDS.items() if not f.stamp.is_never] + list(POSITION_VALUES)
+    fields = [n for n, f in MARKET_FIELDS.items() if not f.stamp.is_never]
     leaky_fields = [n for n, f in MARKET_FIELDS.items() if f.stamp.is_never]
     expr = [
         {"include": "#comment"},
@@ -270,6 +270,10 @@ def grammar() -> dict[str, object]:
                     {
                         "match": r"\b(" + words(leaky_fields) + r")\b",
                         "name": "variable.language.field.leaky.nick",
+                    },
+                    {
+                        "match": r"\b(" + words(list(POSITION_VALUES)) + r")\b",
+                        "name": "variable.language.position.nick",
                     },
                     {
                         "match": r"\b(" + words(fields) + r")\b",

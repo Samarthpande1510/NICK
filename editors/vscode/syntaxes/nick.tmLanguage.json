@@ -296,7 +296,11 @@
           "name": "variable.language.field.leaky.nick"
         },
         {
-          "match": "\\b(entry_price|bars_held|volume|close|high|open|vwap|low|pnl)\\b",
+          "match": "\\b(entry_price|bars_held|pnl)\\b",
+          "name": "variable.language.position.nick"
+        },
+        {
+          "match": "\\b(volume|close|high|open|vwap|low)\\b",
           "name": "variable.language.field.nick"
         }
       ]

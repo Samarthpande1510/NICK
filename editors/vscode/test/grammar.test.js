@@ -98,3 +98,11 @@ test("every word in all corpus strategies is coloured or is a name the file defi
     }
   }
 });
+
+test("position values have their own scope", async () => {
+  const t = await tokenize("exit long when close < 0.95 * entry_price or bars_held > 5 or pnl > 0.2 execute_at price(next_open)");
+  for (const w of ["entry_price", "bars_held", "pnl"]) {
+    assert.ok(scopeOf(t, w).includes("variable.language.position.nick"), w);
+  }
+  assert.ok(scopeOf(t, "close").includes("variable.language.field.nick"));
+});
