@@ -215,14 +215,27 @@ class _ToAst(Transformer[Token, A.Program]):
 
     def cost(self, meta: Any, c: list[Token | None]) -> A.Decl:
         name, num, unit, side = c
-        v = float(str(num))
-        frac = v / 100 if str(unit) == "%" else v / 10_000
         return A.Cost(
-            frac,
+            _fraction(num, unit),
             _span_meta(meta),
             str(name) if name is not None else "total",
             str(side) if side is not None else "both",
         )
+
+    def impact(self, meta: Any, c: list[Token]) -> A.Decl:
+        return A.Impact(_fraction(c[0], c[1]), _fraction(c[2], c[3]), _span_meta(meta))
+
+    def fill_limit(self, meta: Any, c: list[Token]) -> A.Decl:
+        return A.FillLimit(_fraction(*c), _span_meta(meta))
+
+    def cash_earns(self, meta: Any, c: list[Token]) -> A.Decl:
+        return A.CashEarns(_fraction(*c), _span_meta(meta))
+
+    def short_costs(self, meta: Any, c: list[Token]) -> A.Decl:
+        return A.ShortCosts(_fraction(*c), _span_meta(meta))
+
+    def delisting(self, meta: Any, c: list[Token]) -> A.Decl:
+        return A.Delisting(_fraction(*c), _span_meta(meta))
 
     def strategy(self, meta: Any, c: list[Any]) -> A.Strategy:
         decls: list[A.Decl] = []
@@ -246,6 +259,10 @@ class _ToAst(Transformer[Token, A.Program]):
                     )
                 strats.append(s)
         return A.Program(unis, tuple(strats))
+
+
+def _fraction(num: Any, unit: Any) -> float:
+    return float(str(num)) / (100 if str(unit) == "%" else 10_000)
 
 
 class _Positional(Exception):

@@ -11,7 +11,7 @@ start: block*
 universe_def: "universe" NAME "{" NAME "}"
 strategy: "strategy" NAME "on" NAME "{" decl* "}"
 
-?decl: constant | allow | data | signal | rule | leaving | holding | allocate | cost | on_conflict | add_up_to | best
+?decl: constant | allow | data | signal | rule | leaving | holding | allocate | cost | impact | fill_limit | cash_earns | short_costs | delisting | on_conflict | add_up_to | best
 ?on_conflict: "on" "conflict" "exit" -> conflict_exit
             | "on" "conflict" "entry" -> conflict_entry
 add_up_to: "add" "up" "to" expr "times"
@@ -37,6 +37,11 @@ EVENT: "next_open" | "next_close" | "open" | "close"
 ?allocate: "allocate" expr "stocks" "by" expr -> allocate_by
          | "allocate" expr "stocks" "equally" -> allocate_equally
 cost: "cost" [NAME] NUMBER PCT_UNIT ["on" COST_SIDE]
+impact: "cost" "impact" NUMBER PCT_UNIT "at" NUMBER PCT_UNIT "of" "volume"
+fill_limit: "fill" "at" "most" NUMBER PCT_UNIT "of" "volume"
+cash_earns: "cash" "earns" NUMBER PCT_UNIT
+short_costs: "short" "costs" NUMBER PCT_UNIT
+delisting: "delisting" "loses" NUMBER PCT_UNIT
 COST_SIDE: "buy" | "sell"
 PCT_UNIT: "%" | "bps"
 

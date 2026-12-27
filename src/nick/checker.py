@@ -322,10 +322,34 @@ class _Checker:
             ("on conflict", [d.span for d in self.s.of_type(A.OnConflict)]),
             ("add up to", [d.span for d in self.s.of_type(A.AddUpTo)]),
             ("best by", [d.span for d in self.s.of_type(A.Best)]),
+            ("cost impact", [d.span for d in self.s.of_type(A.Impact)]),
+            ("fill at most", [d.span for d in self.s.of_type(A.FillLimit)]),
+            ("cash earns", [d.span for d in self.s.of_type(A.CashEarns)]),
+            ("short costs", [d.span for d in self.s.of_type(A.ShortCosts)]),
+            ("delisting loses", [d.span for d in self.s.of_type(A.Delisting)]),
         ]
         for what, spans in twice:
             for sp in spans[1:]:
                 self.err(Code.E104, f"`{what}` is declared twice", sp)
+        for f in self.s.of_type(A.FillLimit):
+            if not 0 < f.fraction <= 1:
+                self.err(Code.E106, "`fill at most` must be above 0% and up to 100%", f.span)
+        for i in self.s.of_type(A.Impact):
+            if i.fraction >= 1 or not 0 < i.at <= 1:
+                self.err(
+                    Code.E106,
+                    "`cost impact` needs a cost below 100% and a volume above 0% and up to 100%",
+                    i.span,
+                )
+        for name, rate, span in [
+            *(("cash earns", d.rate, d.span) for d in self.s.of_type(A.CashEarns)),
+            *(("short costs", d.rate, d.span) for d in self.s.of_type(A.ShortCosts)),
+        ]:
+            if rate >= 1:
+                self.err(Code.E106, f"`{name}` is a yearly rate and must be below 100%", span)
+        for x in self.s.of_type(A.Delisting):
+            if x.loss > 1:
+                self.err(Code.E106, "`delisting loses` can't be more than 100%", x.span)
         for a in self.s.of_type(A.AddUpTo):
             v = self.const_value(a.times)
             if not isinstance(v, float) or not v.is_integer() or v < 1:

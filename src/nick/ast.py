@@ -197,7 +197,55 @@ class Best:
     span: Span = field(default=NOSPAN, compare=False)
 
 
-Decl = Param | Signal | Data | Universe | Rule | Size | Cost | Allow | OnConflict | AddUpTo | Best
+@dataclass(frozen=True, slots=True)
+class Impact:
+    fraction: float
+    at: float
+    span: Span = field(default=NOSPAN, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class FillLimit:
+    fraction: float
+    span: Span = field(default=NOSPAN, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class CashEarns:
+    rate: float
+    span: Span = field(default=NOSPAN, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ShortCosts:
+    rate: float
+    span: Span = field(default=NOSPAN, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class Delisting:
+    loss: float
+    span: Span = field(default=NOSPAN, compare=False)
+
+
+Decl = (
+    Param
+    | Signal
+    | Data
+    | Universe
+    | Rule
+    | Size
+    | Cost
+    | Impact
+    | FillLimit
+    | CashEarns
+    | ShortCosts
+    | Delisting
+    | Allow
+    | OnConflict
+    | AddUpTo
+    | Best
+)
 
 
 @dataclass(frozen=True, slots=True)

@@ -53,6 +53,17 @@ class Action:
     split: float | None = None
 
 
+@dataclass(frozen=True)
+class Ending:
+    """A stock that stopped trading. `cash` is paid per share, on top of any new shares."""
+
+    symbol: int
+    bar: int
+    into: int | None = None
+    ratio: float = 1.0
+    cash: float | None = None
+
+
 @dataclass
 class Panel:
     dates: list[date]
@@ -61,6 +72,7 @@ class Panel:
     member: BoolArr
     filings: dict[str, list[Filing]] = field(default_factory=dict)
     actions: list[Action] = field(default_factory=list)
+    endings: list[Ending] = field(default_factory=list)
 
     @property
     def T(self) -> int:

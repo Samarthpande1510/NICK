@@ -12,9 +12,11 @@ from nick import ast as A
 from nick.avail import ExecEvent
 from nick.catalog import Environment
 from nick.evaluator import Evaluator
-from nick.panel import BoolArr, FloatArr, Panel
+from nick.panel import BoolArr, Ending, FloatArr, Panel
 
 TRADING_DAYS = 252
+VOLUME_DAYS = 20
+QUIET_DAYS = 60
 
 
 @dataclass
@@ -25,6 +27,9 @@ class Position:
     entry_price: float
     entry_bar: int
     adds: int = 0
+    sold: float = 0.0
+    gross: float = 0.0
+    leaving: bool = False
 
 
 @dataclass
@@ -54,6 +59,8 @@ class Result:
     notes: list[str] = field(default_factory=list)
     capital: float = 0.0
     costs_paid: float = 0.0
+    interest: float = 0.0
+    borrow_paid: float = 0.0
 
     @property
     def ok(self) -> bool:
@@ -117,6 +124,16 @@ class Backtest:
         self.winner = conflict[0].winner if conflict else None
         self.buy_cost = sum(c.fraction for c in strategy.of_type(A.Cost) if c.side != "sell")
         self.sell_cost = sum(c.fraction for c in strategy.of_type(A.Cost) if c.side != "buy")
+        impact = strategy.of_type(A.Impact)
+        self.impact = impact[0] if impact else None
+        limit = strategy.of_type(A.FillLimit)
+        self.limit = limit[0].fraction if limit else None
+        earns = strategy.of_type(A.CashEarns)
+        self.cash_rate = earns[0].rate if earns else 0.0
+        borrow = strategy.of_type(A.ShortCosts)
+        self.short_rate = borrow[0].rate if borrow else 0.0
+        delisting = strategy.of_type(A.Delisting)
+        self.delisting_loss = delisting[0].loss if delisting else 0.0
         self.rules = strategy.of_type(A.Rule)
         self.ratio = np.ones((self.T, self.S))
         self.split = np.ones((self.T, self.S))
@@ -124,7 +141,18 @@ class Backtest:
             if 0 <= a.ex_bar < self.T:
                 self.ratio[a.ex_bar, a.symbol] *= a.ratio
                 self.split[a.ex_bar, a.symbol] *= a.ratio if a.split is None else a.split
+        self.shares_index = np.cumprod(self.split, axis=0)
+        self.endings: dict[int, list[Ending]] = {}
+        for x in panel.endings:
+            self.endings.setdefault(x.bar, []).append(x)
         self.cash = capital
+        self.interest = 0.0
+        self.borrow_paid = 0.0
+        self.capped = 0
+        self.slow_sales: set[tuple[int, int]] = set()
+        self.used: dict[int, float] = {}
+        self.quiet: dict[int, int] = {}
+        self.ended: list[str] = []
         self.pos: dict[int, Position] = {}
         self.trades: list[Trade] = []
         self.open_trade: dict[int, Trade] = {}
@@ -211,20 +239,23 @@ class Backtest:
         if not orders:
             return
         px = self.price(bar, phase)
-        seen: set[tuple[int, int]] = set()
+        seen: set[int] = set()
         for kind, j, side, t in orders:
-            if kind != "exit" or (j, side) in seen:
+            if kind == "enter" or j in seen:
                 continue
-            seen.add((j, side))
             ps = self.pos.get(j)
             if ps is None or (side != 0 and ps.side != side):
                 continue
+            if kind == "rest" and ps.entry_bar != t:
+                continue
+            seen.add(j)
             if math.isnan(px[j]):
                 self.waited.setdefault((j, ps.entry_bar), self.p.dates[bar])
-                if bar < self.last:
-                    self.pending.setdefault((bar + 1, phase), []).append((kind, j, side, t))
-                continue
-            self._close(j, bar, px[j])
+            else:
+                self._sell(j, bar, px[j])
+            if j in self.pos and bar < self.last:
+                rest = ("rest", j, side, ps.entry_bar)
+                self.pending.setdefault((bar + 1, phase), []).append(rest)
         new: list[tuple[int, int, int]] = []
         for kind, j, side, t in orders:
             if kind != "enter" or any(n[0] == j for n in new):
@@ -241,7 +272,8 @@ class Backtest:
         held = list(self.pos)
         for j, side, t in adds:
             ps = self.pos[j]
-            if ps.side == side and ps.adds < self.max_adds and not math.isnan(px[j]):
+            can_add = ps.side == side and ps.adds < self.max_adds and not ps.leaving
+            if can_add and not math.isnan(px[j]):
                 self._buy(
                     j, side, bar, px[j], self._amount(equity, j, t, held + [n[0] for n in fresh])
                 )
@@ -285,17 +317,57 @@ class Backtest:
             self.too_small += 1
         return shares
 
-    def _buy(self, j: int, side: int, bar: int, px: float, amount: float) -> None:
-        cost_rate = self.buy_cost if side > 0 else self.sell_cost
+    def usual_volume(self, bar: int, j: int) -> float:
+        """Average daily volume before this bar, in today's shares."""
+        lo = max(0, bar - VOLUME_DAYS)
+        v = self.p.fields["volume"][lo:bar, j] * self.shares_index[bar, j]
+        v = v / self.shares_index[lo:bar, j]
+        v = v[~np.isnan(v)]
+        return float(v.mean()) if len(v) else 0.0
+
+    def _room(self, bar: int, j: int) -> float:
+        if self.limit is None:
+            return math.inf
+        most = math.floor(self.limit * self.usual_volume(bar, j) + 1e-9)
+        return max(most - self.used.get(j, 0.0), 0.0)
+
+    def _fee(self, bar: int, j: int, shares: float, px: float, rate: float) -> float:
+        if self.impact is not None and shares > 0:
+            usual = self.usual_volume(bar, j)
+            part = shares / usual if usual > 0 else 1.0
+            rate += self.impact.fraction * math.sqrt(part / self.impact.at)
+        return shares * px * rate
+
+    def _order(self, j: int, side: int, bar: int, px: float, amount: float) -> float:
+        """Shares to trade for this much money, after cash and volume limits."""
+        rate = self.buy_cost if side > 0 else self.sell_cost
         if side > 0:
-            amount = min(amount, self.cash / (1 + cost_rate))
+            amount = min(amount, self.cash / (1 + rate))
         shares = self._whole(amount, px)
+        room = self._room(bar, j)
+        if shares > room:
+            self.capped += 1
+            shares = room
+        if side > 0 and self.impact is not None:
+            lo, hi = 0, int(shares)
+            while lo < hi:
+                mid = (lo + hi + 1) // 2
+                if mid * px + self._fee(bar, j, mid, px, rate) <= self.cash:
+                    lo = mid
+                else:
+                    hi = mid - 1
+            shares = float(lo)
+        if shares > 0:
+            fee = self._fee(bar, j, shares, px, rate)
+            self.cash -= side * shares * px + fee
+            self.costs_paid += fee
+            self.used[j] = self.used.get(j, 0.0) + shares
+        return shares
+
+    def _buy(self, j: int, side: int, bar: int, px: float, amount: float) -> None:
+        shares = self._order(j, side, bar, px, amount)
         if shares == 0:
             return
-        amount = shares * px
-        fee = amount * cost_rate
-        self.cash -= side * amount + fee
-        self.costs_paid += fee
         ps = self.pos[j]
         ps.adds += 1
         total = ps.shares + shares
@@ -305,16 +377,9 @@ class Backtest:
         self.open_trade[j].entry_price = ps.entry_price
 
     def _open(self, j: int, side: int, bar: int, px: float, amount: float) -> None:
-        cost_rate = self.buy_cost if side > 0 else self.sell_cost
-        if side > 0:
-            amount = min(amount, self.cash / (1 + cost_rate))
-        shares = self._whole(amount, px)
+        shares = self._order(j, side, bar, px, amount)
         if shares == 0:
             return
-        amount = shares * px
-        fee = amount * cost_rate
-        self.cash -= side * amount + fee
-        self.costs_paid += fee
         self.pos[j] = Position(j, side, shares, px, bar)
         tr = Trade(
             self.p.symbols[j],
@@ -329,18 +394,114 @@ class Backtest:
         self.trades.append(tr)
         self.open_trade[j] = tr
 
-    def _close(self, j: int, bar: int, px: float) -> None:
-        ps = self.pos.pop(j)
-        value = ps.shares * px
-        cost_rate = self.sell_cost if ps.side > 0 else self.buy_cost
-        fee = value * cost_rate
-        self.cash += ps.side * value - fee
+    def _sell(self, j: int, bar: int, px: float) -> None:
+        ps = self.pos[j]
+        shares = min(ps.shares, self._room(bar, j))
+        if shares < ps.shares:
+            ps.leaving = True
+            self.slow_sales.add((j, ps.entry_bar))
+        if shares <= 0:
+            return
+        rate = self.sell_cost if ps.side > 0 else self.buy_cost
+        fee = self._fee(bar, j, shares, px, rate)
+        self.used[j] = self.used.get(j, 0.0) + shares
+        self.cash -= fee
         self.costs_paid += fee
+        self._settle(j, bar, px, shares)
+
+    def _settle(self, j: int, bar: int, px: float, shares: float | None = None) -> None:
+        ps = self.pos[j]
+        shares = ps.shares if shares is None else shares
+        self.cash += ps.side * shares * px
+        ps.shares -= shares
+        ps.sold += shares
+        ps.gross += shares * px
+        if ps.shares > 0:
+            return
+        del self.pos[j]
         tr = self.open_trade.pop(j)
         tr.exit_date = self.p.dates[bar]
-        tr.exit_price = px
-        tr.shares = ps.shares
-        tr.pnl = ps.side * (px / ps.entry_price - 1)
+        tr.exit_price = ps.gross / ps.sold
+        tr.shares = ps.sold
+        tr.pnl = ps.side * (tr.exit_price / ps.entry_price - 1)
+
+    def interest_day(self, bar: int) -> None:
+        if bar == self.first or not (self.cash_rate or self.short_rate):
+            return
+        years = (self.p.dates[bar] - self.p.dates[bar - 1]).days / 365
+        shorts = sum(
+            ps.shares * self._last_price(bar - 1, j) for j, ps in self.pos.items() if ps.side < 0
+        )
+        earned = max(self.cash - shorts, 0.0) * self.cash_rate * years
+        paid = shorts * self.short_rate * years
+        self.cash += earned - paid
+        self.interest += earned
+        self.borrow_paid += paid
+
+    def stopped_stocks(self, bar: int) -> None:
+        """Mergers and delistings on their date, and stocks with no price for QUIET_DAYS."""
+        for x in self.endings.get(bar, []):
+            if x.symbol not in self.pos:
+                continue
+            if x.into is not None and self._swap(x, x.into, bar):
+                continue
+            self._end(x.symbol, bar, x.cash if x.into is None else None)
+        if bar == 0:
+            return
+        gone = np.isnan(self.p.fields["close"][bar - 1])
+        self.quiet = {j: self.quiet.get(j, 0) + 1 for j in self.pos if gone[j]}
+        for j in [j for j, n in self.quiet.items() if n >= QUIET_DAYS]:
+            self._end(j, bar, None)
+
+    def _end(self, j: int, bar: int, payout: float | None) -> None:
+        ps = self.pos[j]
+        px = payout
+        if px is None:
+            px = self._last_price(bar - 1, j)
+            if ps.side > 0:
+                px *= 1 - self.delisting_loss
+        self.ended.append(f"{self.p.symbols[j]} {self.p.dates[bar]} at {px:g}")
+        self._settle(j, bar, px)
+
+    def _swap(self, x: Ending, k: int, bar: int) -> bool:
+        j = x.symbol
+        ps = self.pos[j]
+        px = self._last_price(bar - 1, k)
+        other = self.pos.get(k)
+        shares = ps.shares * x.ratio
+        whole = float(math.floor(shares + 1e-9))
+        if px <= 0 or whole == 0 or (other is not None and other.side != ps.side):
+            return False
+        old, new = self.p.symbols[j], self.p.symbols[k]
+        self.ended.append(f"{old} {self.p.dates[bar]} became {new}")
+        self.cash += ps.side * (max(shares - whole, 0.0) * px + ps.shares * (x.cash or 0.0))
+        if other is not None:
+            tr = self.open_trade.pop(j)
+            ps.gross += ps.shares * self._last_price(bar - 1, j)
+            ps.sold += ps.shares
+            tr.exit_date, tr.exit_price = self.p.dates[bar], ps.gross / ps.sold
+            tr.shares, tr.pnl = ps.sold, ps.side * (tr.exit_price / ps.entry_price - 1)
+            total = other.shares + whole
+            other.entry_price = (other.entry_price * other.shares + px * whole) / total
+            other.shares = total
+            self.open_trade[k].shares = total
+            self.open_trade[k].entry_price = other.entry_price
+            del self.pos[j]
+            return True
+        del self.pos[j]
+        ps.symbol, ps.shares = k, whole
+        ps.entry_price /= x.ratio
+        ps.sold *= x.ratio
+        self.pos[k] = ps
+        tr = self.open_trade.pop(j)
+        tr.symbol = f"{tr.symbol}>{new}"
+        self.open_trade[k] = tr
+        for orders in self.pending.values():
+            orders[:] = [
+                (kind, k if i == j and kind != "enter" else i, side, t)
+                for kind, i, side, t in orders
+            ]
+        return True
 
     def corporate_actions(self, bar: int) -> None:
         for j, ps in self.pos.items():
@@ -352,6 +513,7 @@ class Backtest:
             self.cash += ps.side * ps.shares * dividend
             shares = ps.shares * s
             ps.shares = float(math.floor(shares + 1e-9))
+            ps.sold *= s
             self.cash += ps.side * max(shares - ps.shares, 0.0) * (before - dividend) / s
             ps.entry_price /= r
 
@@ -362,6 +524,9 @@ class Backtest:
         curve: list[float] = []
         dates: list[date] = []
         for bar in range(self.first, self.last + 1):
+            self.used = {}
+            self.interest_day(bar)
+            self.stopped_stocks(bar)
             self.corporate_actions(bar)
             self.decide(bar, ("open",))
             self.fill(bar, "open")
@@ -389,6 +554,17 @@ class Backtest:
                 + ", ".join(first)
                 + (", ..." if len(self.waited) > 5 else "")
             )
+        if self.capped:
+            notes.append(
+                f"{self.capped} buy(s) cut down to {(self.limit or 0) * 100:g}% of usual daily volume"
+            )
+        if self.slow_sales:
+            notes.append(f"{len(self.slow_sales)} sale(s) took more than one day to fill")
+        if self.ended:
+            more = ", ..." if len(self.ended) > 5 else ""
+            notes.append(f"stopped trading while held: {', '.join(self.ended[:5])}{more}")
+        if not self.short_rate and any(t.side == "short" for t in self.trades):
+            notes.append("shorting is free here; add `short costs 8%` to charge a yearly rate")
         stuck = [
             self.p.symbols[j] for j in self.pos if math.isnan(self.p.fields["close"][self.last, j])
         ]
@@ -402,6 +578,8 @@ class Backtest:
             notes,
             self.capital,
             self.costs_paid,
+            self.interest,
+            self.borrow_paid,
         )
 
 
