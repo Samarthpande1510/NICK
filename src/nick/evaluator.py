@@ -12,6 +12,7 @@ from nick import ast as A
 from nick.builtins import PERIOD_MAX_BARS
 from nick.catalog import Environment, Role
 from nick.panel import Filing, FloatArr, Panel
+from nick.units import NAMES, PLAIN, Unit, Units
 
 Vec = FloatArr
 
@@ -41,9 +42,14 @@ class Evaluator:
         self.universe = uni[0].name if uni else "NIFTY50_PIT"
         info = self.env.universes.get(self.universe)
         self.pit_universe = bool(info and info.point_in_time)
-        self._cache: dict[tuple[int, int], Vec] = {}
-        self._busy: set[tuple[int, int]] = set()
+        self._cache: dict[tuple[int, int, int], Vec] = {}
+        self._busy: set[tuple[int, int, int]] = set()
         self._adj_factor = self._adjustment_factors()
+        self._price_factor, self._share_factor = self._factors_so_far()
+        self._last_change = self._last_action_bar()
+        self._units = Units(self.signals, self._maybe_const)
+        self._today: int | None = None
+        self._mixed_for = -1
         self._data_cache: dict[str, FloatArr] = {}
         self._series: dict[tuple[object, ...], list[Vec]] = {}
         self.position: dict[int, dict[str, Vec]] | None = None
@@ -65,6 +71,12 @@ class Evaluator:
                 return {"+": x + y, "-": x - y, "*": x * y, "/": x / y if y else math.nan}[op]
         raise EvalError(f"not a constant: {A.pretty(e)}")
 
+    def _maybe_const(self, e: A.Expr) -> float | None:
+        try:
+            return self._const(e)
+        except EvalError:
+            return None
+
     def _int(self, e: A.Expr) -> int:
         return int(self._const(e))
 
@@ -76,9 +88,29 @@ class Evaluator:
         return self.p.member[self.T - 1].astype(np.float64)
 
     def value(self, e: A.Expr, t: int) -> Vec:
+        """The formula at bar t, with every past price put in bar t's share size."""
         if not (0 <= t < self.T):
             return np.full(self.S, math.nan)
-        key = (id(e), t)
+        self._today = t
+        try:
+            return self._at_bar(e, t)
+        finally:
+            self._today = None
+
+    def _at_bar(self, e: A.Expr, t: int) -> Vec:
+        if not (0 <= t < self.T):
+            return np.full(self.S, math.nan)
+        today, regime = self._today, -1
+        if today is not None:
+            unit = self._units.of(e)
+            if unit is not None:
+                return self._in_todays_shares(e, t, today, unit)
+            regime = self._last_change[today]
+            if regime != self._mixed_for:
+                self._mixed_for = regime
+                self._cache = {k: v for k, v in self._cache.items() if k[2] == -1}
+                self._series = {k: v for k, v in self._series.items() if k[0] == -1}
+        key = (id(e), t, regime)
         hit = self._cache.get(key)
         if hit is not None:
             return hit
@@ -92,6 +124,26 @@ class Evaluator:
         self._cache[key] = out
         return out
 
+    def _in_todays_shares(self, e: A.Expr, t: int, today: int, unit: Unit) -> Vec:
+        if isinstance(e, A.Name) and e.ident in self.p.fields:
+            return self._raw(e.ident, t) * (self._scale(unit, t) / self._scale(unit, today))
+        self._today = None
+        try:
+            v = self._at_bar(e, t)
+        finally:
+            self._today = today
+        return v if unit == PLAIN else v / self._scale(unit, today)
+
+    def _scale(self, unit: Unit, t: int) -> Vec:
+        out: Vec = self._price_factor[t] ** unit[0] * self._share_factor[t] ** unit[1]
+        return out
+
+    def _raw(self, name: str, t: int) -> Vec:
+        return self.p.fields[name][t].astype(np.float64)
+
+    def _mode(self) -> int:
+        return -1 if self._today is None else self._mixed_for
+
     def _full(self, v: float) -> Vec:
         return np.full(self.S, v, dtype=np.float64)
 
@@ -104,18 +156,20 @@ class Evaluator:
             case A.Name(ident=i):
                 return self._name(i, t)
             case A.Lag(expr=x, k=k):
-                return self.value(x, t - self._int(k))
+                return self._at_bar(x, t - self._int(k))
             case A.Unary(op="-", operand=x):
-                return -self.value(x, t)
+                return -self._at_bar(x, t)
             case A.Unary(op="not", operand=x):
-                v = self.value(x, t)
+                v = self._at_bar(x, t)
                 return np.where(np.isnan(v), math.nan, 1.0 - v)
             case A.Binary(op=op, left=a, right=b):
-                return self._binary(op, self.value(a, t), self.value(b, t))
+                return self._binary(op, self._at_bar(a, t), self._at_bar(b, t))
             case A.Cond(cond=c, then=a, other=b):
-                cv = self.value(c, t)
+                cv = self._at_bar(c, t)
                 return np.where(
-                    np.isnan(cv), math.nan, np.where(cv > 0.5, self.value(a, t), self.value(b, t))
+                    np.isnan(cv),
+                    math.nan,
+                    np.where(cv > 0.5, self._at_bar(a, t), self._at_bar(b, t)),
                 )
             case A.Call():
                 return self._call(e, t)
@@ -154,12 +208,17 @@ class Evaluator:
     def _name(self, i: str, t: int) -> Vec:
         if i in self.signals:
             e = self.signals[i].expr
+            m = self._mode()
             b = t
-            while b > 0 and (id(e), b - 1) not in self._cache and (id(e), b - 1) not in self._busy:
+            while (
+                b > 0
+                and (id(e), b - 1, m) not in self._cache
+                and (id(e), b - 1, m) not in self._busy
+            ):
                 b -= 1
             for k in range(b, t):
-                self.value(e, k)
-            return self.value(e, t)
+                self._at_bar(e, k)
+            return self._at_bar(e, t)
         if i in self.params:
             return self._full(self.params[i])
         if i in self.data:
@@ -167,14 +226,31 @@ class Evaluator:
         if i == "adj_close":
             return self.p.fields["close"][t] / self._adj_factor[t]
         if i in self.p.fields:
-            return self.p.fields[i][t].astype(np.float64)
+            return self._raw(i, t) * self._scale(NAMES.get(i, PLAIN), t)
         if i in ("entry_price", "bars_held", "pnl"):
             if self.position is not None:
-                return self.position.get(t, {}).get(i, self._full(math.nan))
+                v = self.position.get(t, {}).get(i, self._full(math.nan))
+                return v * self._price_factor[t] if i == "entry_price" else v
             raise EvalError(
                 f"`{i}` depends on open positions; only the backtest engine tracks them"
             )
         raise EvalError(f"unknown name {i}")
+
+    def _factors_so_far(self) -> tuple[FloatArr, FloatArr]:
+        price, shares = np.ones((self.T, self.S)), np.ones((self.T, self.S))
+        for a in self.p.actions:
+            if 0 <= a.ex_bar < self.T:
+                price[a.ex_bar :, a.symbol] *= a.ratio
+                shares[a.ex_bar :, a.symbol] *= a.ratio if a.split is None else a.split
+        return price, shares
+
+    def _last_action_bar(self) -> list[int]:
+        days = {a.ex_bar for a in self.p.actions}
+        out, last = [], 0
+        for t in range(self.T):
+            last = t if t in days else last
+            out.append(last)
+        return out
 
     def _adjustment_factors(self) -> FloatArr:
         f = np.ones((self.T, self.S))
@@ -224,7 +300,7 @@ class Evaluator:
     def _window(self, x: A.Expr, t: int, lo: int, hi: int) -> FloatArr | None:
         if t + lo < 0 or t + hi >= self.T:
             return None
-        return np.stack([self.value(x, u) for u in range(t + lo, t + hi + 1)])
+        return np.stack([self._at_bar(x, u) for u in range(t + lo, t + hi + 1)])
 
     def _call(self, e: A.Call, t: int) -> Vec:
         fn, args = e.fn, e.args
@@ -250,26 +326,26 @@ class Evaluator:
         }
         with np.errstate(all="ignore"):
             if fn in pointwise1:
-                return pointwise1[fn](self.value(args[0], t))
+                return pointwise1[fn](self._at_bar(args[0], t))
             if fn in ("min", "max"):
-                a, b = self.value(args[0], t), self.value(args[1], t)
+                a, b = self._at_bar(args[0], t), self._at_bar(args[1], t)
                 return np.minimum(a, b) if fn == "min" else np.maximum(a, b)
             if fn == "middle":
-                v = np.stack([self.value(a, t) for a in args])
+                v = np.stack([self._at_bar(a, t) for a in args])
                 return np.where(np.isnan(v).any(axis=0), math.nan, np.median(v, axis=0))
             if fn == "between":
-                x, lo, hi = (self.value(a, t) for a in args)
+                x, lo, hi = (self._at_bar(a, t) for a in args)
                 nan_any = np.isnan(x) | np.isnan(lo) | np.isnan(hi)
                 return np.where(nan_any, math.nan, ((lo <= x) & (x <= hi)).astype(np.float64))
             if fn == "clip":
-                return np.clip(self.value(args[0], t), self._const(args[1]), self._const(args[2]))
+                return np.clip(self._at_bar(args[0], t), self._const(args[1]), self._const(args[2]))
             if fn == "if_missing":
-                v = self.value(args[0], t)
-                return np.where(np.isnan(v), self.value(args[1], t), v)
+                v = self._at_bar(args[0], t)
+                return np.where(np.isnan(v), self._at_bar(args[1], t), v)
             if fn == "ffill":
                 out = nan.copy()
                 for u in range(t, -1, -1):
-                    v = self.value(args[0], u)
+                    v = self._at_bar(args[0], u)
                     fill = np.isnan(out) & ~np.isnan(v)
                     out[fill] = v[fill]
                     if not np.isnan(out).any():
@@ -307,10 +383,10 @@ class Evaluator:
                     r = w.max(axis=0)
                 elif fn == "rolling_zscore":
                     sd = w.std(axis=0, ddof=1) if n > 1 else nan.copy()
-                    cur = self.value(args[0], t)
+                    cur = self._at_bar(args[0], t)
                     r = np.where(sd > 0, (cur - w.mean(axis=0)) / sd, math.nan)
                 else:
-                    cur = self.value(args[0], t)
+                    cur = self._at_bar(args[0], t)
                     r = (w <= cur).mean(axis=0)
                 return np.where(bad, math.nan, r)
             if fn == "ema":
@@ -322,14 +398,14 @@ class Evaluator:
                 return self._rsi(args[0], t, n)
             if fn in ("returns", "log_returns", "momentum"):
                 n = self._int(args[1])
-                a, b = self.value(args[0], t), self.value(args[0], t - n)
+                a, b = self._at_bar(args[0], t), self._at_bar(args[0], t - n)
                 if fn == "momentum":
                     return a - b
                 ratio = np.where(b > 0, a / np.where(b > 0, b, 1.0), math.nan)
                 return ratio - 1 if fn == "returns" else np.log(ratio)
             if fn in ("crosses_above", "crosses_below"):
-                a, b = self.value(args[0], t), self.value(args[1], t)
-                a1, b1 = self.value(args[0], t - 1), self.value(args[1], t - 1)
+                a, b = self._at_bar(args[0], t), self._at_bar(args[1], t)
+                a1, b1 = self._at_bar(args[0], t - 1), self._at_bar(args[1], t - 1)
                 if fn == "crosses_above":
                     r = (a > b) & (a1 <= b1)
                 else:
@@ -351,7 +427,7 @@ class Evaluator:
                 "expanding_std",
                 "expanding_zscore",
             ):
-                hist = np.stack([self.value(args[0], u) for u in range(t + 1)])
+                hist = np.stack([self._at_bar(args[0], u) for u in range(t + 1)])
                 if fn == "cumsum":
                     return np.nansum(hist, axis=0)
                 if fn == "cummax":
@@ -369,15 +445,15 @@ class Evaluator:
             if fn == "bars_since":
                 out = nan.copy()
                 for u in range(t, -1, -1):
-                    c = self.value(args[0], u) > 0.5
+                    c = self._at_bar(args[0], u) > 0.5
                     hit = np.isnan(out) & c
                     out[hit] = t - u
                 return out
             if fn in ("future", "lead"):
-                return self.value(args[0], t + self._int(args[1]))
+                return self._at_bar(args[0], t + self._int(args[1]))
             if fn in ("zscore", "mean", "std", "demean", "minmax", "quantile"):
-                hist = np.stack([self.value(args[0], u) for u in range(self.T)])
-                cur = self.value(args[0], t)
+                hist = np.stack([self._at_bar(args[0], u) for u in range(self.T)])
+                cur = self._at_bar(args[0], t)
                 m = np.nanmean(hist, axis=0)
                 if fn == "mean":
                     return m
@@ -393,31 +469,31 @@ class Evaluator:
                     return np.where(hi_ > lo_, (cur - lo_) / (hi_ - lo_), math.nan)
                 return np.nanquantile(hist, self._const(args[1]), axis=0)
             if fn == "bfill":
-                out = self.value(args[0], t).copy()
+                out = self._at_bar(args[0], t).copy()
                 for u in range(t + 1, self.T):
                     if not np.isnan(out).any():
                         break
-                    v = self.value(args[0], u)
+                    v = self._at_bar(args[0], u)
                     fill = np.isnan(out) & ~np.isnan(v)
                     out[fill] = v[fill]
                 return out
             if fn == "interpolate":
-                cur = self.value(args[0], t)
+                cur = self._at_bar(args[0], t)
                 out = cur.copy()
                 for s in np.where(np.isnan(cur))[0]:
                     prev = next(
                         (
-                            (u, self.value(args[0], u)[s])
+                            (u, self._at_bar(args[0], u)[s])
                             for u in range(t - 1, -1, -1)
-                            if not np.isnan(self.value(args[0], u)[s])
+                            if not np.isnan(self._at_bar(args[0], u)[s])
                         ),
                         None,
                     )
                     nxt = next(
                         (
-                            (u, self.value(args[0], u)[s])
+                            (u, self._at_bar(args[0], u)[s])
                             for u in range(t + 1, self.T)
-                            if not np.isnan(self.value(args[0], u)[s])
+                            if not np.isnan(self._at_bar(args[0], u)[s])
                         ),
                         None,
                     )
@@ -425,7 +501,7 @@ class Evaluator:
                         out[s] = prev[1] + (nxt[1] - prev[1]) * (t - prev[0]) / (nxt[0] - prev[0])
                 return out
             if fn in ("rank", "cs_zscore", "cs_demean", "top", "bottom"):
-                v = self.value(args[0], t)
+                v = self._at_bar(args[0], t)
                 mem = self.member(t) > 0.5
                 ok = mem & ~np.isnan(v)
                 out = nan.copy() if fn in ("rank", "cs_zscore", "cs_demean") else self._full(0.0)
@@ -457,7 +533,7 @@ class Evaluator:
     def _incremental(
         self, tag: tuple[object, ...], t: int, step: Callable[[int, Vec | None], Vec]
     ) -> Vec:
-        state = self._series.setdefault(tag, [])
+        state = self._series.setdefault((self._mode(), *tag), [])
         while len(state) <= t:
             u = len(state)
             state.append(step(u, state[-1] if state else None))
@@ -465,7 +541,7 @@ class Evaluator:
 
     def _recursive_smooth(self, x: A.Expr, t: int, alpha: float) -> Vec:
         def step(u: int, prev: Vec | None) -> Vec:
-            v = self.value(x, u)
+            v = self._at_bar(x, u)
             if prev is None:
                 return v.copy()
             return np.where(
@@ -481,7 +557,7 @@ class Evaluator:
             if u == 0:
                 return np.full(2 * self.S, math.nan)
             assert prev is not None
-            d = self.value(x, u) - self.value(x, u - 1)
+            d = self._at_bar(x, u) - self._at_bar(x, u - 1)
             g, lo = np.maximum(d, 0), np.maximum(-d, 0)
             pg, pl = prev[: self.S], prev[self.S :]
             gain = np.where(np.isnan(pg), g, a * g + (1 - a) * pg)
@@ -507,7 +583,7 @@ class Evaluator:
         assert PERIOD_MAX_BARS[period] >= 1
 
         def agg(bars: list[int]) -> Vec:
-            w = np.stack([self.value(x, u) for u in bars])
+            w = np.stack([self._at_bar(x, u) for u in bars])
             f: dict[str, Callable[..., Vec]] = {
                 "last": lambda a: a[-1],
                 "first": lambda a: a[0],

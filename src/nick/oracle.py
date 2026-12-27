@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 
 import numpy as np
@@ -80,7 +81,7 @@ def perturb(panel: Panel, t: int, event: ExecEvent, rng: np.random.Generator) ->
         p.filings[src] = new
     acts = [a for a in p.actions if not _not_known(a.ex_bar, Phase.PRE_OPEN, cut)]
     for _ in range(int(rng.integers(0, 3))):
-        lo = max(cut[0], 1)
+        lo = max(cut[0] if _not_known(cut[0], Phase.PRE_OPEN, cut) else cut[0] + 1, 1)
         if lo < T:
             acts.append(
                 Action(
@@ -111,6 +112,7 @@ def find_leak(
     perturbations: int = 3,
     env: Environment | None = None,
 ) -> Witness | None:
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), 1000 + 20 * panel.T))
     env = env or Environment()
     rules = strategy.of_type(A.Rule)
     base = Evaluator(strategy, panel, env)

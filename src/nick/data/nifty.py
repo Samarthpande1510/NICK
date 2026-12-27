@@ -275,6 +275,11 @@ def to_panel(ds: Dataset) -> Panel:
         if not acts:
             continue
         factor = cumulative_factor(fields["close"][:, j], dates, acts)
-        for step in np.flatnonzero(np.diff(factor) != 0) + 1:
-            actions.append(Action(j, int(step), float(factor[step] / factor[step - 1])))
+        splits = cumulative_factor(fields["close"][:, j], dates, acts, total_return=False)
+        for i in np.flatnonzero(np.diff(factor) != 0) + 1:
+            actions.append(
+                Action(
+                    j, int(i), float(factor[i] / factor[i - 1]), float(splits[i] / splits[i - 1])
+                )
+            )
     return Panel(dates, symbols, fields, member, {}, actions)

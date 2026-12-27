@@ -50,6 +50,7 @@ class Action:
     symbol: int
     ex_bar: int
     ratio: float
+    split: float | None = None
 
 
 @dataclass
