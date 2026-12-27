@@ -1,0 +1,13 @@
+symbol,date,kind,into,ratio,cash,source
+HDFC,2010-08-18,split,,5,,https://trendlyne.com/equity/Split/HDFC/532/housing-development-finance-corporation-ltd-split/
+STER,2010-06-22,split,,4,,https://www.equitybulls.com/category.php?id=75737
+IDFC,2015-10-01,demerger,,,,https://www.business-standard.com/article/markets/idfc-trades-at-ex-demerger-115100100200_1.html
+RELCAPITAL,2017-09-06,demerger,,,,https://business-standard.com/amp/article/news-ians/record-date-for-allotment-of-reliance-home-finance-shares-fixed-for-september-6-117082800468_1.html
+TMPV,2025-10-14,demerger,,,,https://www.autocarpro.in/news/tata-motors-stock-adjusts-to-demerger-shares-of-pv-unit-start-trading-at-rs-400-129224
+STER,2013-08-28,merged,VEDL,0.6,,https://business-standard.com/article/news-cm/sesa-goa-sterlite-industries-bounce-back-after-setting-record-date-for-merger-113081900328_1.html
+RANBAXY,2015-04-06,merged,SUNPHARMA,0.8,,https://www.business-standard.com/article/pti-stories/ranbaxy-shares-to-stop-trading-on-exchanges-from-april-6-115032500972_1.html
+CAIRN,2017-04-26,merged,VEDL,1,40,https://www.business-standard.com/article/pti-stories/bourses-to-discontinue-trading-in-cairn-from-apr-26-117041400645_1.html
+HDFC,2023-07-13,merged,HDFCBANK,1.68,,https://zerodha.com/marketintel/bulletin/354440/suspension-of-trading-hdfc-limited
+IDFC,2024-10-10,merged,IDFCFIRSTB,1.55,,https://support.zerodha.com/category/console/corporate-actions/ca-others/articles/idfc-ltd-and-idfc-first-bank-merger
+RELCAPITAL,2024-03-01,delisted,,,0,https://nsearchives.nseindia.com/content/circulars/CML60913.pdf
+JPASSOCIAT,2026-03-18,delisted,,,0,https://www.steelcitynettrade.com/Circulars/Suspension%20of%20trading%20in%20equity%20shares%20%E2%80%93%20Jaiprakash%20Associates%20Limited%20(JPASSOCIAT).pdf

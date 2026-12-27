@@ -16,7 +16,15 @@ RENAMED = {
     "IBULHSGFIN": "SAMMAANCAP",
     "SESAGOA": "VEDL",
     "VSNL": "TATACOMM",
+    "TATAMOTORS": "TMPV",
+    "LTIM": "LTM",
 }
+# After the source ends. From NSE Indices press releases of 22 Aug 2025 and 10 Aug 2026;
+# the March 2026 review changed nothing.
+LATER = [
+    (date(2025, 9, 30), ["INDIGO", "MAXHEALTH"], ["HEROMOTOCO", "INDUSINDBK"]),
+    (date(2026, 9, 30), ["BSE"], ["WIPRO"]),
+]
 
 
 def intervals(rows: list[dict[str, str]]) -> list[tuple[str, str, date, date | None]]:
@@ -44,13 +52,22 @@ def intervals(rows: list[dict[str, str]]) -> list[tuple[str, str, date, date | N
     return merged
 
 
+def add_later(
+    rows: list[tuple[str, str, date, date | None]],
+) -> list[tuple[str, str, date, date | None]]:
+    for day, joined, left in LATER:
+        rows = [(s, o, a, day if s in left and b is None else b) for s, o, a, b in rows]
+        rows += [(s, s, day, None) for s in joined]
+    return sorted(rows, key=lambda r: (r[0], r[2]))
+
+
 def main(src: str, dst: str) -> None:
     with open(src) as f:
         rows = list(csv.DictReader(f))
     with open(dst, "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["symbol", "index_symbol", "start", "end"])
-        for sym, old, s, e in intervals(rows):
+        for sym, old, s, e in add_later(intervals(rows)):
             w.writerow([sym, old, s.isoformat(), e.isoformat() if e else ""])
 
 

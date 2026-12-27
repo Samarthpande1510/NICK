@@ -162,6 +162,10 @@ def test_json_lists_strategies(tmp_path, capsys):
 
 
 def test_membership_note_uses_builtin_coverage():
+    from datetime import date
+
+    import polars as pl
+
     from nick.cli import _membership_known_until
     from nick.data import nifty
 
@@ -172,6 +176,12 @@ def test_membership_note_uses_builtin_coverage():
 
     assert _membership_known_until(D({})) == nifty.BUILTIN_MEMBERSHIP_UNTIL
     assert str(_membership_known_until(D({"membership_until": "2024-01-31"}))) == "2024-01-31"
+    old = D({})
+    old.membership = old.membership.filter(old.membership["start"] <= date(2025, 4, 1))
+    old.membership = old.membership.with_columns(
+        pl.when(pl.col("end") > date(2025, 4, 1)).then(None).otherwise(pl.col("end")).alias("end")
+    )
+    assert _membership_known_until(old) == date(2025, 8, 31)
 
 
 def test_best_by_removes_the_picked_by_name_note(tmp_path, capsys):

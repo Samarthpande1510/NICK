@@ -16,7 +16,7 @@ import numpy as np
 import polars as pl
 
 from nick.data.adjust import CorporateAction, cumulative_factor, unadjust_splits
-from nick.panel import Action, Panel
+from nick.panel import Action, Ending, Panel
 
 CONSTITUENTS_URL = "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv"
 PRICE_COLS = ["open", "high", "low", "close", "volume"]
@@ -76,7 +76,9 @@ def membership_from_changes(current: list[str], changes: pl.DataFrame, start: da
 
 
 MEMBERSHIP_SCHEMA = {"symbol": pl.Utf8, "start": pl.Date, "end": pl.Date}
-BUILTIN_MEMBERSHIP_UNTIL = date(2025, 8, 31)
+BUILTIN_MEMBERSHIP_UNTIL = date(2026, 12, 27)
+FIRST_BUILTIN_LAST_CHANGE = date(2025, 4, 1)
+FIRST_BUILTIN_UNTIL = date(2025, 8, 31)
 
 
 def read_membership(path: Path | None = None) -> pl.DataFrame:
@@ -114,6 +116,58 @@ def compare_with_today(m: pl.DataFrame, today: list[str]) -> tuple[list[str], li
     return sorted(set(today) - open_now), sorted(open_now - set(today))
 
 
+EVENT_SCHEMA = {
+    "symbol": pl.Utf8,
+    "date": pl.Date,
+    "kind": pl.Utf8,
+    "into": pl.Utf8,
+    "ratio": pl.Float64,
+    "cash": pl.Float64,
+}
+
+
+def read_events(path: Path | None = None) -> pl.DataFrame:
+    """Splits, demergers, mergers and delistings that Yahoo doesn't list."""
+    src = path or files("nick.data").joinpath("nifty50_events.csv")
+    rows = list(csv.DictReader(io.StringIO(src.read_text(encoding="utf-8"))))
+    return pl.DataFrame(
+        [
+            {
+                "symbol": r["symbol"],
+                "date": date.fromisoformat(r["date"]),
+                "kind": r["kind"],
+                "into": r["into"] or None,
+                "ratio": float(r["ratio"]) if r["ratio"] else None,
+                "cash": float(r["cash"]) if r["cash"] else None,
+            }
+            for r in rows
+        ],
+        schema=EVENT_SCHEMA,
+    )
+
+
+def event_actions(
+    prices: pl.DataFrame, events: pl.DataFrame, kinds: tuple[str, ...]
+) -> list[CorporateAction]:
+    """Put each split or demerger on the day the price really moved, near its listed date."""
+    out = []
+    for e in events.filter(pl.col("kind").is_in(kinds)).iter_rows(named=True):
+        p = prices.filter(pl.col("symbol") == e["symbol"]).sort("date")
+        p = p.with_columns(pl.col("close").shift(1).alias("before"))
+        near = p.filter((pl.col("date") - pl.lit(e["date"])).dt.total_days().abs() <= 7)
+        near = near.drop_nulls("before")
+        if near.is_empty():
+            continue
+        day = near.sort(pl.col("open") / pl.col("before")).row(0, named=True)
+        drop = day["before"] - day["open"]
+        if e["kind"] == "split":
+            if drop > 0.5 * day["before"] * (1 - 1 / e["ratio"]):
+                out.append(CorporateAction(e["symbol"], day["date"], "split", e["ratio"]))
+        elif drop > 0.05 * day["before"]:
+            out.append(CorporateAction(e["symbol"], day["date"], "demerger", drop))
+    return out
+
+
 def _from_yahoo(
     symbol: str, start: date, end: date | None
 ) -> tuple[pl.DataFrame, list[CorporateAction]]:
@@ -138,6 +192,16 @@ def _from_yahoo(
     return df, acts
 
 
+def _actions_frame(actions: list[CorporateAction]) -> pl.DataFrame:
+    return pl.DataFrame(
+        [
+            {"symbol": a.symbol, "ex_date": a.ex_date, "kind": a.kind, "value": a.value}
+            for a in actions
+        ],
+        schema={"symbol": pl.Utf8, "ex_date": pl.Date, "kind": pl.Utf8, "value": pl.Float64},
+    )
+
+
 def download(
     symbols: list[str],
     start: date,
@@ -151,6 +215,8 @@ def download(
     if membership is not None:
         membership = clip_membership(membership, start)
         symbols = sorted(set(membership["symbol"].to_list()))
+        ev = read_events().filter(pl.col("symbol").is_in(symbols) & (pl.col("date") > start))
+        symbols = sorted(set(symbols) | set(ev["into"].drop_nulls().to_list()))
     frames, actions, failed = [], [], []
     for i, s in enumerate(symbols, 1):
         if progress:
@@ -166,13 +232,9 @@ def download(
         frames.append(df)
         actions += acts
     prices = pl.concat(frames).sort("symbol", "date") if frames else pl.DataFrame()
-    acts_df = pl.DataFrame(
-        [
-            {"symbol": a.symbol, "ex_date": a.ex_date, "kind": a.kind, "value": a.value}
-            for a in actions
-        ],
-        schema={"symbol": pl.Utf8, "ex_date": pl.Date, "kind": pl.Utf8, "value": pl.Float64},
-    )
+    if frames:
+        actions += event_actions(prices, read_events(), ("demerger",))
+    acts_df = _actions_frame(actions)
     pit = membership is not None
     if membership is None:
         membership = pl.DataFrame(
@@ -282,4 +344,12 @@ def to_panel(ds: Dataset) -> Panel:
                     j, int(i), float(factor[i] / factor[i - 1]), float(splits[i] / splits[i - 1])
                 )
             )
-    return Panel(dates, symbols, fields, member, {}, actions)
+    endings: list[Ending] = []
+    ends = read_events().filter(pl.col("kind").is_in(["merged", "delisted"]))
+    for e in ends.iter_rows(named=True):
+        gone = si.get(e["symbol"])
+        first = next((i for i, d in enumerate(dates) if d >= e["date"]), None)
+        if gone is not None and first is not None:
+            into = si.get(e["into"]) if e["into"] else None
+            endings.append(Ending(gone, first, into, e["ratio"] or 1.0, e["cash"]))
+    return Panel(dates, symbols, fields, member, {}, actions, endings)

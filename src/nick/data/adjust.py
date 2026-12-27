@@ -44,7 +44,7 @@ def cumulative_factor(
     c = np.ones(len(dates))
     idx = {d: i for i, d in enumerate(dates)}
     for a in sorted(actions, key=lambda a: a.ex_date):
-        if a.kind == "dividend" and not total_return:
+        if a.kind != "split" and not total_return:
             continue
         i = idx.get(a.ex_date)
         if i is None:

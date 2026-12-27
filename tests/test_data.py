@@ -212,12 +212,15 @@ def test_builtin_membership_has_50_members_every_day():
         date(2020, 3, 20),
         date(2023, 7, 3),
         date(2025, 8, 1),
+        date(2025, 9, 30),
+        date(2026, 9, 29),
+        date(2026, 10, 1),
     ]:
         live = m.filter((pl.col("start") <= d) & (pl.col("end").is_null() | (pl.col("end") > d)))
         assert live.height == 50, d
     hdfc = m.filter(pl.col("symbol") == "HDFC").row(0, named=True)
     assert hdfc["end"] == date(2023, 7, 1)
-    assert m.filter(pl.col("symbol") == "LTIM")["start"].to_list() == [date(2023, 7, 1)]
+    assert m.filter(pl.col("symbol") == "LTM")["start"].to_list() == [date(2023, 7, 1)]
 
 
 def test_clip_and_compare_membership():

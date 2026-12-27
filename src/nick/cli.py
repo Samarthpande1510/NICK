@@ -209,6 +209,16 @@ def cmd_run(args: argparse.Namespace) -> int:
         for c in s.of_type(A.Cost):
             side = "" if c.side == "both" else f" on {c.side}"
             print(f"  cost         {c.name} {c.fraction * 100:g}%{side}")
+        for i in s.of_type(A.Impact):
+            print(f"  cost         impact {i.fraction * 100:g}% at {i.at * 100:g}% of volume")
+        for f in s.of_type(A.FillLimit):
+            print(f"  fills        at most {f.fraction * 100:g}% of usual daily volume")
+        for earns in s.of_type(A.CashEarns):
+            print(f"  cash         earns {earns.rate * 100:g}% a year")
+        for b in s.of_type(A.ShortCosts):
+            print(f"  shorts       cost {b.rate * 100:g}% a year")
+        for x in s.of_type(A.Delisting):
+            print(f"  delisting    loses {x.loss * 100:g}% when the payout isn't known")
         for a in res.assumptions:
             print(f"  assumption   {a}")
         if out.conflicts:
@@ -231,6 +241,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"    max drawdown   {_pct(m['max_drawdown'])}")
         print(f"    trades         {int(m['trades'])} (won {_pct(m['win_rate'])})")
         print(f"    costs paid     {_money(m['costs_paid'])}")
+        if out.interest:
+            print(f"    interest       {_money(out.interest)}")
+        if out.borrow_paid:
+            print(f"    short fees     {_money(out.borrow_paid)}")
         for n in out.notes:
             print(f"  note         {n}")
         known = _membership_known_until(ds)
@@ -261,6 +275,8 @@ def _membership_known_until(ds: object) -> date | None:
     builtin = nifty.read_membership()
     b = builtin["start"].to_list() + [d for d in builtin["end"].to_list() if d is not None]
     last: date = max(dates)
+    if last == nifty.FIRST_BUILTIN_LAST_CHANGE:
+        return nifty.FIRST_BUILTIN_UNTIL
     return nifty.BUILTIN_MEMBERSHIP_UNTIL if last == max(b) else last
 
 
@@ -333,10 +349,40 @@ def cmd_data_download(args: argparse.Namespace) -> int:
     )
     for f in ds.meta["failed"]:
         print(f"  no prices: {f}")
+    if ds.meta["failed"]:
+        print("  run `nk data nse` to get these from NSE's own files")
     if not ds.point_in_time_membership:
         print(
             "membership: today's list only (strategies must use `allow survivorship` until history is added)"
         )
+    return 0
+
+
+def cmd_data_nse(args: argparse.Namespace) -> int:
+    from nick.data import nifty, nse
+
+    folder = Path(args.path)
+    ds = nifty.load(folder)
+    failed = [f.split(":")[0] for f in ds.meta.get("failed", [])]
+    if not failed:
+        print("every stock already has prices")
+        return 0
+    print(f"looking for {', '.join(failed)} in NSE's daily files")
+    try:
+        new, missing = nse.fill(ds, Path(args.cache))
+    except OSError as e:
+        print(f"error: NSE stopped answering ({e})")
+        print("  the days already downloaded are kept; run the same command again to continue")
+        return 1
+    nifty.save(new, folder)
+    found = new.meta["from_nse"]
+    print(f"added {new.prices.height - ds.prices.height} rows for {', '.join(found) or 'no stock'}")
+    if missing:
+        print(f"NSE has no file for {len(missing)} day(s), first {missing[0]}")
+    for f in new.meta["failed"]:
+        print(f"  no prices: {f}")
+    if found:
+        print("  note: NSE's files don't list dividends, so these stocks have none")
     return 0
 
 
@@ -404,6 +450,10 @@ def main(argv: list[str] | None = None) -> int:
         help="use today's members for every date (survivorship bias)",
     )
     dl.set_defaults(fn=cmd_data_download)
+    dn = dsub.add_parser("nse", help="add the stocks Yahoo has no prices for, from NSE's files")
+    dn.add_argument("path", nargs="?", default="data/nifty50")
+    dn.add_argument("--cache", default="data/nse_cache", help="where to keep the daily files")
+    dn.set_defaults(fn=cmd_data_nse)
     dc = dsub.add_parser("check", help="validate a downloaded dataset")
     dc.add_argument("path", nargs="?", default="data/nifty50")
     dc.set_defaults(fn=cmd_data_check)
