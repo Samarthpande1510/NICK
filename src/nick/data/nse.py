@@ -188,7 +188,7 @@ def replace_prices(
     found = set(new["symbol"].unique())
     meta = {
         **ds.meta,
-        "source": "prices from NSE's daily files, splits and dividends from Yahoo Finance",
+        "source": "prices from NSE's daily files, splits and dividends from Yahoo Finance and NSE",
         "prices_from": "nse",
         "failed": [f"{s}: not in NSE's files" for s in wanted if s not in found],
         "notes": ["prices are raw; use the actions table for point-in-time adjustment"],

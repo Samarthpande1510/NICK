@@ -160,7 +160,10 @@ def work_out(
         paid = acts.filter(pl.col("kind") == "dividend").select("ex_date", "value").rows()
         out += [CorporateAction(sym, bars.dates[i], "split", r) for i, r in splits.items()]
         out += [CorporateAction(sym, bars.dates[i], kind, v) for i, (kind, v) in values.items()]
-        out += [CorporateAction(sym, d, "dividend", v) for d, v in _dividends(paid, steps)]
+        divs = dict(_dividends(paid, steps))
+        fixed = ev.filter(pl.col("kind") == "dividend").select("date", "cash").rows()
+        divs.update((d, v) for d, v in fixed if bars.on(d) is not None)
+        out += [CorporateAction(sym, d, "dividend", v) for d, v in divs.items() if v]
         theirs = yahoo.filter(pl.col("symbol") == sym)
         problems += p1 + p2 + _missing(sym, bars, theirs, set(splits) | set(values))
     return sorted(out, key=lambda a: (a.symbol, a.ex_date, a.kind)), problems
