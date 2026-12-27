@@ -2,7 +2,7 @@
 
 const LANG = require("../data/language.json");
 
-const STATEMENT_RE = new RegExp(`\\b(${LANG.statements.join("|")})\\b`, "g");
+const STATEMENT_RE = new RegExp(`\\b(${LANG.statements.join("|").replace(/ /g, "\\s+")})\\b`, "g");
 const NAME = "[A-Za-z_][A-Za-z0-9_]*";
 
 const KEYWORDS = {
@@ -32,6 +32,14 @@ const KEYWORDS = {
   execute_at: "`execute_at price(<event>)`: when the rule trades. The condition may use only values known strictly before it.",
   long: "Buy, expecting the price to rise.",
   short: "Sell short, expecting the price to fall.",
+};
+
+const PHRASES = {
+  "fill at most": "`fill at most 5% of volume`: one day's trade in a stock is at most this share of its average volume over the 20 days before. The rest of a buy is dropped; the rest of a sale goes on the next day.",
+  "cost impact": "`cost impact 10 bps at 1% of volume`: big orders move the price. An order of 1% of a day's usual volume costs 10 bps; four times the size costs twice the rate.",
+  "cash earns": "`cash earns 6%`: yearly interest on idle cash, added every day.",
+  "short costs": "`short costs 8%`: yearly fee on the value of open shorts, charged every day.",
+  "delisting loses": "`delisting loses 30%`: the loss on a stock that stops trading, when nobody knows what its holders got.",
 };
 
 const EVENTS = {
@@ -78,7 +86,7 @@ function statements(text) {
       end = close;
     }
     while (end > start && /\s/.test(clean[end - 1])) end--;
-    return { keyword: m[1], start, end, body: clean.slice(start, end) };
+    return { keyword: oneLine(m[1]), start, end, body: clean.slice(start, end) };
   });
 }
 
@@ -191,6 +199,10 @@ function flatSymbols(text) {
       }
       case "allocate":
       case "cost":
+      case "fill at most":
+      case "cash earns":
+      case "short costs":
+      case "delisting loses":
       case "allow":
         out.push(sym(oneLine(b), "property", "", 0, st.keyword.length));
         break;
@@ -211,7 +223,17 @@ function md(lines) {
   return lines.filter((l) => l !== null && l !== undefined && l !== "").join("\n\n");
 }
 
-function hover(word, text, before = "") {
+function phraseAt(word, before, after) {
+  return Object.keys(PHRASES).find((p) => {
+    const w = p.split(" ");
+    const i = w.indexOf(word);
+    const left = w.slice(0, i).map((x) => `\\b${x}\\s+`).join("");
+    const right = w.slice(i + 1).map((x) => `\\s+${x}\\b`).join("");
+    return i >= 0 && new RegExp(`${left}$`).test(before) && new RegExp(`^${right}`).test(after);
+  });
+}
+
+function hover(word, text, before = "", after = "") {
   if (word.startsWith("@")) {
     const name = word.slice(1);
     const when = LANG.annotations[name];
@@ -225,6 +247,8 @@ function hover(word, text, before = "") {
     return md([`**execute_at price(${word})**: trades at ${EVENTS[word]}`,
       "The condition may use only values known strictly before this moment."]);
   }
+  const phrase = phraseAt(word, before, after);
+  if (phrase) return PHRASES[phrase];
   const f = LANG.functions[word];
   if (f) {
     return md([

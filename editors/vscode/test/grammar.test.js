@@ -53,6 +53,14 @@ test("c01 colours every kind of word", async () => {
   assert.ok(closes.every((s) => s.includes("variable.language.field.nick")));
 });
 
+test("market lines are coloured only as whole phrases", async () => {
+  const t = await tokenize("signal cash = close\nsignal y = cash + 1\nfill at most 5% of volume\ncost impact 10 bps at 1% of volume\ncash earns 6%\nshort costs 8%");
+  for (const w of ["fill at most", "cash earns", "short costs"]) assert.ok(scopeOf(t, w).includes("keyword.control.statement.nick"), w);
+  for (const w of ["of", "at"]) assert.ok(scopeOf(t, w).includes("keyword.control.rule.nick"), w);
+  assert.ok(scopeOf(t, "impact").includes("entity.name.tag.cost.nick"));
+  assert.ok(!t.some((x) => x.text.trim() === "cash" && x.scopes.join(" ").includes("keyword")));
+});
+
 test("events after execute_at are events, not fields", async () => {
   const t = await tokenize("entry long when open > close[1] execute_at price(close)\nexit when x execute_at price(open)");
   const last = t.filter((x) => x.text === "close").pop();

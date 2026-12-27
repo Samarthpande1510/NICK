@@ -30,6 +30,10 @@ STATEMENTS = [
     "cost",
     "best",
     "add",
+    "fill at most",
+    "cash earns",
+    "short costs",
+    "delisting loses",
 ]
 TYPES = ["int", "float", "bool"]
 RULE_WORDS = [
@@ -47,9 +51,10 @@ RULE_WORDS = [
     "by",
     "equally",
 ]
+PHRASES = [s for s in STATEMENTS if " " in s]
 EVENTS = ["next_open", "next_close", "open", "close"]
 LEAKY = {Timing.LEAD, Timing.FULL_SAMPLE, Timing.BACKFILL}
-STATEMENT_START = r"(?=\}|\b(?:" + "|".join(STATEMENTS) + r")\b)"
+STATEMENT_START = r"(?=\}|\b(?:" + "|".join(s.replace(" ", r"\s+") for s in STATEMENTS) + r")\b)"
 NAME = r"[A-Za-z_][A-Za-z0-9_]*"
 
 _ARG_NAMES = {
@@ -99,6 +104,7 @@ def grammar() -> dict[str, object]:
         {"include": "#annotation"},
         {"include": "#execute"},
         {"include": "#costpart"},
+        {"include": "#phrase"},
         {"include": "#keyword"},
         {"include": "#function"},
         {"include": "#field"},
@@ -227,6 +233,25 @@ def grammar() -> dict[str, object]:
                     "2": {"name": "entity.name.tag.cost.nick"},
                 },
             },
+            "phrase": {
+                "patterns": [
+                    {
+                        "match": r"\b(" + words(PHRASES).replace(" ", r"\s+") + r")\b",
+                        "name": "keyword.control.statement.nick",
+                    },
+                    {
+                        "match": r"\b(of)\s+(volume)\b",
+                        "captures": {
+                            "1": {"name": "keyword.control.rule.nick"},
+                            "2": {"name": "variable.language.field.nick"},
+                        },
+                    },
+                    {
+                        "match": r"\bat(?=\s+[0-9.]+\s*(?:%|bps)\s+of\b)",
+                        "name": "keyword.control.rule.nick",
+                    },
+                ]
+            },
             "execute": {
                 "match": r"\b(execute_at)\s+(price)\s*\(\s*(" + words(EVENTS) + r")\b",
                 "captures": {
@@ -239,7 +264,9 @@ def grammar() -> dict[str, object]:
                 "patterns": [
                     {"match": r"\b(" + words(TYPES) + r")\b", "name": "storage.type.nick"},
                     {
-                        "match": r"\b(" + words(STATEMENTS) + r"|on)\b",
+                        "match": r"\b("
+                        + words([s for s in STATEMENTS if " " not in s])
+                        + r"|on)\b",
                         "name": "keyword.control.statement.nick",
                     },
                     {

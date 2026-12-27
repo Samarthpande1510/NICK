@@ -15,7 +15,11 @@
     "allocate",
     "cost",
     "best",
-    "add"
+    "add",
+    "fill at most",
+    "cash earns",
+    "short costs",
+    "delisting loses"
   ],
   "functions": {
     "magnitude": {

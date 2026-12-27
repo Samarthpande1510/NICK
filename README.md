@@ -67,6 +67,7 @@ nk check corpus/clean/c01_sma_cross.nick
 nk run corpus/clean/c01_sma_cross.nick    # backtest on data/nifty50; --start, --end, --capital, --data
 nk explain corpus/clean/c16_breakout.nick
 nk data download --start 2010-01-01      # NIFTY 50 daily, into data/nifty50
+nk data nse                              # adds stocks Yahoo no longer has, from NSE's daily files
 nk data check
 ```
 
@@ -74,8 +75,12 @@ nk data check
 has the members it really had, and it downloads every stock that was ever a member. The history comes from
 [vishalvx/nifty-indices-datasets](https://github.com/vishalvx/nifty-indices-datasets) (MIT), reconstructed from NSE
 Indices press releases; `tools/nifty50_membership.py` converts it. Its dates are month-ends, so a change can show up to
-a month late, and it ends in August 2025: the download prints any difference from today's official list. Stocks that
-no longer trade (HDFC Ltd, Satyam, Ranbaxy, ...) have no Yahoo prices and are listed as failed.
+a month late. The changes of September 2025 and September 2026 were added by hand with their exact dates, from the NSE
+Indices press releases; the download prints any difference from today's official list. Stocks that no longer trade
+(HDFC Ltd, Ranbaxy, ...) have no Yahoo prices and are listed as failed: `nk data nse` gets them from NSE's own daily
+files, one file per day, and keeps those files in `data/nse_cache`. These files have no dividends.
+`src/nick/data/nifty50_events.csv` lists the mergers, delistings, splits and demergers that Yahoo doesn't have, each
+with its source.
 
 `nk run` checks the file, then backtests each strategy on the downloaded data. It prints the data used, the period,
 when each rule trades, the costs and any assumptions, then the results (return, return per year, volatility, Sharpe,
@@ -86,6 +91,16 @@ next price; a buy with no price is dropped. The notes in the report count both. 
 until an exit rule fires, or sold at once with `exit_when_leaving_universe execute_at price(next_open)`. If an entry and an exit
 fire for the same stock on the same day, the run lists every such day as an error unless `on conflict exit` or
 `on conflict entry` says which wins.
+
+Optional lines make the backtest closer to real trading:
+
+```
+fill at most 5% of volume            # big orders are cut, big sales take several days
+cost impact 10 bps at 1% of volume   # big orders cost more
+cash earns 6%                        # yearly interest on idle cash
+short costs 8%                       # yearly fee on open shorts
+delisting loses 30%                  # when a stock stops trading and the payout isn't known
+```
 
 `nk explain` prints when every signal is known and when every rule trades:
 
@@ -111,11 +126,11 @@ uv run pytest
 
 ## Data
 
-Prices come from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes that and stores raw prices with a dated table of splits and dividends, then adjusts windows point-in-time (back-adjusted prices leak, as Tu, Xiang and Huang 2026 show). NIFTY 50 membership history is bundled up to August 2025, and `nk run` says so when a backtest goes past that. Strategies on `NIFTY50`, today's list, must state `allow survivorship`, and the bias is reported with every result.
+Prices come from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes that and stores raw prices with a dated table of splits and dividends, then adjusts windows point-in-time (back-adjusted prices leak, as Tu, Xiang and Huang 2026 show). NIFTY 50 membership history is bundled up to December 2026, and `nk run` says so when a backtest goes past that. Strategies on `NIFTY50`, today's list, must state `allow survivorship`, and the bias is reported with every result.
 
 ## Status
 
-Done: language, type checker, reference evaluator, leak oracle, data loader, backtest engine. Next: packaging, an NSE data loader and benchmarks.
+Done: language, type checker, reference evaluator, leak oracle, data loader, backtest engine, NSE loader for delisted stocks. Next: benchmarks and packaging.
 
 ## References
 

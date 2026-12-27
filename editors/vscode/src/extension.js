@@ -62,7 +62,8 @@ function activate(context) {
         const wr = doc.getWordRangeAtPosition(pos);
         if (!wr) return null;
         const before = doc.lineAt(pos.line).text.slice(0, wr.start.character);
-        const text = lib.hover(doc.getText(wr), doc.getText(), before);
+        const after = doc.lineAt(pos.line).text.slice(wr.end.character);
+        const text = lib.hover(doc.getText(wr), doc.getText(), before, after);
         return text ? new vscode.Hover(new vscode.MarkdownString(text), wr) : null;
       },
     }),

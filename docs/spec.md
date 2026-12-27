@@ -51,7 +51,7 @@ Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast 
 file      := (universe | strategy)*
 universe  := "universe" NAME "{" NAME "}"
 strategy  := "strategy" NAME "on" NAME "{" decl* "}"
-decl      := constant | allow | data | signal | rule | leaving | holding | allocate | cost | conflict | add | best
+decl      := constant | allow | data | signal | rule | leaving | holding | allocate | cost | impact | filllimit | cash | short | delisting | conflict | add | best
 conflict  := "on" "conflict" ("exit" | "entry")
 add       := "add" "up" "to" expr "times"
 best      := "best" "by" expr
@@ -66,6 +66,11 @@ rule      := "entry" ("long" | "short") "when" expr execute
 execute   := "execute_at" "price" "(" ("open" | "close" | "next_open" | "next_close") ")"
 allocate  := "allocate" expr "stocks" ("by" expr | "equally")
 cost      := "cost" [NAME] NUMBER ("%" | "bps") ["on" ("buy" | "sell")]
+impact    := "cost" "impact" NUMBER ("%" | "bps") "at" NUMBER ("%" | "bps") "of" "volume"
+filllimit := "fill" "at" "most" NUMBER ("%" | "bps") "of" "volume"
+cash      := "cash" "earns" NUMBER ("%" | "bps")
+short     := "short" "costs" NUMBER ("%" | "bps")
+delisting := "delisting" "loses" NUMBER ("%" | "bps")
 
 expr      := or
 or        := and ("or" and)*
@@ -93,6 +98,14 @@ Comparisons do not chain; use `between(x, low, high)`. Binary operators are left
 **Fills.** Only whole shares are bought: the money is divided by the price and rounded down, and the rest stays in cash. A split changes the number of shares on its ex-date; a leftover part of a share, and every dividend, is paid in cash. If a stock has no price at the fill, a sale waits for the next bar's price at the same moment, and a buy is dropped. The report counts buys that couldn't afford one share, dropped buys and sales that waited.
 
 Costs are charged on the traded value and add up. `cost 0.1%` is one total; named parts such as `cost brokerage 0.03%`, `cost stt 0.1% on sell` and `cost slippage 5 bps` let you set each piece, on both sides or only on buys or sells. The same part twice on the same side is error E104.
+
+**Size and price.** `fill at most 5% of volume` caps what one day's trades in a stock may be, as a share of its usual volume: the average over the 20 trading days before the fill, in today's shares. The day's own volume is never used, because it isn't known when the order fills. The rest of a buy is dropped; the rest of a sale goes on the next day, and the trade's exit price is the average. `cost impact 10 bps at 1% of volume` adds a cost that grows with the square root of the order's share of usual volume: 10 bps for 1%, 20 bps for 4%. A stock with no volume history counts as an order of 100% of volume.
+
+**Money.** `cash earns 6%` pays yearly interest on idle cash and `short costs 8%` charges a yearly fee on the value of open shorts. Both are added every trading day for the calendar days since the last one, divided by 365. The money received from a short sale earns nothing. Without `short costs`, a backtest that shorts says that shorting was free.
+
+**Stocks that stop trading.** The data has a dated table of mergers and delistings. In a merger the shares become the new company's shares at the swap ratio on that date, a leftover part of a share is paid in cash, and the position keeps its entry date. In a delisting the holder gets the known payout. When it isn't known, or a stock has had no price for 60 trading days, the position closes at the last price less `delisting loses N%` (0% without the line; it applies to long positions). The report names each one.
+
+Each of these lines may appear once (E104). `cash`, `fill`, `impact`, `at` and the other new words stay free for your own names.
 
 `exit long` closes only long positions, `exit short` only short ones, and plain `exit` closes both. An `exit long` or `exit short` with no matching `entry` gives warning W002.
 

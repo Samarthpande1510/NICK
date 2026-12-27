@@ -126,6 +126,15 @@ test("a rule_when_holding block stays inside its strategy in the outline", () =>
   assert.ok(syms.some((s) => s.name === "b"));
 });
 
+test("market lines are statements with their own hover, and the words stay free", () => {
+  const src = "strategy a on u {\n  signal cash = close\n  allocate 5 stocks equally\n  fill at most 5% of volume\n  cost impact 10 bps at 1% of volume\n  cash earns 6%\n  short costs 8%\n  delisting loses 30%\n}\n";
+  assert.deepStrictEqual(lib.statements(src).map((s) => s.keyword),
+    ["strategy", "signal", "allocate", "fill at most", "cost", "cash earns", "short costs", "delisting loses"]);
+  assert.match(lib.hover("cash", src, "  ", " earns 6%"), /interest/);
+  assert.match(lib.hover("cash", src, "signal x = ", " + 1"), /signal cash/);
+  assert.match(lib.hover("impact", src, "  cost ", " 10 bps"), /four times/);
+});
+
 test("exit_when_leaving_universe is its own statement", () => {
   const src = "universe u { NIFTY50_PIT }\nstrategy a on u {\n  entry long when close > 1 execute_at price(next_open)\n  exit_when_leaving_universe execute_at price(open)\n  allocate 5 stocks equally\n}\n";
   assert.ok(lib.statements(src).some((s) => s.keyword === "exit_when_leaving_universe"));
