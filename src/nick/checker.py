@@ -762,15 +762,12 @@ class _Checker:
     def timed_call(self, e: A.Call) -> Timed:
         b = BUILTINS.get(e.fn)
         if b is None:
-            if e.fn in ("equal_weight", "inverse_volatility"):
-                self.expr_err(Code.E102, f"`{e.fn}` can only be used in `allocate`", e.span)
-            else:
-                self.expr_err(
-                    Code.E100,
-                    f"unknown function `{e.fn}`",
-                    e.span,
-                    help=self._suggest(e.fn, list(BUILTINS)),
-                )
+            self.expr_err(
+                Code.E100,
+                f"unknown function `{e.fn}`",
+                e.span,
+                help=self._suggest(e.fn, list(BUILTINS)),
+            )
             for a in e.args:
                 self.timed(a)
             return Timed(Ty.NUM, ALWAYS, Reason(f"`{e.fn}` (unknown)", e.span))
@@ -1042,45 +1039,18 @@ class _Checker:
         return None
 
     def check_size(self, z: A.Size, rules: list[RuleInfo]) -> None:
-        e = z.expr
-        if not isinstance(e, A.Call) or e.fn not in ("equal_weight", "inverse_volatility"):
-            self.err(
-                Code.E102,
-                "allocate must be `equally` or `by inverse_volatility(volatility)`",
-                e.span,
-                help="write `allocate 10 stocks equally` or `allocate 10 stocks by inverse_volatility(volatility)`",
-            )
-            return
-        if len(e.kwargs) > 1 or len(e.args) > (1 if e.fn == "inverse_volatility" else 0):
-            self.err(
-                Code.E101,
-                f"`{e.fn}` takes only the volatility series; the number of stocks goes after `allocate`",
-                e.span,
-            )
-            return
-        kw = dict(e.kwargs)
-        n_expr = kw.get("max_positions")
-        args = list(e.args)
-        if e.fn == "inverse_volatility":
-            if not args:
-                self.err(Code.E101, "inverse_volatility needs a volatility series", e.span)
-                return
-            volatility = args.pop(0)
-            t = self.timed(volatility)
-            self.expect(t, Ty.NUM, volatility.span, "volatility")
-            entry_events = [r.event for r in rules if r.rule.action.startswith("enter")]
-            for ev in sorted(set(entry_events), key=lambda x: x.stamp)[:1]:
-                self.decide(t.stamp, t.reason, ev, volatility, "allocation")
-        if n_expr is None and args:
-            n_expr = args.pop(0)
-        if n_expr is None:
-            self.err(Code.E101, f"{e.fn} needs max_positions", e.span)
-            return
-        v = self.const_value(n_expr)
+        v = self.const_value(z.count)
         if not isinstance(v, float) or not v.is_integer() or v < 1:
             self.err(
-                Code.E103, "the number of stocks must be a whole number of at least 1", n_expr.span
+                Code.E103, "the number of stocks must be a whole number of at least 1", z.count.span
             )
+        if z.weight is None:
+            return
+        t = self.timed(z.weight)
+        self.expect(t, Ty.NUM, z.weight.span, "an allocation weight")
+        entry_events = [r.event for r in rules if r.rule.action.startswith("enter")]
+        for ev in sorted(set(entry_events), key=lambda x: x.stamp)[:1]:
+            self.decide(t.stamp, t.reason, ev, z.weight, "allocation")
 
     def run(self) -> CheckResult:
         self.declare()
@@ -1091,7 +1061,8 @@ class _Checker:
         for r in self.s.of_type(A.Rule):
             self._collect_names(r.cond, used)
         for z in self.s.of_type(A.Size):
-            self._collect_names(z.expr, used)
+            if z.weight is not None:
+                self._collect_names(z.weight, used)
         frontier = list(used)
         while frontier:
             n = frontier.pop()

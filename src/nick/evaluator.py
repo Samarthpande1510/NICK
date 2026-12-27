@@ -237,6 +237,9 @@ class Evaluator:
 
         pointwise1: dict[str, Callable[[Vec], Vec]] = {
             "magnitude": np.abs,
+            "inverse_volatility": lambda v: np.where(
+                v > 0, 1.0 / np.where(v > 0, v, 1.0), math.nan
+            ),
             "log": lambda v: np.log(np.where(v > 0, v, math.nan)),
             "exp": np.exp,
             "sqrt": lambda v: np.sqrt(np.where(v >= 0, v, math.nan)),
@@ -535,6 +538,6 @@ class Evaluator:
             out.append(fire.astype(np.float64))
         size: Vec | None = None
         for z in self.s.of_type(A.Size):
-            if isinstance(z.expr, A.Call) and z.expr.fn == "inverse_volatility" and z.expr.args:
-                size = self.value(z.expr.args[0], t)
+            if z.weight is not None:
+                size = self.value(z.weight, t)
         return out, size

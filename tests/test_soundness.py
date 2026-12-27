@@ -132,13 +132,7 @@ def strategies(draw):
         )
     if draw(st.booleans()):
         decls.append(
-            A.Size(
-                A.Call(
-                    "inverse_volatility",
-                    (draw(num_expr(scope, 1)),),
-                    (("max_positions", A.Num(5)),),
-                )
-            )
+            A.Size(A.Num(5), A.Call("inverse_volatility", (draw(num_expr(scope, 1)),), ()))
         )
     return A.Strategy("random", tuple(decls))
 

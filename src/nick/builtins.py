@@ -59,6 +59,14 @@ _ALL: list[Builtin] = [
     Builtin("max", (S, S), Ty.NUM, Timing.POINTWISE, "Larger of two values.", homogeneity=1),
     Builtin("clip", (S, C, C), Ty.NUM, Timing.POINTWISE, "Limit to [lo, hi]."),
     Builtin(
+        "inverse_volatility",
+        (S,),
+        Ty.NUM,
+        Timing.POINTWISE,
+        "1 / volatility: calmer stocks get more money in `allocate ... by`.",
+        homogeneity=-1,
+    ),
+    Builtin(
         "middle",
         (S, S, S),
         Ty.NUM,
@@ -304,4 +312,4 @@ BUILTINS: dict[str, Builtin] = {b.name: b for b in _ALL}
 PERIOD_MAX_BARS = {"W": 5, "M": 23}
 HOWS = {"last", "first", "mean", "sum", "max", "min"}
 
-STRATEGY_FUNCTIONS = {"equal_weight", "inverse_volatility"}
+STRATEGY_FUNCTIONS: set[str] = set()

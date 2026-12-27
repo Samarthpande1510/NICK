@@ -143,6 +143,21 @@
       "leaky": false,
       "fix": null
     },
+    "inverse_volatility": {
+      "signature": "allocate n stocks by inverse_volatility(volatility)",
+      "args": [
+        "volatility"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "allocation",
+      "timing": "checked against the entry event",
+      "doc": "Give each stock a share of the money proportional to 1 / volatility, so calmer stocks get more. Only after `allocate n stocks by`.",
+      "leaky": false,
+      "fix": null
+    },
     "middle": {
       "signature": "middle(a, b, c)",
       "args": [
@@ -876,21 +891,6 @@
       "doc": "Aggregate x by week (\"W\") or month (\"M\"). align=\"end\" (default) gives each bar the last completed period; align=\"start\" labels a period with its own final value.",
       "leaky": false,
       "fix": "use align=\"end\" (the default), which only uses completed periods"
-    },
-    "inverse_volatility": {
-      "signature": "allocate n stocks by inverse_volatility(volatility)",
-      "args": [
-        "volatility"
-      ],
-      "kinds": [
-        "series"
-      ],
-      "options": [],
-      "result": "allocation",
-      "timing": "checked against the entry event",
-      "doc": "Give each stock a share of the money proportional to 1 / volatility, so calmer stocks get more. Only after `allocate n stocks by`.",
-      "leaky": false,
-      "fix": null
     },
     "if": {
       "signature": "if(c, a, b)",

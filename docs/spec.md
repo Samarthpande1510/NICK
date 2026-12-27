@@ -198,7 +198,7 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 | `bottom` | series, bar count | bool | cross-section | True for the k members with the smallest x. |
 | `resample` | series, period, aggregation; align= | number | resample | Aggregate x by week ("W") or month ("M"). align="end" (default) gives each bar the last completed period; align="start" labels a period with its own final value. |
 
-Allocation, how the money is split: `allocate n stocks equally` (the same amount in each of at most n stocks) or `allocate n stocks by inverse_volatility(volatility)` (each stock's share proportional to 1 / volatility). The volatility series is checked against the earliest entry event, like a rule condition.
+Allocation, how the money is split: `allocate n stocks equally` (the same amount in each of at most n stocks) or `allocate n stocks by <formula>`, where each stock's share is proportional to the formula's value, for example `by inverse_volatility(volatility)` (1 / volatility) or `by momentum(close, 20)`. Negative or missing weights count as zero. The formula is checked against the earliest entry event, like a rule condition.
 
 ## 8. Diagnostics
 

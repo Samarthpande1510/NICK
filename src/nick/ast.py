@@ -149,7 +149,8 @@ class Rule:
 
 @dataclass(frozen=True, slots=True)
 class Size:
-    expr: Expr
+    count: Expr
+    weight: Expr | None
     span: Span = field(default=NOSPAN, compare=False)
 
 

@@ -191,14 +191,10 @@ class _ToAst(Transformer[Token, A.Program]):
         return r
 
     def allocate_by(self, meta: Any, c: list[Any]) -> A.Decl:
-        n, how = c[0], c[1]
-        if isinstance(how, A.Call):
-            how = A.Call(how.fn, how.args, (*how.kwargs, ("max_positions", n)), how.span)
-        return A.Size(how, _span_meta(meta))
+        return A.Size(c[0], c[1], _span_meta(meta))
 
     def allocate_equally(self, meta: Any, c: list[Any]) -> A.Decl:
-        span = _span_meta(meta)
-        return A.Size(A.Call("equal_weight", (), (("max_positions", c[0]),), span), span)
+        return A.Size(c[0], None, _span_meta(meta))
 
     def cost(self, meta: Any, c: list[Token | None]) -> A.Decl:
         name, num, unit, side = c

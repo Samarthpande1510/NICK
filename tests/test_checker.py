@@ -327,7 +327,9 @@ def test_allocate():
     rule = "entry long when close[1] > 0 execute_at price(next_open)\n"
     assert run(rule + "int n = 3\nallocate n stocks equally\n").ok
     assert codes(rule + "allocate 2.5 stocks equally\n") == {"E103"}
-    assert codes(rule + "allocate 5 stocks by sma(close, 5)\n") == {"E102"}
+    assert run(rule + "allocate 5 stocks by sma(close, 5)\n").ok
+    assert run(rule + "allocate 5 stocks by momentum(close, 20) ** 2\n").ok
+    assert codes(rule + "allocate 5 stocks by close > 1\n") == {"E102"}
     assert codes(
         rule + "allocate 5 stocks by inverse_volatility(close[1], max_positions = 3)\n"
     ) == {"E101"}
