@@ -3,8 +3,8 @@
 universe nifty { NIFTY50_PIT }
 
 strategy exit_leak_only on nifty {
-    entry long when close > sma(close, 20) execute at next_open
-    exit when close > mean(close) execute at next_open
+    entry long when close > sma(close, 20) execute_at next_open
+    exit when close > mean(close) execute_at next_open
     allocate 10 stocks equally
     cost 0.1%
 }

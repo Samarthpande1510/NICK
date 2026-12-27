@@ -5,8 +5,8 @@ universe nifty { NIFTY50_PIT }
 strategy recursive_filter on nifty {
     float a = 0.1
     signal f = if_missing(f[1], close) * (1 - a) + close * a
-    entry long when crosses_above(close, f) execute at next_open
-    exit when crosses_below(close, f) execute at next_open
+    entry long when crosses_above(close, f) execute_at next_open
+    exit when crosses_below(close, f) execute_at next_open
     allocate 10 stocks equally
     cost 0.1%
 }

@@ -10,11 +10,11 @@ universe banks { NIFTY50_PIT }
 universe all_today { NIFTY50 }
 
 strategy a on banks {
-    entry long when close[1] > open[1] execute at next_open
+    entry long when close[1] > open[1] execute_at next_open
 }
 
 strategy b on all_today {
-    entry long when rank(close[1]) > 0.5 execute at open
+    entry long when rank(close[1]) > 0.5 execute_at open
 }
 """
 

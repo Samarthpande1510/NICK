@@ -3,7 +3,7 @@
 universe nifty { NIFTY50_PIT }
 
 strategy full_sample_quantile on nifty {
-    entry long when returns(close, 1) < quantile(returns(close, 1), 0.05) execute at next_open
+    entry long when returns(close, 1) < quantile(returns(close, 1), 0.05) execute_at next_open
     allocate 10 stocks equally
     cost 0.1%
 }

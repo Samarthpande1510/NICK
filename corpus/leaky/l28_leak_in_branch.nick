@@ -2,7 +2,7 @@
 universe nifty { NIFTY50_PIT }
 
 strategy leak_in_branch on nifty {
-    entry long when if(volume > 0, future(close, 1), close) > close execute at next_open
+    entry long when if(volume > 0, future(close, 1), close) > close execute_at next_open
     allocate 10 stocks equally
     cost 0.1%
 }

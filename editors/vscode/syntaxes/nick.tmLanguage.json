@@ -222,15 +222,12 @@
       }
     },
     "execute": {
-      "match": "\\b(execute)\\s+(at)\\s+(next_close|next_open|close|open)\\b",
+      "match": "\\b(execute_at)\\s+(next_close|next_open|close|open)\\b",
       "captures": {
         "1": {
           "name": "keyword.control.rule.nick"
         },
         "2": {
-          "name": "keyword.control.rule.nick"
-        },
-        "3": {
           "name": "constant.language.event.nick"
         }
       }
@@ -246,7 +243,7 @@
           "name": "keyword.control.statement.nick"
         },
         {
-          "match": "\\b(equally|execute|stocks|short|long|when|at|by)\\b",
+          "match": "\\b(execute_at|equally|stocks|short|long|when|by)\\b",
           "name": "keyword.control.rule.nick"
         },
         {

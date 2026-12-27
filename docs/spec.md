@@ -17,8 +17,8 @@ strategy sma_cross on nifty {
     signal slow_ma    @close = sma(close, slow)
     signal volatility @close = rolling_std(returns(close, 1), 20)
 
-    entry long when crosses_above(fast_ma, slow_ma) execute at next_open
-    exit       when crosses_below(fast_ma, slow_ma) execute at next_open
+    entry long when crosses_above(fast_ma, slow_ma) execute_at next_open
+    exit       when crosses_below(fast_ma, slow_ma) execute_at next_open
 
     allocate 10 stocks by inverse_volatility(volatility)
     cost 0.1%
@@ -42,7 +42,7 @@ Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast 
 - Comments start with `#` or `//` and run to the end of the line.
 - Whitespace, including newlines, is not significant. Every statement starts with a keyword, so a long expression may span several lines.
 - A file holds `universe` blocks and `strategy` blocks, in any number. Each strategy names the universe it trades with `on`; a strategy without a declared universe does not compile.
-- Names: `[A-Za-z_][A-Za-z0-9_]*`, excluding the reserved words `strategy universe on int float bool allow data signal entry exit when execute at allocate stocks by equally cost and or not true false known_at long short`.
+- Names: `[A-Za-z_][A-Za-z0-9_]*`, excluding the reserved words `strategy universe on int float bool allow data signal entry exit when execute_at allocate stocks by equally cost and or not true false known_at long short`.
 - Numbers: `20`, `0.5`, `1e-3`. Strings: `"W"` (used only for options).
 
 ## 3. Grammar
@@ -58,7 +58,7 @@ data      := "data" NAME "=" NAME "." NAME ["known_at" "(" NAME ["+" INT] ")"]
 signal    := "signal" NAME ["@" EVENTNAME ["[" INT "]"]] "=" expr
 rule      := "entry" ("long" | "short") "when" expr execute
            | "exit" "when" expr execute
-execute   := "execute" "at" ("open" | "close" | "next_open" | "next_close")
+execute   := "execute_at" ("open" | "close" | "next_open" | "next_close")
 allocate  := "allocate" expr "stocks" ("by" expr | "equally")
 cost      := "cost" NUMBER ("%" | "bps")
 

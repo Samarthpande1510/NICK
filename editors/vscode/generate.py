@@ -28,7 +28,7 @@ STATEMENTS = [
     "cost",
 ]
 TYPES = ["int", "float", "bool"]
-RULE_WORDS = ["when", "execute", "at", "long", "short", "stocks", "by", "equally"]
+RULE_WORDS = ["when", "execute_at", "long", "short", "stocks", "by", "equally"]
 EVENTS = ["next_open", "next_close", "open", "close"]
 LEAKY = {Timing.LEAD, Timing.FULL_SAMPLE, Timing.BACKFILL}
 STATEMENT_START = r"(?=\}|\b(?:" + "|".join(STATEMENTS) + r")\b)"
@@ -202,11 +202,10 @@ def grammar() -> dict[str, object]:
                 },
             },
             "execute": {
-                "match": r"\b(execute)\s+(at)\s+(" + words(EVENTS) + r")\b",
+                "match": r"\b(execute_at)\s+(" + words(EVENTS) + r")\b",
                 "captures": {
                     "1": {"name": "keyword.control.rule.nick"},
-                    "2": {"name": "keyword.control.rule.nick"},
-                    "3": {"name": "constant.language.event.nick"},
+                    "2": {"name": "constant.language.event.nick"},
                 },
             },
             "keyword": {

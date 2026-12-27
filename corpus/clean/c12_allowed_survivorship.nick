@@ -4,7 +4,7 @@ universe nifty_today { NIFTY50 }
 
 strategy allowed_survivorship on nifty_today {
     allow survivorship
-    entry long when close > sma(close, 200) execute at next_open
+    entry long when close > sma(close, 200) execute_at next_open
     allocate 10 stocks equally
     cost 0.1%
 }

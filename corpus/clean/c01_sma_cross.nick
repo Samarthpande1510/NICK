@@ -10,8 +10,8 @@ strategy sma_cross on nifty {
     signal slow_ma    @close = sma(close, slow)
     signal volatility @close = rolling_std(returns(close, 1), 20)
 
-    entry long when crosses_above(fast_ma, slow_ma) execute at next_open
-    exit       when crosses_below(fast_ma, slow_ma) execute at next_open
+    entry long when crosses_above(fast_ma, slow_ma) execute_at next_open
+    exit       when crosses_below(fast_ma, slow_ma) execute_at next_open
 
     allocate 10 stocks by inverse_volatility(volatility)
     cost 0.1%

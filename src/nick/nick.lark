@@ -24,7 +24,7 @@ rule: entry | exit
 entry: "entry" SIDE "when" expr execute
 exit: "exit" "when" expr execute
 SIDE: "long" | "short"
-execute: "execute" "at" EVENT
+execute: "execute_at" EVENT
 EVENT: "next_open" | "next_close" | "open" | "close"
 
 ?allocate: "allocate" expr "stocks" "by" expr -> allocate_by
@@ -59,7 +59,7 @@ arguments: argument ("," argument)*
 ?argument: expr
          | NAME "=" expr -> kwarg
 
-NAME: /(?!(strategy|universe|on|int|float|bool|allow|data|signal|entry|exit|when|execute|at|allocate|stocks|by|equally|cost|and|or|not|true|false|known_at|long|short)\b)[A-Za-z_][A-Za-z0-9_]*/
+NAME: /(?!(strategy|universe|on|int|float|bool|allow|data|signal|entry|exit|when|execute_at|allocate|stocks|by|equally|cost|and|or|not|true|false|known_at|long|short)\b)[A-Za-z_][A-Za-z0-9_]*/
 NUMBER: /\d+(\.\d+)?([eE][+-]?\d+)?/
 INT: /\d+/
 STRING: /"[^"\n]*"/

@@ -21,9 +21,9 @@ strategy sma_cross on nifty {
     signal fast_ma @close = sma(close, fast)
     signal slow_ma = sma(close, slow)   // trailing comment
 
-    entry long when crosses_above(fast_ma, slow_ma) execute at next_open
+    entry long when crosses_above(fast_ma, slow_ma) execute_at next_open
     exit when crosses_below(fast_ma, slow_ma)
-         execute at next_open
+         execute_at next_open
     allocate 10 stocks by inverse_volatility(rolling_std(returns(close, 1), 20))
     cost 0.1%
 }
@@ -114,9 +114,9 @@ def test_cost_in_bps():
     "src,line,col,text",
     [
         (PRE + "entry long when close > 1", 3, 26, "unexpected end of file"),
-        (PRE + "entry long when close > execute at next_open", 3, 25, "unexpected `execute`"),
+        (PRE + "entry long when close > execute_at next_open", 3, 25, "unexpected `execute_at`"),
         (PRE + "signal s = close $ 2", 3, 18, "unexpected character `$`"),
-        (PRE + "entry long when s execute at tomorrow", 3, 30, "unexpected"),
+        (PRE + "entry long when s execute_at tomorrow", 3, 30, "unexpected"),
         (PRE + "signal s @later = close\n}", 3, 11, "unknown availability `@later`"),
         (PRE + "signal s = f(n = 1, x)\n}", 3, 21, "positional argument after a keyword"),
     ],
@@ -131,10 +131,17 @@ def test_syntax_errors_have_positions(src, line, col, text):
 
 def test_error_lists_what_was_expected():
     with pytest.raises(ParseError) as ei:
-        parse(PRE + "entry long when close > 1 execute at")
+        parse(PRE + "entry long when close > 1 execute_at")
     assert "execution event" in (ei.value.diagnostic.help or "")
 
 
 def test_keywords_are_reserved():
     with pytest.raises(ParseError):
         parse(PRE + "signal entry = close")
+
+
+def test_old_execute_at_spelling_points_to_new_one():
+    with pytest.raises(ParseError) as ei:
+        parse(PRE + "entry long when close > 1 execute at next_open\n}")
+    d = ei.value.diagnostic
+    assert "execute_at" in d.message and "execute_at next_open" in (d.help or "")

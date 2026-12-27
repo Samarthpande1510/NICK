@@ -39,7 +39,7 @@ test("comments and strings never start a statement", () => {
 });
 
 test("multi-line rules", () => {
-  const src = "strategy x on u {\nentry long\n  when close > open\n  execute at next_close\n}\n";
+  const src = "strategy x on u {\nentry long\n  when close > open\n  execute_at next_close\n}\n";
   const r = lib.allSymbols(src).find((s) => s.kind === "event");
   assert.strictEqual(r.name, "entry long at next_close");
   assert.strictEqual(r.detail, "close > open");
@@ -50,7 +50,7 @@ test("hover", () => {
   assert.match(lib.hover("sma", c01), /sma\(x, n, center = \.\.\.\)/);
   assert.match(lib.hover("zscore", c01), /Always a look-ahead error/);
   assert.match(lib.hover("close", c01), /Known at the \*\*close of t\*\*/);
-  assert.match(lib.hover("next_open", c01, "entry long when x execute at "), /open of t\+1/);
+  assert.match(lib.hover("next_open", c01, "entry long when x execute_at "), /open of t\+1/);
   assert.match(lib.hover("@close", c01), /close of t/);
   assert.match(lib.hover("fast_ma", c01), /signal fast_ma @close = sma\(close, fast\)/);
   assert.match(lib.hover("NIFTY50_PIT", c01), /point-in-time/);
@@ -72,11 +72,11 @@ test("several universes and strategies in one file", () => {
     "universe today { NIFTY50 }",
     "strategy a on banks {",
     "    int n = 5",
-    "    entry long when close[1] > sma(close[1], n) execute at open",
+    "    entry long when close[1] > sma(close[1], n) execute_at open",
     "}",
     "strategy b on today {",
     "    float t = 0.5",
-    "    entry long when rank(close[1]) > t execute at open",
+    "    entry long when rank(close[1]) > t execute_at open",
     "}",
   ].join("\n");
   const s = lib.symbols(src);
@@ -96,7 +96,7 @@ test("diagnostics from nk check --format json", () => {
       ok: false,
       diagnostics: [
         { code: "NICK-E001", severity: "error", message: "too late", line: 6, col: 17, end_line: 6, end_col: 18,
-          label: "", notes: ["n1"], help: "execute at next_open" },
+          label: "", notes: ["n1"], help: "execute_at next_open" },
         { code: "NICK-W002", severity: "warning", message: "unused", line: 0, col: 0, end_line: 0, end_col: 0,
           label: "", notes: [], help: null },
       ],
@@ -104,7 +104,7 @@ test("diagnostics from nk check --format json", () => {
   ]);
   const [e, w] = lib.diagnostics(json);
   assert.deepStrictEqual(e.range, { start: { line: 5, character: 16 }, end: { line: 5, character: 17 } });
-  assert.strictEqual(e.message, "too late\nnote: n1\nhelp: execute at next_open");
+  assert.strictEqual(e.message, "too late\nnote: n1\nhelp: execute_at next_open");
   assert.strictEqual(w.severity, "warning");
   assert.deepStrictEqual(w.range.start, { line: 0, character: 0 });
 });

@@ -249,7 +249,7 @@ _READABLE = {
     "AT": "@",
     "PLUS": "+",
     "MINUS": "-",
-    "EXECUTE": "`execute at ...`",
+    "EXECUTE_AT": "`execute_at ...`",
     "WHEN": "`when`",
     "LBRACE": "{",
     "RBRACE": "}",
@@ -299,6 +299,16 @@ def parse(source: str) -> A.Program:
             lines = source.splitlines() or [""]
             span = A.Span(len(lines), len(lines[-1]) + 1, len(lines), len(lines[-1]) + 2)
             msg = "unexpected end of file"
+        elif str(tok) == "execute":
+            raise ParseError(
+                Diagnostic(
+                    Code.E106,
+                    "`execute at` is now written `execute_at`",
+                    _span_tok(tok),
+                    "here",
+                    help="write `execute_at next_open` (one word, joined by _)",
+                )
+            ) from None
         else:
             span = _span_tok(tok)
             msg = f"unexpected `{tok}`"

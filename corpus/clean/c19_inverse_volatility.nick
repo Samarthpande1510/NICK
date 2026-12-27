@@ -3,8 +3,8 @@ universe nifty { NIFTY50_PIT }
 
 strategy inverse_volatility on nifty {
     signal volatility = rolling_std(returns(close, 1), 20)
-    entry long when close > ema(close, 30) execute at next_open
-    exit when close < ema(close, 30) execute at next_open
+    entry long when close > ema(close, 30) execute_at next_open
+    exit when close < ema(close, 30) execute_at next_open
     allocate 10 stocks by inverse_volatility(volatility)
     cost 10 bps
 }

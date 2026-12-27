@@ -2,7 +2,7 @@
 universe nifty { NIFTY50_PIT }
 
 strategy expanding_of_future on nifty {
-    entry long when expanding_mean(future(close, 3)) > close execute at next_open
+    entry long when expanding_mean(future(close, 3)) > close execute_at next_open
     allocate 10 stocks equally
     cost 0.1%
 }

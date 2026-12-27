@@ -14,8 +14,8 @@ strategy sma_cross on nifty {
     signal fast_ma @close = sma(close, fast)
     signal slow_ma @close = sma(close, slow)
 
-    entry long when crosses_above(fast_ma, slow_ma) execute at next_open
-    exit       when crosses_below(fast_ma, slow_ma) execute at next_open
+    entry long when crosses_above(fast_ma, slow_ma) execute_at next_open
+    exit       when crosses_below(fast_ma, slow_ma) execute_at next_open
 
     allocate 10 stocks equally
     cost 0.1%
@@ -28,10 +28,10 @@ Change `next_open` to `close` and the compiler stops you:
 error[NICK-E001]: enter long rule uses a value that is not known until close of t
  --> sma_cross.nick:10:21
    |
-10 |     entry long when crosses_above(fast_ma, slow_ma) execute at close
+10 |     entry long when crosses_above(fast_ma, slow_ma) execute_at close
    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ known at close of t
   = note: the enter long rule executes at close of t; it may use only values known strictly before that
-  = help: execute at next_open, or lag the signal by one bar with [1]
+  = help: execute_at next_open, or lag the signal by one bar with [1]
 ```
 
 ## What it catches

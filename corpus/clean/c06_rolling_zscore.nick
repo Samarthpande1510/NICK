@@ -4,8 +4,8 @@ universe nifty { NIFTY50_PIT }
 strategy rolling_zscore on nifty {
     int n = 20
     signal z @close = rolling_zscore(close, n)
-    entry long when z < -2 execute at next_open
-    exit when z > 0 execute at next_open
+    entry long when z < -2 execute_at next_open
+    exit when z > 0 execute_at next_open
     allocate 10 stocks equally
     cost 0.1%
 }
