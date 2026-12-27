@@ -5,9 +5,11 @@ from __future__ import annotations
 import csv
 import io
 import json
+import math
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
+from fractions import Fraction
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
@@ -127,7 +129,7 @@ EVENT_SCHEMA = {
 
 
 def read_events(path: Path | None = None) -> pl.DataFrame:
-    """Splits, demergers, mergers and delistings that Yahoo doesn't list."""
+    """Bonuses, demergers, rights issues, mergers and delistings that Yahoo doesn't list."""
     src = path or files("nick.data").joinpath("nifty50_events.csv")
     rows = list(csv.DictReader(io.StringIO(src.read_text(encoding="utf-8"))))
     return pl.DataFrame(
@@ -137,7 +139,7 @@ def read_events(path: Path | None = None) -> pl.DataFrame:
                 "date": date.fromisoformat(r["date"]),
                 "kind": r["kind"],
                 "into": r["into"] or None,
-                "ratio": float(r["ratio"]) if r["ratio"] else None,
+                "ratio": float(Fraction(r["ratio"])) if r["ratio"] else None,
                 "cash": float(r["cash"]) if r["cash"] else None,
             }
             for r in rows
@@ -146,24 +148,18 @@ def read_events(path: Path | None = None) -> pl.DataFrame:
     )
 
 
-def event_actions(
-    prices: pl.DataFrame, events: pl.DataFrame, kinds: tuple[str, ...]
-) -> list[CorporateAction]:
-    """Put each split or demerger on the day the price really moved, near its listed date."""
+def demergers(prices: pl.DataFrame, events: pl.DataFrame) -> list[CorporateAction]:
+    """The demergers that Yahoo's prices still show as a fall."""
     out = []
-    for e in events.filter(pl.col("kind").is_in(kinds)).iter_rows(named=True):
+    for e in events.filter(pl.col("kind") == "demerger").iter_rows(named=True):
         p = prices.filter(pl.col("symbol") == e["symbol"]).sort("date")
-        p = p.with_columns(pl.col("close").shift(1).alias("before"))
-        near = p.filter((pl.col("date") - pl.lit(e["date"])).dt.total_days().abs() <= 7)
-        near = near.drop_nulls("before")
-        if near.is_empty():
+        p = p.with_columns(pl.col("close").shift(1).alias("before")).drop_nulls("before")
+        p = p.filter(pl.col("date") >= e["date"])
+        if p.is_empty():
             continue
-        day = near.sort(pl.col("open") / pl.col("before")).row(0, named=True)
+        day = p.row(0, named=True)
         drop = day["before"] - day["open"]
-        if e["kind"] == "split":
-            if drop > 0.5 * day["before"] * (1 - 1 / e["ratio"]):
-                out.append(CorporateAction(e["symbol"], day["date"], "split", e["ratio"]))
-        elif drop > 0.05 * day["before"]:
+        if drop > 0.05 * day["before"]:
             out.append(CorporateAction(e["symbol"], day["date"], "demerger", drop))
     return out
 
@@ -183,12 +179,14 @@ def _from_yahoo(
         c: unadjust_splits(h[c.capitalize()].to_numpy(dtype=float), dates, splits)
         for c in PRICE_COLS[:4]
     }
-    vol = h["Volume"].to_numpy(dtype=float)
+    vol = h["Volume"].to_numpy(dtype=float).copy()
     for ex, r in splits:
         vol[np.array([d < ex for d in dates])] /= r
     df = pl.DataFrame({"date": dates, "symbol": symbol, **raw, "volume": vol})
     acts = [CorporateAction(symbol, d, "split", r) for d, r in splits]
-    acts += [CorporateAction(symbol, d, "dividend", v) for d, v in divs]
+    for d, v in divs:
+        later = math.prod(r for ex, r in splits if ex >= d)
+        acts.append(CorporateAction(symbol, d, "dividend", v * later))
     return df, acts
 
 
@@ -233,7 +231,7 @@ def download(
         actions += acts
     prices = pl.concat(frames).sort("symbol", "date") if frames else pl.DataFrame()
     if frames:
-        actions += event_actions(prices, read_events(), ("demerger",))
+        actions += demergers(prices, read_events())
     acts_df = _actions_frame(actions)
     pit = membership is not None
     if membership is None:
@@ -249,6 +247,7 @@ def download(
         "symbols": symbols,
         "failed": failed,
         "membership_point_in_time": pit,
+        "dividends": "as paid",
         "notes": [
             "prices are raw; use the actions table for point-in-time adjustment",
             "Yahoo data is the latest vintage: past bars may have been corrected since",
@@ -257,7 +256,7 @@ def download(
     return Dataset(prices, acts_df, membership, meta)
 
 
-def validate(prices: pl.DataFrame) -> list[Issue]:
+def validate(prices: pl.DataFrame, actions: pl.DataFrame | None = None) -> list[Issue]:
     issues: list[Issue] = []
     checks = [
         (pl.col("close") <= 0, "non-positive close"),
@@ -283,6 +282,11 @@ def validate(prices: pl.DataFrame) -> list[Issue]:
         )
         .filter(pl.col("move") > 0.4)
     )
+    if actions is not None:
+        known = actions.filter(pl.col("kind") != "dividend")
+        jumps = jumps.join(
+            known, left_on=["symbol", "date"], right_on=["symbol", "ex_date"], how="anti"
+        )
     for r in jumps.select("symbol", "date", "move").iter_rows():
         issues.append(Issue(r[0], r[1], f"close moved {r[2]:.0%} in one day (split or bad print?)"))
     return issues

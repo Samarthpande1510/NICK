@@ -67,7 +67,7 @@ nk check corpus/clean/c01_sma_cross.nick
 nk run corpus/clean/c01_sma_cross.nick    # backtest on data/nifty50; --start, --end, --capital, --data
 nk explain corpus/clean/c16_breakout.nick
 nk data download --start 2010-01-01      # NIFTY 50 daily, into data/nifty50
-nk data nse                              # adds stocks Yahoo no longer has, from NSE's daily files
+nk data nse                              # then take every price from NSE's own daily files
 nk data check
 ```
 
@@ -76,11 +76,12 @@ has the members it really had, and it downloads every stock that was ever a memb
 [vishalvx/nifty-indices-datasets](https://github.com/vishalvx/nifty-indices-datasets) (MIT), reconstructed from NSE
 Indices press releases; `tools/nifty50_membership.py` converts it. Its dates are month-ends, so a change can show up to
 a month late. The changes of September 2025 and September 2026 were added by hand with their exact dates, from the NSE
-Indices press releases; the download prints any difference from today's official list. Stocks that no longer trade
-(HDFC Ltd, Ranbaxy, ...) have no Yahoo prices and are listed as failed: `nk data nse` gets them from NSE's own daily
-files, one file per day, and keeps those files in `data/nse_cache`. These files have no dividends.
-`src/nick/data/nifty50_events.csv` lists the mergers, delistings, splits and demergers that Yahoo doesn't have, each
-with its source.
+Indices press releases; the download prints any difference from today's official list. 
+`nk data nse` then replaces Yahoo's prices with the ones in NSE's own daily files. It also adds the stocks that Yahoo
+no longer has (HDFC Ltd, Ranbaxy, ...) and trading days Yahoo misses, like budget Saturdays. The first run reads about
+4,200 files and takes about 25 minutes; they are kept in `data/nse_cache`. Splits and dividends still come from Yahoo.
+`src/nick/data/nifty50_events.csv` lists the bonuses, demergers, rights issues, mergers and delistings that Yahoo
+doesn't have, each with its source. Stocks that Yahoo no longer has get no dividends.
 
 `nk run` checks the file, then backtests each strategy on the downloaded data. It prints the data used, the period,
 when each rule trades, the costs and any assumptions, then the results (return, return per year, volatility, Sharpe,
@@ -126,11 +127,11 @@ uv run pytest
 
 ## Data
 
-Prices come from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes that and stores raw prices with a dated table of splits and dividends, then adjusts windows point-in-time (back-adjusted prices leak, as Tu, Xiang and Huang 2026 show). NIFTY 50 membership history is bundled up to December 2026, and `nk run` says so when a backtest goes past that. Strategies on `NIFTY50`, today's list, must state `allow survivorship`, and the bias is reported with every result.
+Prices come from NSE's daily files, and splits and dividends from Yahoo Finance. NICK stores raw prices with a dated table of splits, bonuses, demergers, rights issues and dividends, then adjusts windows point-in-time (back-adjusted prices leak, as Tu, Xiang and Huang 2026 show). NIFTY 50 membership history is bundled up to December 2026, and `nk run` says so when a backtest goes past that. Strategies on `NIFTY50`, today's list, must state `allow survivorship`, and the bias is reported with every result.
 
 ## Status
 
-Done: language, type checker, reference evaluator, leak oracle, data loader, backtest engine, NSE loader for delisted stocks. Next: benchmarks and packaging.
+Done: language, type checker, reference evaluator, leak oracle, data loader, backtest engine, prices from NSE's own files. Next: packaging, and measuring leaks on real data.
 
 ## References
 

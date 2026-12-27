@@ -1,4 +1,4 @@
-"""NSE's own daily price files, for stocks Yahoo no longer has."""
+"""Daily prices from NSE's own files."""
 
 from __future__ import annotations
 
@@ -11,12 +11,13 @@ import urllib.request
 import zipfile
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import polars as pl
 
-from nick.data.nifty import Dataset, _actions_frame, event_actions, read_events, validate
+from nick.data.actions import work_out
+from nick.data.nifty import Dataset, _actions_frame, read_events, validate
 
 ARCHIVE = "https://nsearchives.nseindia.com/content"
 NEW_FORMAT_FROM = date(2024, 7, 8)
@@ -40,7 +41,27 @@ NEW = {
     "volume": "TtlTradgVol",
 }
 COLS = list(OLD)
-FORMER = {"LTIM": "LTM", "LTI": "LTM", "TATAMOTORS": "TMPV"}
+FORMER = {
+    "BAJAUTOFIN": "BAJFINANCE",
+    "HEROHONDA": "HEROMOTOCO",
+    "IBULHSGFIN": "SAMMAANCAP",
+    "IDFCBANK": "IDFCFIRSTB",
+    "INFOSYSTCH": "INFY",
+    "INFRATEL": "INDUSTOWER",
+    "LTI": "LTM",
+    "LTIM": "LTM",
+    "MCDOWELL-N": "UNITDSPR",
+    "MUNDRAPORT": "ADANIPORTS",
+    "SESAGOA": "VEDL",
+    "SRTRANSFIN": "SHRIRAMFIN",
+    "SSLT": "VEDL",
+    "TATAGLOBAL": "TATACONSUM",
+    "TATAMOTORS": "TMPV",
+    "TATATEA": "TATACONSUM",
+    "UNIPHOS": "UPL",
+    "ZOMATO": "ETERNAL",
+}
+SETTLED = timedelta(days=7)
 
 Fetch = Callable[[str], bytes]
 
@@ -107,6 +128,15 @@ def read_day(
     return rows
 
 
+def _closed(cache: Path) -> set[date]:
+    f = cache / "no_file.txt"
+    return {date.fromisoformat(x) for x in f.read_text().split()} if f.exists() else set()
+
+
+def _rank(r: dict[str, str]) -> tuple[bool, int]:
+    return (r["symbol"] in FORMER, SERIES.index(r["series"]))
+
+
 def prices(
     symbols: list[str],
     days: list[date],
@@ -114,58 +144,54 @@ def prices(
     get: Fetch = fetch,
     workers: int = 4,
     progress: bool = True,
-) -> tuple[pl.DataFrame, list[date]]:
+) -> pl.DataFrame:
     want = set(symbols)
     out: list[dict[str, object]] = []
-    missing: list[date] = []
-    with ThreadPoolExecutor(workers) as pool:
+    closed = _closed(cache)
+    days = [d for d in days if d not in closed]
+    cache.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(workers) as pool, open(cache / "no_file.txt", "a") as none:
         for i, (d, rows) in enumerate(
             zip(days, pool.map(lambda d: read_day(d, cache, get), days), strict=True)
         ):
             if progress and i % 100 == 0:
                 print(f"[{i + 1}/{len(days)}] {d}", flush=True)
             if rows is None:
-                missing.append(d)
+                if d < date.today() - SETTLED:
+                    print(d, file=none, flush=True)
                 continue
             best: dict[str, dict[str, str]] = {}
             for r in rows:
                 s = FORMER.get(r["symbol"], r["symbol"])
-                if s in want and (
-                    s not in best or SERIES.index(r["series"]) < SERIES.index(best[s]["series"])
-                ):
+                if s in want and (s not in best or _rank(r) < _rank(best[s])):
                     best[s] = r
             for s, r in best.items():
                 out.append({"date": d, "symbol": s, **{c: float(r[c]) for c in COLS[2:]}})
     schema = {"date": pl.Date, "symbol": pl.Utf8, **dict.fromkeys(COLS[2:], pl.Float64)}
-    return pl.DataFrame(out, schema=schema).sort("symbol", "date"), missing
+    return pl.DataFrame(out, schema=schema).sort("symbol", "date")
 
 
-def fill(
+def replace_prices(
     ds: Dataset, cache: Path, get: Fetch = fetch, workers: int = 4, progress: bool = True
-) -> tuple[Dataset, list[date]]:
-    """Add the stocks Yahoo had no prices for."""
+) -> Dataset:
+    """Take every price from NSE, and keep Yahoo for the splits and dividends."""
     failed: list[str] = ds.meta.get("failed", [])
-    wanted = [f.split(":")[0] for f in failed]
-    days = sorted(ds.prices["date"].unique().to_list())
-    events = read_events().filter(pl.col("symbol").is_in(wanted))
-    over = {
-        e["symbol"]: e["date"]
-        for e in events.iter_rows(named=True)
-        if e["kind"] in ("merged", "delisted")
-    }
-    if not wanted or not days:
-        return ds, []
-    until = max(over.get(s, days[-1]) for s in wanted)
-    new, missing = prices(
-        wanted, [d for d in days if d <= until], cache, get=get, workers=workers, progress=progress
-    )
-    found = set(new["symbol"].unique().to_list())
-    acts = _actions_frame(event_actions(new, events, ("split", "demerger")))
+    wanted = sorted(set(ds.prices["symbol"].unique()) | {f.split(":")[0] for f in failed})
+    first, last = ds.prices["date"].min(), ds.prices["date"].max()
+    assert isinstance(first, date) and isinstance(last, date)
+    if start := ds.meta.get("start"):
+        first = min(first, date.fromisoformat(start))
+    days = [first + timedelta(days=i) for i in range((last - first).days + 1)]
+    new = prices(wanted, days, cache, get=get, workers=workers, progress=progress)
+    acts, problems = work_out(new, ds.prices, ds.actions, read_events())
+    actions = _actions_frame(acts)
+    found = set(new["symbol"].unique())
     meta = {
         **ds.meta,
-        "failed": [f for f in failed if f.split(":")[0] not in found],
-        "from_nse": sorted(set(ds.meta.get("from_nse", [])) | found),
+        "source": "prices from NSE's daily files, splits and dividends from Yahoo Finance",
+        "prices_from": "nse",
+        "failed": [f"{s}: not in NSE's files" for s in wanted if s not in found],
+        "notes": ["prices are raw; use the actions table for point-in-time adjustment"],
+        "issues": problems + [f"{i.symbol} {i.date}: {i.problem}" for i in validate(new, actions)],
     }
-    both = pl.concat([ds.prices.select(new.columns), new]).sort("symbol", "date")
-    meta["issues"] = [f"{i.symbol} {i.date}: {i.problem}" for i in validate(both)]
-    return Dataset(both, pl.concat([ds.actions, acts]), ds.membership, meta), missing
+    return Dataset(new, actions, ds.membership, meta)
