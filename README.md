@@ -185,8 +185,6 @@ uv run pytest
 ## 🙏 Credits
 
 - **Fonseca (2026)** for the availability types that NICK is built on.
-- [sigc](https://github.com/esploro-group/sigc), [weir](https://github.com/Dodaflop1/weir) and
-  [lookahead-free](https://github.com/holdout-labs/lookahead-free) also check for look-ahead before running. Have a look at them too.
 - [vishalvx/nifty-indices-datasets](https://github.com/vishalvx/nifty-indices-datasets) for the NIFTY 50 membership history.
 
 [MIT licence](LICENSE). For research and learning, not investment advice.
