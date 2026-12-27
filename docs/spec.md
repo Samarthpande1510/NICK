@@ -131,7 +131,7 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 
 ## 6. Assumptions
 
-`allow survivorship` accepts a universe that is today's member list. `allow restatements` and `allow adjusted_prices` accept revised data and back-adjusted prices. Each `allow` turns that error into warning W001 and the assumption is printed with every result. Leads, full-sample statistics and timing errors can never be allowed.
+`allow survivorship` accepts a universe that is today's member list. `allow restatements` accepts revised data and `allow adjusted_prices` accepts back-adjusted prices; each accepts only its own problem. Each `allow` turns that error into warning W001 and the assumption is printed with every result. Leads, full-sample statistics and timing errors can never be allowed.
 
 ## 7. Built-in functions
 

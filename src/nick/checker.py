@@ -353,7 +353,7 @@ class _Checker:
             d.span,
         )
         if not ds.point_in_time:
-            if Code.E006 in self.allowed:
+            if "restatements" in self.allowed.get(Code.E006, []):
                 self.assumptions.append(
                     f"`{d.source}` holds revised values; restatements are assumed not to matter"
                 )
@@ -644,7 +644,7 @@ class _Checker:
         f = self.env.fields.get(i)
         if f is not None:
             if f.stamp.is_never:
-                if Code.E006 in self.allowed:
+                if "adjusted_prices" in self.allowed.get(Code.E006, []):
                     if self._report:
                         self.assumptions.append(
                             f"`{i}` is back-adjusted; adjustment leakage is assumed harmless"
@@ -939,7 +939,9 @@ class _Checker:
         if code is Code.E011:
             return 'use align="end" (the default), which only uses completed periods'
         if code is Code.E006:
-            return "use point-in-time data, or write `allow restatements` / `allow adjusted_prices` to accept the bias"
+            if "back-adjusted" in root.text:
+                return "use `close`, or write `allow adjusted_prices` to accept the bias"
+            return "use point-in-time data, or write `allow restatements` to accept the bias"
         return None
 
     def check_size(self, z: A.Size, rules: list[RuleInfo]) -> None:

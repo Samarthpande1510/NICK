@@ -317,3 +317,29 @@ def test_allocate():
 
     with pytest.raises(ParseError):
         parse(rule + "size equal_weight(max_positions = 10)\n")
+
+
+LATEST = "data eps = fundamentals_latest.eps known_at(report_date + 1)\nsignal s = eps\n"
+ADJ = "signal s = adj_close\n"
+RULE = "entry long when s > 0 execute at next_open\nexit when s < 0 execute at next_open\n"
+
+
+@pytest.mark.parametrize(
+    "body,allow,ok",
+    [
+        (LATEST, "restatements", True),
+        (LATEST, "adjusted_prices", False),
+        (ADJ, "adjusted_prices", True),
+        (ADJ, "restatements", False),
+    ],
+)
+def test_each_allow_accepts_only_its_own_problem(body, allow, ok):
+    r = run(f"allow {allow}\n{body}{RULE}allocate 5 stocks equally")
+    assert (Code.E006 not in {d.code for d in r.errors}) is ok
+
+
+def test_e006_help_names_the_right_allow():
+    r = run(f"{ADJ}{RULE}allocate 5 stocks equally")
+    assert any("allow adjusted_prices" in (d.help or "") for d in r.errors)
+    r = run(f"{LATEST}{RULE}allocate 5 stocks equally")
+    assert any("allow restatements" in (d.help or "") for d in r.errors)
