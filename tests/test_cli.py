@@ -172,3 +172,14 @@ def test_membership_note_uses_builtin_coverage():
 
     assert _membership_known_until(D({})) == nifty.BUILTIN_MEMBERSHIP_UNTIL
     assert str(_membership_known_until(D({"membership_until": "2024-01-31"}))) == "2024-01-31"
+
+
+def test_best_by_removes_the_picked_by_name_note(tmp_path, capsys):
+    data = tmp_path / "data"
+    _dataset(data)
+    src = (CORPUS / "clean/c04_gap_at_close.nick").read_text().replace("10 stocks", "1 stocks")
+    f = tmp_path / "gap.nick"
+    for extra, noted in (("", True), ("best by momentum(close, 20)[1]\n", False)):
+        f.write_text(src.replace("    cost", extra + "    cost"))
+        assert main(["run", str(f), "--data", str(data), "--out", str(tmp_path / "r")]) == 0
+        assert ("picked by name" in capsys.readouterr().out) is noted
