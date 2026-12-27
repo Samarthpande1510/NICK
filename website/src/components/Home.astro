@@ -1,0 +1,130 @@
+---
+import { Code } from '@astrojs/starlight/components';
+import Moon from './Moon.astro';
+
+const lessons = [
+  ['what-is-nick', 'What is NICK?', 'The mistake it catches, in plain words'],
+  ['install', 'Install it', 'About five minutes'],
+  ['first-strategy', 'Your first strategy', 'A whole file, explained line by line'],
+  ['time', 'When is it known?', 'The one idea behind everything'],
+  ['read-an-error', 'Read an error', 'Break it on purpose, then fix it'],
+  ['backtest', 'Run a backtest', 'Real prices, and what the numbers mean'],
+  ['make-it-yours', 'Make it yours', 'Three changes to try yourself'],
+];
+const rule = `entry long when crosses_above(fast, slow) execute_at price(next_open)`;
+const parts = [
+  ['entry long', 'start owning a stock'],
+  ['when crosses_above(fast, slow)', 'on the day the fast average climbs above the slow one'],
+  ['execute_at price(next_open)', 'and buy it at tomorrow’s opening price'],
+];
+---
+
+<div class="home not-content">
+  <section class="read">
+    <h2>You can read it out loud</h2>
+    <Code code={rule} lang="nick" frame="none" wrap />
+    <dl>
+      {parts.map(([code, say]) => (
+        <div><dt><code>{code}</code></dt><dd>{say}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section>
+    <h2>Seven short lessons</h2>
+    <p>For complete beginners. You don’t need to know trading or programming.</p>
+    <ol>
+      {lessons.map(([slug, name, about], i) => (
+        <li>
+          <a href={`./start/${slug}/`}>
+            <Moon lit={(i + 1) / lessons.length} size={40} />
+            <span><strong>{name}</strong><small>{about}</small></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section>
+    <h2>Already writing?</h2>
+    <ul>
+      <li><a href="./functions/find/">Find a function</a> by what you want to do</li>
+      <li><a href="./errors/find/">Look up an error</a> by its code</li>
+      <li><a href="./language/rules/">Check how a rule works</a>, with every option</li>
+      <li><a href="./reference/recipes/">Copy a ready-made strategy</a> and change it</li>
+    </ul>
+  </section>
+</div>
+
+<style>
+  .home {
+    max-width: 38rem;
+    display: grid;
+    gap: 4rem;
+    padding-bottom: 4rem;
+  }
+  section {
+    min-width: 0;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    background: rgba(5, 15, 26, 0.8);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 2rem;
+    line-height: 1.15;
+  }
+  p {
+    margin: 0 0 1rem;
+  }
+  dl {
+    margin: 1.25rem 0 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  dt code {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.9rem;
+    color: var(--swan);
+  }
+  dd {
+    margin: 0;
+  }
+  ol,
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  ol a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 0.5rem;
+    margin-inline: -0.5rem;
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+  }
+  ol a:hover {
+    background: rgba(143, 211, 218, 0.12);
+  }
+  strong {
+    display: block;
+    font-size: 1.2rem;
+    line-height: 1.3;
+    color: var(--moon);
+  }
+  small {
+    font-size: 1.05rem;
+    line-height: 1.3;
+    color: var(--sl-color-gray-2);
+  }
+  ul li {
+    padding: 0.35rem 0;
+  }
+  ul a {
+    color: var(--swan);
+  }
+</style>

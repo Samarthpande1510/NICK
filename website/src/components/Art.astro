@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import cat from '../assets/cat.webp';
+import moon from '../assets/moon.webp';
+const { name, alt } = Astro.props;
+const pic = { cat, moon }[name as 'cat' | 'moon'];
+---
+
+<div class={`art ${name}`}>
+  <Image src={pic} alt={alt} loading="eager" />
+  {Astro.slots.has('default') && <div><slot /></div>}
+</div>
+
+<style>
+  .art {
+    display: grid;
+    gap: 1.25rem 2rem;
+    align-items: center;
+    margin-block: 1.75rem;
+  }
+  .art :global(img) {
+    display: block;
+    width: 100%;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+  .cat :global(img) {
+    max-width: 24rem;
+    aspect-ratio: 1;
+  }
+  .moon :global(img) {
+    height: clamp(14rem, 40vw, 24rem);
+    object-position: 50% 40%;
+  }
+  @media (min-width: 40rem) {
+    .cat {
+      grid-template-columns: 17rem 1fr;
+    }
+  }
+</style>

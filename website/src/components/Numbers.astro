@@ -1,0 +1,75 @@
+---
+import data from '../data/examples.json';
+const { id } = Astro.props;
+const ex = (data as Record<string, any>)[id];
+if (!ex) throw new Error(`no example called ${id}`);
+---
+
+<div class="numbers" tabindex="0" role="region" aria-label={`Example numbers for ${id}`}>
+  <table>
+    <thead>
+      <tr>
+        <th></th>
+        {ex.columns.map((c: string) => <th scope="col">{c}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {ex.rows.map((row: any) => (
+        <tr class={row.result ? 'result' : 'given'}>
+          <th scope="row"><code>{row.name}</code></th>
+          {row.values.map((v: string) => <td>{v}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .numbers {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(5, 15, 26, 0.6);
+  }
+  .numbers table {
+    display: table;
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .numbers th,
+  .numbers td {
+    padding: 0.5rem 0.7rem;
+    border: 0;
+    text-align: right;
+    white-space: nowrap;
+    background: none;
+  }
+  .numbers thead th {
+    color: var(--dusk);
+    font-weight: 400;
+  }
+  .numbers tbody th {
+    text-align: left;
+    font-weight: 400;
+    position: sticky;
+    left: 0;
+    background: #071523;
+  }
+  .numbers tbody th code {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #d8e4ea;
+  }
+  .result td,
+  .numbers .result th code {
+    color: var(--moon);
+  }
+  .numbers .result > * {
+    border-top: 1px solid var(--line);
+  }
+</style>
