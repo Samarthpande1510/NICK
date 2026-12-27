@@ -363,3 +363,18 @@ def test_exit_short_without_entry_short_warns():
     )
     assert not r.errors
     assert any("exit short` never fires" in d.message for d in r.diagnostics)
+
+
+BASE = "signal s = close\nentry long when s > 1 execute_at next_open\nallocate 5 stocks equally\n"
+
+
+def test_cost_parts_may_differ_by_side():
+    assert not run(BASE + "cost stt 0.1% on sell\ncost stt 0.05% on buy").errors
+
+
+@pytest.mark.parametrize(
+    "costs",
+    ["cost 0.1%\ncost 0.2%", "cost stt 0.1%\ncost stt 0.1% on sell", "cost x 1%\ncost x 2%"],
+)
+def test_same_cost_part_twice_is_an_error(costs):
+    assert "E104" in {d.code.name for d in run(BASE + costs).errors}

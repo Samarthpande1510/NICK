@@ -191,10 +191,16 @@ class _ToAst(Transformer[Token, A.Program]):
         span = _span_meta(meta)
         return A.Size(A.Call("equal_weight", (), (("max_positions", c[0]),), span), span)
 
-    def cost(self, meta: Any, c: list[Token]) -> A.Decl:
-        v = float(c[0])
-        frac = v / 100 if str(c[1]) == "%" else v / 10_000
-        return A.Cost(frac, _span_meta(meta))
+    def cost(self, meta: Any, c: list[Token | None]) -> A.Decl:
+        name, num, unit, side = c
+        v = float(str(num))
+        frac = v / 100 if str(unit) == "%" else v / 10_000
+        return A.Cost(
+            frac,
+            _span_meta(meta),
+            str(name) if name is not None else "total",
+            str(side) if side is not None else "both",
+        )
 
     def strategy(self, meta: Any, c: list[Any]) -> A.Strategy:
         decls: list[A.Decl] = []

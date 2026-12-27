@@ -145,3 +145,14 @@ def test_old_execute_at_spelling_points_to_new_one():
         parse(PRE + "entry long when close > 1 execute at next_open\n}")
     d = ei.value.diagnostic
     assert "execute_at" in d.message and "execute_at next_open" in (d.help or "")
+
+
+def test_cost_parts():
+    s = body("cost brokerage 0.03%\ncost stt 0.1% on sell\ncost slippage 5 bps\ncost 0.01%")
+    got = [(c.name, c.side, round(c.fraction, 6)) for c in s.of_type(A.Cost)]
+    assert got == [
+        ("brokerage", "both", 0.0003),
+        ("stt", "sell", 0.001),
+        ("slippage", "both", 0.0005),
+        ("total", "both", 0.0001),
+    ]

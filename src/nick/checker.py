@@ -287,8 +287,13 @@ class _Checker:
         for c in costs:
             if not (0 <= c.fraction < 1):
                 self.err(Code.E106, "cost must be between 0% and 100%", c.span)
-        for c in costs[1:]:
-            self.err(Code.E104, "cost is declared twice", c.span)
+        seen_costs: set[tuple[str, str]] = set()
+        for c in costs:
+            sides = ("buy", "sell") if c.side == "both" else (c.side,)
+            if any((c.name, s) in seen_costs for s in sides):
+                what = "cost" if c.name == "total" else f"cost `{c.name}`"
+                self.err(Code.E104, f"{what} is declared twice", c.span)
+            seen_costs.update((c.name, s) for s in sides)
         for z in self.s.of_type(A.Size)[1:]:
             self.err(Code.E104, "allocate is declared twice", z.span)
 

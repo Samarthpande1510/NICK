@@ -60,7 +60,7 @@ rule      := "entry" ("long" | "short") "when" expr execute
            | "exit" ["long" | "short"] "when" expr execute
 execute   := "execute_at" ("open" | "close" | "next_open" | "next_close")
 allocate  := "allocate" expr "stocks" ("by" expr | "equally")
-cost      := "cost" NUMBER ("%" | "bps")
+cost      := "cost" [NAME] NUMBER ("%" | "bps") ["on" ("buy" | "sell")]
 
 expr      := or
 or        := and ("or" and)*
@@ -78,6 +78,8 @@ arg       := expr | NAME "=" expr
 ```
 
 Comparisons do not chain; use `between(x, low, high)`. Binary operators are left-associative except `**`, which is right-associative and binds tighter than unary minus (`-2 ** 2` is `-(2 ** 2)`). `x[k]` is `x` lagged by `k` bars. `if(c, a, b)` is the conditional.
+
+Costs are charged on the traded value and add up. `cost 0.1%` is one total; named parts such as `cost brokerage 0.03%`, `cost stt 0.1% on sell` and `cost slippage 5 bps` let you set each piece, on both sides or only on buys or sells. The same part twice on the same side is error E104.
 
 `exit long` closes only long positions, `exit short` only short ones, and plain `exit` closes both. An `exit long` or `exit short` with no matching `entry` gives warning W002.
 

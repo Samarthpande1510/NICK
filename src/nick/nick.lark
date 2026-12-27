@@ -29,7 +29,8 @@ EVENT: "next_open" | "next_close" | "open" | "close"
 
 ?allocate: "allocate" expr "stocks" "by" expr -> allocate_by
          | "allocate" expr "stocks" "equally" -> allocate_equally
-cost: "cost" NUMBER PCT_UNIT
+cost: "cost" [NAME] NUMBER PCT_UNIT ["on" COST_SIDE]
+COST_SIDE: "buy" | "sell"
 PCT_UNIT: "%" | "bps"
 
 // ---- expressions, lowest precedence first --------------------------------

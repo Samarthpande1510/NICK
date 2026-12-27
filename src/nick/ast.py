@@ -154,6 +154,8 @@ class Size:
 class Cost:
     fraction: float
     span: Span = field(default=NOSPAN, compare=False)
+    name: str = "total"
+    side: str = "both"
 
 
 @dataclass(frozen=True, slots=True)
