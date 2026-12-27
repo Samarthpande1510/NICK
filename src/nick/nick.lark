@@ -12,8 +12,8 @@ universe_def: "universe" NAME "{" NAME "}"
 strategy: "strategy" NAME "on" NAME "{" decl* "}"
 
 ?decl: constant | allow | data | signal | rule | leaving | holding | allocate | cost | impact | fill_limit | cash_earns | short_costs | delisting | on_conflict | add_up_to | best
-?on_conflict: "on" "conflict" "exit" -> conflict_exit
-            | "on" "conflict" "entry" -> conflict_entry
+?on_conflict: _ON_CONFLICT "exit" -> conflict_exit
+            | _ON_CONFLICT "entry" -> conflict_entry
 add_up_to: "add" "up" "to" expr "times"
 best: "best" "by" expr
 holding: "rule_when_holding" [holding_names] "{" exit* "}"
@@ -43,6 +43,7 @@ cash_earns: "cash" "earns" NUMBER PCT_UNIT
 short_costs: "short" "costs" NUMBER PCT_UNIT
 delisting: "delisting" "loses" NUMBER PCT_UNIT
 COST_SIDE: "buy" | "sell"
+_ON_CONFLICT.2: /on\s+conflict\b/
 PCT_UNIT: "%" | "bps"
 
 // ---- expressions, lowest precedence first --------------------------------
