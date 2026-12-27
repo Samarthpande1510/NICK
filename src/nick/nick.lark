@@ -22,7 +22,7 @@ annotation: "@" NAME ["[" INT "]"]
 
 rule: entry | exit
 entry: "entry" SIDE "when" expr execute
-exit: "exit" "when" expr execute
+exit: "exit" [SIDE] "when" expr execute
 SIDE: "long" | "short"
 execute: "execute_at" EVENT
 EVENT: "next_open" | "next_close" | "open" | "close"

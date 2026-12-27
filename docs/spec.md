@@ -57,7 +57,7 @@ allow     := "allow" NAME
 data      := "data" NAME "=" NAME "." NAME ["known_at" "(" NAME ["+" INT] ")"]
 signal    := "signal" NAME ["@" EVENTNAME ["[" INT "]"]] "=" expr
 rule      := "entry" ("long" | "short") "when" expr execute
-           | "exit" "when" expr execute
+           | "exit" ["long" | "short"] "when" expr execute
 execute   := "execute_at" ("open" | "close" | "next_open" | "next_close")
 allocate  := "allocate" expr "stocks" ("by" expr | "equally")
 cost      := "cost" NUMBER ("%" | "bps")
@@ -77,7 +77,9 @@ atom      := NUMBER | STRING | "true" | "false" | NAME
 arg       := expr | NAME "=" expr
 ```
 
-Comparisons do not chain. Binary operators are left-associative. `x[k]` is `x` lagged by `k` bars. `if(c, a, b)` is the conditional.
+Comparisons do not chain; use `between(x, low, high)`. Binary operators are left-associative except `**`, which is right-associative and binds tighter than unary minus (`-2 ** 2` is `-(2 ** 2)`). `x[k]` is `x` lagged by `k` bars. `if(c, a, b)` is the conditional.
+
+`exit long` closes only long positions, `exit short` only short ones, and plain `exit` closes both. An `exit long` or `exit short` with no matching `entry` gives warning W002.
 
 ## 4. Time model
 

@@ -343,3 +343,23 @@ def test_e006_help_names_the_right_allow():
     assert any("allow adjusted_prices" in (d.help or "") for d in r.errors)
     r = run(f"{LATEST}{RULE}allocate 5 stocks equally")
     assert any("allow restatements" in (d.help or "") for d in r.errors)
+
+
+def test_exit_sides_parse():
+    from nick import ast as A
+
+    s = parse(
+        "signal s = close\nentry long when s > 1 execute_at next_open\n"
+        "exit long when s < 1 execute_at next_open\nexit when s < 0 execute_at next_open\n"
+        "allocate 5 stocks equally"
+    )
+    assert [r.action for r in s.of_type(A.Rule)] == ["enter_long", "exit_long", "exit"]
+
+
+def test_exit_short_without_entry_short_warns():
+    r = run(
+        "signal s = close\nentry long when s > 1 execute_at next_open\n"
+        "exit short when s < 1 execute_at next_open\nallocate 5 stocks equally"
+    )
+    assert not r.errors
+    assert any("exit short` never fires" in d.message for d in r.diagnostics)

@@ -270,6 +270,19 @@ class _Checker:
         rules = self.s.of_type(A.Rule)
         if rules and not any(r.action.startswith("enter") for r in rules):
             self.err(Code.E105, "strategy has exit rules but no entry rule", self.s.span)
+        sides = {r.action.removeprefix("enter_") for r in rules if r.action.startswith("enter")}
+        for r in rules:
+            side = r.action.removeprefix("exit_")
+            if r.action.startswith("exit_") and side not in sides:
+                self.diags.add(
+                    Diagnostic(
+                        Code.W002,
+                        f"`exit {side}` never fires: there is no `entry {side}` rule",
+                        r.span,
+                        help=f"use plain `exit` or add an `entry {side}` rule",
+                        severity=Severity.WARNING,
+                    )
+                )
         costs = self.s.of_type(A.Cost)
         for c in costs:
             if not (0 <= c.fraction < 1):

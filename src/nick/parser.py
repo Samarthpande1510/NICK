@@ -173,8 +173,9 @@ class _ToAst(Transformer[Token, A.Program]):
         return A.Rule(f"enter_{side}", cond, ex.event, ex.span, _span_meta(meta))
 
     def exit(self, meta: Any, c: list[Any]) -> A.Decl:
-        cond, ex = c[0], c[1]
-        return A.Rule("exit", cond, ex.event, ex.span, _span_meta(meta))
+        side, cond, ex = c[0], c[1], c[2]
+        action = f"exit_{side}" if side is not None else "exit"
+        return A.Rule(action, cond, ex.event, ex.span, _span_meta(meta))
 
     def rule(self, meta: Any, c: list[Any]) -> A.Decl:
         r: A.Decl = c[0]
