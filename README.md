@@ -144,6 +144,9 @@ code --install-extension nick.vsix
 | 4,106 random strategies that NICK accepted, attacked by changing the future | **0 leaks found** |
 | 9 strategies, also written for vectorbt and Backtrader | **the same trades in all three** |
 
+**On real NIFTY 50 prices**, a breakout strategy that loses 1.2% a year "makes" 65.9% a year if you forget one shift. We
+tried the same mistake in 8 strategies: 5 looked better than they are, and 3 looked worse.
+
 On those same 25 mistakes, vectorbt gave no warning. It doesn't promise to, so you wouldn't know.
 
 [All results and their limits](benchmarks/README.md) · [The proof](docs/soundness.md)
@@ -167,9 +170,9 @@ the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus)
 
 - [x] Language, checker, backtester
 - [x] NIFTY 50 history with prices from the exchange
+- [x] How much look-ahead changes results on real data
 - [ ] `pip install`
 - [ ] VS Code Marketplace
-- [ ] How much does look-ahead inflate results on real data?
 - [ ] More markets
 
 ## 🤝 Contributing
