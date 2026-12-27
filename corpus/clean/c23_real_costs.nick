@@ -1,0 +1,23 @@
+# expect: ok
+# Long and short trend following with the costs of real trading spelled out.
+universe nifty { NIFTY50_PIT }
+
+strategy real_costs on nifty {
+    signal strength = momentum(close, 120)
+
+    entry long when crosses_above(strength, 0) execute_at price(next_open)
+    exit long when crosses_below(strength, 0) execute_at price(next_open)
+    entry short when crosses_below(strength, -0.2) execute_at price(next_open)
+    exit short when crosses_above(strength, -0.1) execute_at price(next_open)
+
+    allocate 10 stocks equally
+    best by magnitude(strength)
+
+    cost brokerage 0.03%
+    cost stt 0.1% on sell
+    cost impact 10 bps at 1% of volume
+    fill at most 5% of volume
+    cash earns 6%
+    short costs 8%
+    delisting loses 30%
+}

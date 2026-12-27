@@ -1,0 +1,18 @@
+# expect: ok
+# Moving-average crossover on NIFTY 50, trading at the next open.
+universe nifty { NIFTY50_PIT }
+
+strategy sma_cross on nifty {
+    int fast = 20
+    int slow = 50
+
+    signal fast_ma    @close = sma(close, fast)
+    signal slow_ma    @close = sma(close, slow)
+    signal volatility @close = rolling_std(returns(close, 1), 20)
+
+    entry long when crosses_above(fast_ma, slow_ma) execute_at price(next_open)
+    exit       when crosses_below(fast_ma, slow_ma) execute_at price(next_open)
+
+    allocate 10 stocks by inverse_volatility(volatility)
+    cost 0.1%
+}

@@ -1,0 +1,9 @@
+# expect: E007
+universe nifty { NIFTY50_PIT }
+
+strategy missing_known_at on nifty {
+    data eps = fundamentals.eps
+    entry long when eps > 0 execute_at price(next_open)
+    allocate 10 stocks equally
+    cost 0.1%
+}

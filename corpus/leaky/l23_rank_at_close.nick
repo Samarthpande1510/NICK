@@ -1,0 +1,8 @@
+# expect: E001
+universe nifty { NIFTY50_PIT }
+
+strategy rank_at_close on nifty {
+    entry long when rank(returns(close, 5)) > 0.9 execute_at price(close)
+    allocate 10 stocks equally
+    cost 0.1%
+}

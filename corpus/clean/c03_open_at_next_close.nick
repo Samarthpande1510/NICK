@@ -1,0 +1,9 @@
+# expect: ok
+# Decide on bar t, trade at the close of t+1 using the open of t+1.
+universe nifty { NIFTY50_PIT }
+
+strategy open_at_next_close on nifty {
+    entry long when future(open, 1) > close * 1.02 execute_at price(next_close)
+    allocate 10 stocks equally
+    cost 0.1%
+}

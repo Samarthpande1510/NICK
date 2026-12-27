@@ -1,0 +1,466 @@
+"""Command line: nk check | explain | run | data."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from datetime import date
+from pathlib import Path
+
+from nick import __version__
+from nick import ast as A
+from nick.checker import ProgramResult, check_program
+from nick.diagnostics import Diagnostic
+from nick.parser import ParseError, parse
+
+
+def _load(path: Path) -> tuple[str, A.Program | None, int]:
+    src = path.read_text(encoding="utf-8")
+    try:
+        return src, parse(src), 0
+    except ParseError as e:
+        print(e.diagnostic.render(src, str(path)), file=sys.stderr)
+        return src, None, 2
+
+
+def _report(r: ProgramResult, src: str, path: Path) -> None:
+    diags = r.all_diagnostics
+    if diags:
+        print(r.render(src, str(path)), file=sys.stderr)
+        print(file=sys.stderr)
+    for res in r.results:
+        n_err = len(res.errors)
+        if res.ok:
+            line = f"{path}: {res.strategy.name}: no look-ahead"
+            if res.assumptions:
+                line += f", given {len(res.assumptions)} stated assumption(s)"
+            print(line)
+            for a in res.assumptions:
+                print(f"  assumes: {a}")
+        else:
+            print(f"{path}: {res.strategy.name}: {n_err} error(s)", file=sys.stderr)
+    n_err, n_warn = len(r.errors), len(diags) - len(r.errors)
+    if not r.ok or n_warn:
+        out = sys.stdout if r.ok else sys.stderr
+        print(f"{path}: {n_err} error(s), {n_warn} warning(s)", file=out)
+
+
+def _as_dict(d: Diagnostic) -> dict[str, object]:
+    return {
+        "code": f"NICK-{d.code.name}",
+        "severity": d.severity.value,
+        "message": d.message,
+        "line": d.span.line,
+        "col": d.span.col,
+        "end_line": d.span.end_line,
+        "end_col": d.span.end_col,
+        "label": d.label,
+        "notes": list(d.notes),
+        "help": d.help,
+    }
+
+
+def cmd_check_json(files: list[str]) -> int:
+    worst = 0
+    out = []
+    for p in files:
+        src = Path(p).read_text(encoding="utf-8")
+        try:
+            r = check_program(parse(src))
+        except ParseError as e:
+            out.append({"file": p, "ok": False, "diagnostics": [_as_dict(e.diagnostic)]})
+            worst = max(worst, 2)
+            continue
+        out.append(
+            {
+                "file": p,
+                "ok": r.ok,
+                "diagnostics": [_as_dict(d) for d in r.all_diagnostics],
+                "assumptions": r.assumptions,
+                "strategies": [
+                    {"name": res.strategy.name, "universe": res.strategy.on, "ok": res.ok}
+                    for res in r.results
+                ],
+            }
+        )
+        if not r.ok:
+            worst = max(worst, 1)
+    print(json.dumps(out, indent=2))
+    return worst
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    if args.format == "json":
+        return cmd_check_json(args.files)
+    worst = 0
+    for p in args.files:
+        src, s, code = _load(Path(p))
+        if s is None:
+            worst = max(worst, code)
+            continue
+        r = check_program(s)
+        _report(r, src, Path(p))
+        if not r.ok:
+            worst = max(worst, 1)
+    return worst
+
+
+def cmd_explain(args: argparse.Namespace) -> int:
+    path = Path(args.file)
+    src, prog, code = _load(path)
+    if prog is None:
+        return code
+    r = check_program(prog)
+    for res in r.results:
+        s = res.strategy
+        uni = s.of_type(A.Universe)
+        print(f"strategy {s.name} on {s.on}" + (f" ({uni[0].name})" if uni else ""))
+        if res.params:
+            print("\nconstants")
+            for k, v in res.params.items():
+                print(f"  {k} = {v:g}" if isinstance(v, float) else f"  {k} = {v}")
+        if res.signal_stamps:
+            print("\nsignals (known at)")
+            width = max(len(n) for n in res.signal_stamps)
+            for sig in s.of_type(A.Signal):
+                st = res.signal_stamps.get(sig.name)
+                declared = f"   declared @{sig.declared}" if sig.declared is not None else ""
+                print(f"  {sig.name:<{width}}  {st}{declared}")
+        print("\nrules")
+        for info in res.rules:
+            ok = "ok " if info.stamp.known_strictly_before(info.event.stamp) else "LEAK"
+            what = info.rule.title
+            print(
+                f"  [{ok}] {what:<15} uses data known at {info.stamp}, trades at {info.event.stamp}"
+            )
+            print(f"         {A.pretty(info.rule.cond)}")
+        if res.assumptions:
+            print("\nassumptions")
+            for a in res.assumptions:
+                print(f"  {a}")
+        print()
+    _report(r, src, path)
+    return 0 if r.ok else 1
+
+
+def _pct(x: float) -> str:
+    return "n/a" if math.isnan(x) else f"{x * 100:.1f}%"
+
+
+def _money(x: float) -> str:
+    return f"{x:,.0f}"
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    from nick.data import nifty
+    from nick.engine import Backtest
+    from nick.evaluator import EvalError
+
+    path = Path(args.file)
+    src = path.read_text(encoding="utf-8")
+    try:
+        prog = parse(src)
+    except ParseError as e:
+        print(e.diagnostic.render(src, str(path)))
+        return 1
+    r = check_program(prog)
+    if not r.ok:
+        _report(r, src, path)
+        print("not run: fix the errors above first")
+        return 1
+    data = Path(args.data)
+    if not (data / "prices.parquet").exists():
+        print(f"no data at {data}: run `nk data download` first, or pass --data")
+        return 2
+    ds = nifty.load(data)
+    panel = nifty.to_panel(ds)
+    start = date.fromisoformat(args.start) if args.start else None
+    end = date.fromisoformat(args.end) if args.end else None
+    code = 0
+    for res in r.results:
+        s = res.strategy
+        if args.strategy and s.name != args.strategy:
+            continue
+        uni = s.of_type(A.Universe)
+        print(f"strategy {s.name} on {s.on} ({uni[0].name if uni else '?'})")
+        print(
+            f"  data         {data}: {panel.S} stocks, {panel.dates[0]} to {panel.dates[-1]}, "
+            f"downloaded {str(ds.meta.get('downloaded_at', '?'))[:10]}"
+        )
+        try:
+            out = Backtest(s, panel, capital=args.capital, start=start, end=end).run()
+        except EvalError as e:
+            print(f"  not run: {e}")
+            code = 1
+            continue
+        if not out.dates:
+            print("  not run: no trading days in the chosen period")
+            code = 1
+            continue
+        print(f"  period       {out.dates[0]} to {out.dates[-1]} ({len(out.dates)} trading days)")
+        print(f"  capital      {_money(args.capital)}")
+        for info in res.rules:
+            what = info.rule.title
+            print(
+                f"  timing       {what}: data known at {info.stamp}, trades at {info.event.stamp}"
+            )
+        for c in s.of_type(A.Cost):
+            side = "" if c.side == "both" else f" on {c.side}"
+            print(f"  cost         {c.name} {c.fraction * 100:g}%{side}")
+        for i in s.of_type(A.Impact):
+            print(f"  cost         impact {i.fraction * 100:g}% at {i.at * 100:g}% of volume")
+        for f in s.of_type(A.FillLimit):
+            print(f"  fills        at most {f.fraction * 100:g}% of usual daily volume")
+        for earns in s.of_type(A.CashEarns):
+            print(f"  cash         earns {earns.rate * 100:g}% a year")
+        for b in s.of_type(A.ShortCosts):
+            print(f"  shorts       cost {b.rate * 100:g}% a year")
+        for x in s.of_type(A.Delisting):
+            print(f"  delisting    loses {x.loss * 100:g}% when the payout isn't known")
+        for a in res.assumptions:
+            print(f"  assumption   {a}")
+        if out.conflicts:
+            first = ", ".join(f"{c.day} {c.symbol}" for c in out.conflicts[:10])
+            more = f", and {len(out.conflicts) - 10} more" if len(out.conflicts) > 10 else ""
+            print(
+                f"error[NICK-E301]: entry and exit both fired on the same day "
+                f"({len(out.conflicts)} times)\n  {first}{more}\n"
+                "  help: add `on conflict exit` or `on conflict entry` to say which one wins"
+            )
+            code = 1
+            continue
+        m = out.metrics()
+        print("  results")
+        print(f"    final value    {_money(out.equity[-1])}")
+        print(f"    total return   {_pct(m['total_return'])}")
+        print(f"    per year       {_pct(m['cagr'])}")
+        print(f"    volatility     {_pct(m['volatility'])} a year")
+        print(f"    sharpe         {m['sharpe']:.2f}")
+        print(f"    max drawdown   {_pct(m['max_drawdown'])}")
+        print(f"    trades         {int(m['trades'])} (won {_pct(m['win_rate'])})")
+        print(f"    costs paid     {_money(m['costs_paid'])}")
+        if out.interest:
+            print(f"    interest       {_money(out.interest)}")
+        if out.borrow_paid:
+            print(f"    short fees     {_money(out.borrow_paid)}")
+        for n in out.notes:
+            print(f"  note         {n}")
+        known = _membership_known_until(ds)
+        if known is not None and out.dates[-1] > known:
+            print(
+                f"  note         the membership history only goes up to {known}; after that the index is assumed "
+                "unchanged, so later joins and exits are missing"
+            )
+        folder = Path(args.out) / s.name
+        _save(out, folder)
+        print(f"  saved        {folder}/equity.csv, {folder}/trades.csv")
+        print()
+    return code
+
+
+def _membership_known_until(ds: object) -> date | None:
+    m = getattr(ds, "membership", None)
+    if m is None or m.is_empty():
+        return None
+    until = getattr(ds, "meta", {}).get("membership_until")
+    if until:
+        return date.fromisoformat(until)
+    dates = m["start"].to_list() + [d for d in m["end"].to_list() if d is not None]
+    if not dates:
+        return None
+    from nick.data import nifty
+
+    builtin = nifty.read_membership()
+    b = builtin["start"].to_list() + [d for d in builtin["end"].to_list() if d is not None]
+    last: date = max(dates)
+    if last == nifty.FIRST_BUILTIN_LAST_CHANGE:
+        return nifty.FIRST_BUILTIN_UNTIL
+    return nifty.BUILTIN_MEMBERSHIP_UNTIL if last == max(b) else last
+
+
+def _save(out: object, folder: Path) -> None:
+    import polars as pl
+
+    from nick.engine import Result
+
+    assert isinstance(out, Result)
+    folder.mkdir(parents=True, exist_ok=True)
+    pl.DataFrame({"date": out.dates, "equity": out.equity}).write_csv(folder / "equity.csv")
+    pl.DataFrame(
+        [
+            {
+                "symbol": t.symbol,
+                "side": t.side,
+                "entry_date": t.entry_date,
+                "entry_price": t.entry_price,
+                "exit_date": t.exit_date,
+                "exit_price": t.exit_price,
+                "shares": int(t.shares),
+                "return": t.pnl,
+            }
+            for t in out.trades
+        ],
+        schema={
+            "symbol": pl.String,
+            "side": pl.String,
+            "entry_date": pl.Date,
+            "entry_price": pl.Float64,
+            "exit_date": pl.Date,
+            "exit_price": pl.Float64,
+            "shares": pl.Int64,
+            "return": pl.Float64,
+        },
+    ).write_csv(folder / "trades.csv")
+
+
+def cmd_data_download(args: argparse.Namespace) -> int:
+    import polars as pl
+
+    from nick.data import nifty
+
+    today = args.symbols.split(",") if args.symbols else nifty.fetch_constituents()
+    changes = pl.read_csv(args.changes, try_parse_dates=True) if args.changes else None
+    membership = None
+    if changes is None and not args.today_only:
+        membership = nifty.read_membership(Path(args.membership) if args.membership else None)
+        new, gone = nifty.compare_with_today(membership, today)
+        if new or gone:
+            print("membership history is behind today's index list:")
+            if new:
+                print(f"  in the index today but not in the history: {', '.join(new)}")
+            if gone:
+                print(f"  in the history but not in the index today: {', '.join(gone)}")
+            print("  add the dates of these changes to the membership file to fix this")
+    ds = nifty.download(
+        today, date.fromisoformat(args.start), changes=changes, membership=membership
+    )
+    if membership is not None and not args.membership:
+        ds.meta["membership_until"] = nifty.BUILTIN_MEMBERSHIP_UNTIL.isoformat()
+    issues = nifty.validate(ds.prices) if not ds.prices.is_empty() else []
+    ds.meta["issues"] = [f"{i.symbol} {i.date}: {i.problem}" for i in issues]
+    nifty.save(ds, Path(args.out))
+    n_sym = ds.prices["symbol"].n_unique() if ds.prices.height else 0
+    print(f"saved {ds.prices.height} rows for {n_sym} symbols to {args.out}")
+    print(
+        f"{ds.actions.height} corporate actions, {len(issues)} data issue(s), "
+        f"{len(ds.meta['failed'])} failed download(s)"
+    )
+    for f in ds.meta["failed"]:
+        print(f"  no prices: {f}")
+    if ds.meta["failed"]:
+        print("  run `nk data nse` to get these from NSE's own files")
+    if not ds.point_in_time_membership:
+        print(
+            "membership: today's list only (strategies must use `allow survivorship` until history is added)"
+        )
+    return 0
+
+
+def cmd_data_nse(args: argparse.Namespace) -> int:
+    from nick.data import nifty, nse
+
+    folder = Path(args.path)
+    ds = nifty.load(folder)
+    failed = [f.split(":")[0] for f in ds.meta.get("failed", [])]
+    if not failed:
+        print("every stock already has prices")
+        return 0
+    print(f"looking for {', '.join(failed)} in NSE's daily files")
+    try:
+        new, missing = nse.fill(ds, Path(args.cache))
+    except OSError as e:
+        print(f"error: NSE stopped answering ({e})")
+        print("  the days already downloaded are kept; run the same command again to continue")
+        return 1
+    nifty.save(new, folder)
+    found = new.meta["from_nse"]
+    print(f"added {new.prices.height - ds.prices.height} rows for {', '.join(found) or 'no stock'}")
+    if missing:
+        print(f"NSE has no file for {len(missing)} day(s), first {missing[0]}")
+    for f in new.meta["failed"]:
+        print(f"  no prices: {f}")
+    if found:
+        print("  note: NSE's files don't list dividends, so these stocks have none")
+    return 0
+
+
+def cmd_data_check(args: argparse.Namespace) -> int:
+    from nick.data import nifty
+
+    ds = nifty.load(Path(args.path))
+    issues = nifty.validate(ds.prices)
+    print(
+        f"{ds.prices.height} rows, {ds.prices['symbol'].n_unique()} symbols, "
+        f"{ds.prices['date'].min()!s} to {ds.prices['date'].max()!s}"
+    )
+    print(
+        f"downloaded {ds.meta.get('downloaded_at')}, point-in-time membership: {ds.point_in_time_membership}"
+    )
+    for i in issues[:50]:
+        print(f"  {i.symbol} {i.date}: {i.problem}")
+    if len(issues) > 50:
+        print(f"  ... and {len(issues) - 50} more")
+    return 0 if not issues else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="nk", description="NICK: No Information from Coming Knowledge"
+    )
+    ap.add_argument("--version", action="version", version=f"nk {__version__}")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    c = sub.add_parser("check", help="type-check strategies for look-ahead")
+    c.add_argument("files", nargs="+")
+    c.add_argument("--format", choices=["text", "json"], default="text")
+    c.set_defaults(fn=cmd_check)
+
+    e = sub.add_parser("explain", help="show when every signal is known and when every rule trades")
+    e.add_argument("file")
+    e.set_defaults(fn=cmd_explain)
+
+    r = sub.add_parser("run", help="check a strategy and backtest it")
+    r.add_argument("file")
+    r.add_argument("--data", default="data/nifty50", help="downloaded dataset folder")
+    r.add_argument("--strategy", help="run only this strategy from the file")
+    r.add_argument("--start", help="first trading day, YYYY-MM-DD")
+    r.add_argument("--end", help="last trading day, YYYY-MM-DD")
+    r.add_argument("--capital", type=float, default=1_000_000.0)
+    r.add_argument("--out", default="results", help="where to save equity and trades")
+    r.set_defaults(fn=cmd_run)
+
+    d = sub.add_parser("data", help="download and inspect market data")
+    dsub = d.add_subparsers(dest="data_cmd", required=True)
+    dl = dsub.add_parser("download", help="download NIFTY 50 daily data")
+    dl.add_argument("--out", default="data/nifty50")
+    dl.add_argument("--start", default="2010-01-01")
+    dl.add_argument("--symbols", help="comma-separated, default: current NIFTY 50")
+    dl.add_argument(
+        "--membership",
+        help="CSV of membership intervals (symbol,start,end); default: the built-in NIFTY 50 history",
+    )
+    dl.add_argument(
+        "--changes", help="CSV of index changes (date,added,removed) instead of --membership"
+    )
+    dl.add_argument(
+        "--today-only",
+        action="store_true",
+        help="use today's members for every date (survivorship bias)",
+    )
+    dl.set_defaults(fn=cmd_data_download)
+    dn = dsub.add_parser("nse", help="add the stocks Yahoo has no prices for, from NSE's files")
+    dn.add_argument("path", nargs="?", default="data/nifty50")
+    dn.add_argument("--cache", default="data/nse_cache", help="where to keep the daily files")
+    dn.set_defaults(fn=cmd_data_nse)
+    dc = dsub.add_parser("check", help="validate a downloaded dataset")
+    dc.add_argument("path", nargs="?", default="data/nifty50")
+    dc.set_defaults(fn=cmd_data_check)
+
+    args = ap.parse_args(argv)
+    return int(args.fn(args))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

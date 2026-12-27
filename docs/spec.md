@@ -1,0 +1,269 @@
+# NICK language specification
+
+Version 0.1 (milestone 1). NICK stands for No Information from Coming Knowledge.
+
+NICK is a language for daily-bar trading strategies. Its compiler accepts a strategy only if every trading decision uses information that was available before the trade executes. The type system is the availability-type system of Fonseca (2026), *Look-Ahead-Freedom as Temporal Non-Interference*, applied to a fixed set of strategy built-ins whose timing is known exactly.
+
+## 1. A first example
+
+```
+universe nifty { NIFTY50_PIT }
+
+strategy sma_cross on nifty {
+    int fast = 20
+    int slow = 50
+
+    signal fast_ma    @close = sma(close, fast)
+    signal slow_ma    @close = sma(close, slow)
+    signal volatility @close = rolling_std(returns(close, 1), 20)
+
+    entry long when crosses_above(fast_ma, slow_ma) execute_at price(next_open)
+    exit       when crosses_below(fast_ma, slow_ma) execute_at price(next_open)
+
+    allocate 10 stocks by inverse_volatility(volatility)
+    cost 0.1%
+}
+```
+
+The `universe` block names a set of stocks (`nifty`) and says which catalog universe it is (`NIFTY50_PIT`, the NIFTY 50 with its members on each past date). Several strategies may share one universe, and one file may hold several universes and strategies:
+
+```
+universe banks { NIFTY50_PIT }
+universe large_caps { NIFTY50_PIT }
+
+strategy a on banks { ... }
+strategy b on large_caps { ... }
+```
+
+Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast = 20`, `float threshold = 1.5`, `bool use_filter = true`. An `int` must hold a whole number. Each strategy is checked on its own. `nk check sma_cross.nick` accepts the example. `nk explain sma_cross.nick` prints when each signal is known and when each rule trades.
+
+## 2. Lexical structure
+
+- Comments start with `#` or `//` and run to the end of the line.
+- Whitespace, including newlines, is not significant. Every statement starts with a keyword, so a long expression may span several lines.
+- A file holds `universe` blocks and `strategy` blocks, in any number. Each strategy names the universe it trades with `on`; a strategy without a declared universe does not compile.
+- Names: `[A-Za-z_][A-Za-z0-9_]*`, excluding the reserved words `strategy universe on int float bool allow data signal entry exit when execute_at rule_when_holding exit_when_leaving_universe allocate stocks by equally cost and or not true false known_at long short`.
+- Numbers: `20`, `0.5`, `1e-3`. Strings: `"W"` (used only for options).
+
+## 3. Grammar
+
+```
+file      := (universe | strategy)*
+universe  := "universe" NAME "{" NAME "}"
+strategy  := "strategy" NAME "on" NAME "{" decl* "}"
+decl      := constant | allow | data | signal | rule | leaving | holding | allocate | cost | impact | filllimit | cash | short | delisting | conflict | add | best
+conflict  := "on" "conflict" ("exit" | "entry")
+add       := "add" "up" "to" expr "times"
+best      := "best" "by" expr
+leaving   := "exit_when_leaving_universe" "execute_at" "price" "(" EVENT ")"
+holding   := "rule_when_holding" ["(" NAME ("," NAME)* ")"] "{" exit_rule* "}"
+constant  := ("int" | "float" | "bool") NAME "=" expr
+allow     := "allow" NAME
+data      := "data" NAME "=" NAME "." NAME ["known_at" "(" NAME ["+" INT] ")"]
+signal    := "signal" NAME ["@" EVENTNAME ["[" INT "]"]] "=" expr
+rule      := "entry" ("long" | "short") "when" expr execute
+           | "exit" ["long" | "short"] "when" expr execute
+execute   := "execute_at" "price" "(" ("open" | "close" | "next_open" | "next_close") ")"
+allocate  := "allocate" expr "stocks" ("by" expr | "equally")
+cost      := "cost" [NAME] NUMBER ("%" | "bps") ["on" ("buy" | "sell")]
+impact    := "cost" "impact" NUMBER ("%" | "bps") "at" NUMBER ("%" | "bps") "of" "volume"
+filllimit := "fill" "at" "most" NUMBER ("%" | "bps") "of" "volume"
+cash      := "cash" "earns" NUMBER ("%" | "bps")
+short     := "short" "costs" NUMBER ("%" | "bps")
+delisting := "delisting" "loses" NUMBER ("%" | "bps")
+
+expr      := or
+or        := and ("or" and)*
+and       := not ("and" not)*
+not       := "not" not | cmp
+cmp       := sum [("<" | "<=" | ">" | ">=" | "==" | "!=") sum]
+sum       := product (("+" | "-") product)*
+product   := unary (("*" | "/") unary)*
+unary     := "-" unary | power
+power     := postfix ["**" unary]
+postfix   := atom ("[" expr "]")*
+atom      := NUMBER | STRING | "true" | "false" | NAME
+           | NAME "(" [arg ("," arg)*] ")" | "(" expr ")"
+arg       := expr | NAME "=" expr
+```
+
+Comparisons do not chain; use `between(x, low, high)`. Binary operators are left-associative except `**`, which is right-associative and binds tighter than unary minus (`-2 ** 2` is `-(2 ** 2)`). `x[k]` is `x` lagged by `k` bars. `if(c, a, b)` is the conditional.
+
+**Position values.** `entry_price` (the price the entry filled at), `bars_held` (bars since the fill) and `pnl` (profit as a fraction of the entry price) exist only in `exit` rules. Using one in a signal or an entry rule is error E100. They are known from the entry's fill event; `pnl` also needs the bar's close. `rule_when_holding { ... }` groups exit rules that use them. Its optional list, such as `rule_when_holding (entry_price, bars_held)`, is checked: a value used but not listed is error E105, and one listed but not used is warning W002.
+
+**Trade rules.** If an entry and an exit fire for the same stock on the same day, the backtest still runs to the end and then reports every such day as an error, unless `on conflict exit` or `on conflict entry` says which wins. An entry for a stock already held is ignored unless `add up to N times` allows that many extra buys. When more stocks qualify than `allocate n stocks` allows, `best by <formula>` takes the n with the highest value; without it the choice is by symbol and the results say so. The `best by` formula is checked against the earliest entry event.
+
+**Leaving the universe.** `exit_when_leaving_universe execute_at price(<event>)` sells a held stock once it is no longer a member. It needs a trade time like every rule, may appear once (E104), and uses membership, known at the pre-open. Without it, a stock that leaves is kept until another exit fires. On a universe that is today's list it can never fire, which is warning W002.
+
+**Fills.** Only whole shares are bought: the money is divided by the price and rounded down, and the rest stays in cash. A split changes the number of shares on its ex-date; a leftover part of a share, and every dividend, is paid in cash. If a stock has no price at the fill, a sale waits for the next bar's price at the same moment, and a buy is dropped. The report counts buys that couldn't afford one share, dropped buys and sales that waited.
+
+Costs are charged on the traded value and add up. `cost 0.1%` is one total; named parts such as `cost brokerage 0.03%`, `cost stt 0.1% on sell` and `cost slippage 5 bps` let you set each piece, on both sides or only on buys or sells. The same part twice on the same side is error E104.
+
+**Size and price.** `fill at most 5% of volume` caps what one day's trades in a stock may be, as a share of its usual volume: the average over the 20 trading days before the fill, in today's shares. The day's own volume is never used, because it isn't known when the order fills. The rest of a buy is dropped; the rest of a sale goes on the next day, and the trade's exit price is the average. `cost impact 10 bps at 1% of volume` adds a cost that grows with the square root of the order's share of usual volume: 10 bps for 1%, 20 bps for 4%. A stock with no volume history counts as an order of 100% of volume.
+
+**Money.** `cash earns 6%` pays yearly interest on idle cash and `short costs 8%` charges a yearly fee on the value of open shorts. Both are added every trading day for the calendar days since the last one, divided by 365. The money received from a short sale earns nothing. Without `short costs`, a backtest that shorts says that shorting was free.
+
+**Stocks that stop trading.** The data has a dated table of mergers and delistings. In a merger the shares become the new company's shares at the swap ratio on that date, a leftover part of a share is paid in cash, and the position keeps its entry date. In a delisting the holder gets the known payout. When it isn't known, or a stock has had no price for 60 trading days, the position closes at the last price less `delisting loses N%` (0% without the line; it applies to long positions). The report names each one.
+
+Each of these lines may appear once (E104). `cash`, `fill`, `impact`, `at` and the other new words stay free for your own names.
+
+`exit long` closes only long positions, `exit short` only short ones, and plain `exit` closes both. An `exit long` or `exit short` with no matching `entry` gives warning W002.
+
+## 4. Time model
+
+Each trading day (bar) `t` has five events, always in this order:
+
+```
+pre-open(t) < open(t) < session(t) < close(t) < post-close(t) < pre-open(t+1) < ...
+```
+
+Every value has an **availability stamp**: the earliest event, relative to the bar it is computed for, at which the value is known. A stamp is a pair `(bar offset, event)`, ordered lexicographically, plus a bottom element `compile time` (constants) and a top element `never` (anything that depends on the end of the data).
+
+| Leaf | Stamp |
+| --- | --- |
+| number, parameter | compile time |
+| `open` | open of t |
+| `high`, `low`, `close`, `volume`, `vwap` | close of t |
+| `adj_close` (back-adjusted) | never |
+| `data x = src.col known_at(pub + k)` | post-close of t−k (point-in-time source); never otherwise |
+| index membership, point-in-time universe | pre-open of t |
+
+A row of an outside dataset published on day `d` may arrive after the close, so its stamp is the post-close of `d`.
+
+## 5. Typing rules
+
+Each expression has a value type (number or bool) and a stamp. Writing `A(e)` for the stamp:
+
+| Construct | Stamp |
+| --- | --- |
+| `e1 op e2`, `f(e1, ..., en)` pointwise, `if(c, a, b)` | `max(A(e1), ..., A(en))` |
+| `e[k]`, k a compile-time integer | `A(e)` shifted back k bars |
+| trailing window `sma(e, n)`, `rolling_*`, `relative_strength_index`, `returns`, `crosses_*`... | `A(e)` |
+| centered window (`center = true`) | `A(e)` shifted ahead `(n−1) div 2` bars |
+| expanding (`cumsum`, `expanding_*`, `ffill`, `bars_since`) | `A(e)` |
+| `future(e, k)`, `lead(e, k)` | `A(e)` shifted ahead k bars |
+| full sample (`zscore`, `mean`, `std`, `demean`, `minmax`, `quantile`) | never |
+| back-fill (`bfill`, `interpolate`) | never |
+| cross-section (`rank`, `cs_zscore`, `cs_demean`, `top`, `bottom`) | `max(A(e), membership)` |
+| `resample(e, P, how)` (align end) | `A(e)` |
+| `resample(e, P, how, align = "start")` | `A(e)` shifted ahead (longest period − 1) bars: 6 for "W", 30 for "M", because a week can have weekend sessions |
+
+**Decision rule.** A rule that executes at event `E` is accepted only if the stamp of its condition, joined with the membership stamp for entries, is **strictly before** `E`. Allocations are checked against the earliest entry event. Strictness means a value cannot be used to trade at the event that produces it: today's close cannot be used to trade at today's close, and today's open cannot be used to trade at today's open.
+
+Execution events: `open` = open of t, `close` = close of t, `next_open` = open of t+1, `next_close` = close of t+1.
+
+**Signals.** A signal's stamp is the stamp of its expression. Signals may refer to each other and to themselves only through lags that step back at least one bar along every cycle; stamps are then the least fixed point, found by iteration. A cycle that does not step back is error E009.
+
+**Annotations.** `signal s @close = e` declares that `s` is known by the close of t (`@close[1]` means the close of t−1). If the inferred stamp is later, it is error E005. A declared stamp later than the inferred one is accepted and used downstream (a safe weakening).
+
+**Constants.** Window lengths, lags, bar counts and the number of stocks in `allocate` must be compile-time constants: literals, `int` and `float` constants, or arithmetic on them.
+
+**Where errors are reported.** Only at decision points. A leaky signal that no rule uses is a warning (W002), not an error. Each error names the root cause, the innermost construct that made the value late. A lead cancelled by a later lag, as in `future(close, 1)[1]`, is not a future read.
+
+## 6. Assumptions
+
+`allow survivorship` accepts a universe that is today's member list. `allow restatements` accepts revised data and `allow adjusted_prices` accepts back-adjusted prices; each accepts only its own problem. Each `allow` turns that error into warning W001 and the assumption is printed with every result. Leads, full-sample statistics and timing errors can never be allowed.
+
+## 7. Built-in functions
+
+| Function | Arguments | Result | Timing | Meaning |
+| --- | --- | --- | --- | --- |
+| `magnitude` | series | number | pointwise | Absolute value. |
+| `log` | series | number | pointwise | Natural logarithm. |
+| `exp` | series | number | pointwise | Exponential. |
+| `sqrt` | series | number | pointwise | Square root. |
+| `sign` | series | number | pointwise | -1, 0 or 1. |
+| `min` | series, series | number | pointwise | Smaller of two values. |
+| `max` | series, series | number | pointwise | Larger of two values. |
+| `clip` | series, constant number, constant number | number | pointwise | Limit to [lo, hi]. |
+| `middle` | series, series, series | number | pointwise | The middle one of three values. |
+| `between` | series, series, series | bool | pointwise | between(x, low, high): true when low <= x <= high. |
+| `if_missing` | series, series | number | pointwise | Replace a missing value with another value. |
+| `ffill` | series | number | expanding window | Carry the last known value forward over gaps. |
+| `sma` | series, window length; center= | number | causal window | Simple moving average. |
+| `ema` | series, window length | number | causal window | Exponential moving average, span n. |
+| `wma` | series, window length; center= | number | causal window | Linearly weighted moving average. |
+| `rolling_sum` | series, window length; center= | number | causal window | Sum of the last n bars. |
+| `rolling_std` | series, window length; center= | number | causal window | Sample std. dev. of the last n bars. |
+| `rolling_min` | series, window length; center= | number | causal window | Lowest of the last n bars. |
+| `rolling_max` | series, window length; center= | number | causal window | Highest of the last n bars. |
+| `rolling_zscore` | series, window length; center= | number | causal window | (x - mean) / std over the last n bars. |
+| `rolling_rank` | series, window length | number | causal window | Percentile of x within its last n bars, in [0, 1]. |
+| `relative_strength_index` | series, window length | number | causal window | Relative strength index (Wilder). |
+| `returns` | series, window length | number | causal window | x / x[n] - 1. |
+| `log_returns` | series, window length | number | causal window | log(x / x[n]). |
+| `momentum` | series, window length | number | causal window | x - x[n]. |
+| `crosses_above` | series, series | bool | causal window | a > b now and a <= b one bar ago. |
+| `crosses_below` | series, series | bool | causal window | a < b now and a >= b one bar ago. |
+| `climbing` | series, window length | bool | causal window | x increased on each of the last n bars. |
+| `dropping` | series, window length | bool | causal window | x decreased on each of the last n bars. |
+| `cumsum` | series | number | expanding window | Running sum from the first bar. |
+| `cummax` | series | number | expanding window | Running maximum. |
+| `cummin` | series | number | expanding window | Running minimum. |
+| `expanding_mean` | series | number | expanding window | Mean of all bars up to t. |
+| `expanding_std` | series | number | expanding window | Std. dev. of all bars up to t. |
+| `expanding_zscore` | series | number | expanding window | (x - mean) / std using all bars up to t. |
+| `bars_since` | bool series | number | expanding window | Bars since cond was last true. |
+| `future` | series, bar count | number | reads ahead | x, k bars ahead. |
+| `lead` | series, bar count | number | reads ahead | x, k bars ahead (same as future). |
+| `zscore` | series | number | full sample | (x - mean) / std over the whole dataset. |
+| `mean` | series | number | full sample | Mean over the whole dataset. |
+| `std` | series | number | full sample | Std. dev. over the whole dataset. |
+| `demean` | series | number | full sample | x minus its full-sample mean. |
+| `minmax` | series | number | full sample | Scale x to [0, 1] with the full-sample min and max. |
+| `quantile` | series, constant number | number | full sample | The q-quantile of x over the whole dataset. |
+| `bfill` | series | number | back-fill | Fill gaps with the next valid value. |
+| `interpolate` | series | number | back-fill | Linear interpolation between the previous and next valid values. |
+| `rank` | series | number | cross-section | Percentile rank across the universe, in [0, 1]. |
+| `cs_zscore` | series | number | cross-section | z-score across the universe. |
+| `cs_demean` | series | number | cross-section | x minus the universe mean. |
+| `top` | series, bar count | bool | cross-section | True for the k members with the largest x. |
+| `bottom` | series, bar count | bool | cross-section | True for the k members with the smallest x. |
+| `resample` | series, period, aggregation; align= | number | resample | Aggregate x by week ("W") or month ("M"). align="end" (default) gives each bar the last completed period; align="start" labels a period with its own final value. |
+
+Allocation, how the money is split: `allocate n stocks equally` (the same amount in each of at most n stocks) or `allocate n stocks by <formula>`, where each stock's share is proportional to the formula's value, for example `by inverse_volatility(volatility)` (1 / volatility) or `by momentum(close, 20)`. Negative or missing weights count as zero. The formula is checked against the earliest entry event, like a rule condition.
+
+## 8. Diagnostics
+
+| Code | Meaning |
+| --- | --- |
+| E001 | a decision uses a value not known strictly before it executes |
+| E002 | reads the future (`future`, `lead`, negative lag, self-reference ahead) |
+| E003 | full-sample statistic |
+| E004 | centered window |
+| E005 | declared availability is earlier than inferred |
+| E006 | data is not point-in-time (revised data, back-adjusted prices) |
+| E007 | outside data with no publication time, or joined on its event time |
+| E008 | universe is not point-in-time (survivorship bias) |
+| E009 | signal depends on itself on the same bar |
+| E010 | gap filled from a later value |
+| E011 | resample labels a period with its final value |
+| E100–E106 | unknown name, bad arguments, type mismatch, non-constant, duplicate, missing declaration, invalid value |
+| W001, W002 | accepted assumption, unused signal or universe |
+
+## 9. Meaning and the guarantee
+
+The reference evaluator (`nick.evaluator`) defines what every construct computes, one bar at a time. A strategy is **look-ahead free** if, for every bar t and every rule executing at E, changing any datum that is not known strictly before E(t) leaves the rule's decision at t unchanged (Fonseca's non-interference definition).
+
+The claim NICK makes is: if `nk check` accepts a strategy, it is look-ahead free, **given** that the data's own timestamps are correct (prices belong to the bar they are stamped with, publication dates are true publication dates, index changes are dated correctly) and that the trading calendar is known in advance.
+
+The proof on paper is in [soundness.md](soundness.md). It is about the rules, so the code is tested as well:
+
+- `tests/test_corpus.py`: 30 leaky and 23 clean strategies. The checker gives the expected verdict on all 53, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
+- `tests/test_soundness.py`: Hypothesis generates random strategies from the whole language. Whenever the checker accepts one, the oracle perturbs all not-yet-known data and the decisions must not change.
+- `tests/test_engine.py`: every clean strategy is backtested twice, with different data from some moment on. Cash and positions at that moment must be equal.
+- `benchmarks/`: 25 look-ahead mistakes published by other people, and the same trades compared with two other tools.
+
+A machine-checked proof is future work.
+
+## 10. Data
+
+`nk data download` fetches NIFTY 50 daily data from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes the adjustment and stores raw prices plus a dated table of splits and dividends. Windows are adjusted point-in-time: the window seen from bar t is adjusted only for actions with ex-date at or before t (Tu, Xiang and Huang 2026 show why back-adjustment leaks). This holds for every formula: at bar t, a price from an earlier bar is divided by the splits and dividends since then, and a volume is multiplied by the splits since then. NIFTY 50 membership is point-in-time up to August 2025 from a bundled history; `--membership` or `--changes` supplies another one. With `--today-only`, strategies must say `allow survivorship`.
+
+## References
+
+- Fonseca (2026). *Look-Ahead-Freedom as Temporal Non-Interference*. arXiv:2607.04958.
+- Tu, Xiang and Huang (2026). *Adjustment-Anchor Dependence in Formulaic Alpha Languages*. arXiv:2611.07751.
+- Nystrom (2021). *Crafting Interpreters*.
+- Pierce (2002). *Types and Programming Languages*.
+- Aho, Lam, Sethi and Ullman (2006). *Compilers: Principles, Techniques, and Tools*.

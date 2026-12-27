@@ -1,0 +1,10 @@
+# expect: E006
+# Fundamentals as revised today, not as first published.
+universe nifty { NIFTY50_PIT }
+
+strategy restated_fundamentals on nifty {
+    data eps = fundamentals_latest.eps known_at(report_date + 1)
+    entry long when rank(eps / close) > 0.8 execute_at price(next_open)
+    allocate 10 stocks equally
+    cost 0.1%
+}

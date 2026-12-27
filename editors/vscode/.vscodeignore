@@ -1,0 +1,6 @@
+test/**
+node_modules/**
+generate.py
+package-lock.json
+.gitignore
+__pycache__/**

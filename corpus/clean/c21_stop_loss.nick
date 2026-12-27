@@ -1,0 +1,28 @@
+# expect: ok
+# Trend entry with a stop-loss, a profit target and a time limit on each trade.
+universe nifty { NIFTY50_PIT }
+
+strategy stop_loss on nifty {
+    int fast = 20
+    int slow = 50
+
+    signal fast_ma = sma(close, fast)
+    signal slow_ma = sma(close, slow)
+    signal strength = momentum(close, 20)
+
+    entry long when crosses_above(fast_ma, slow_ma) execute_at price(next_open)
+    exit long when crosses_below(fast_ma, slow_ma) execute_at price(next_open)
+
+    rule_when_holding (entry_price, bars_held, pnl) {
+        exit long when close < 0.95 * entry_price execute_at price(next_open)
+        exit long when pnl > 0.2 execute_at price(next_open)
+        exit long when bars_held >= 60 execute_at price(next_open)
+    }
+
+    on conflict exit
+    allocate 10 stocks equally
+    best by strength
+    cost brokerage 0.03%
+    cost stt 0.1% on sell
+    cost slippage 5 bps
+}

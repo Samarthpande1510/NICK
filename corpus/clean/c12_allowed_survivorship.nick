@@ -1,0 +1,10 @@
+# expect: ok
+# The bias is accepted openly and reported with every result.
+universe nifty_today { NIFTY50 }
+
+strategy allowed_survivorship on nifty_today {
+    allow survivorship
+    entry long when close > sma(close, 200) execute_at price(next_open)
+    allocate 10 stocks equally
+    cost 0.1%
+}

@@ -1,0 +1,9 @@
+# expect: E008
+# Today's NIFTY 50 list applied to the past.
+universe nifty_today { NIFTY50 }
+
+strategy survivorship on nifty_today {
+    entry long when close > sma(close, 50) execute_at price(next_open)
+    allocate 10 stocks equally
+    cost 0.1%
+}

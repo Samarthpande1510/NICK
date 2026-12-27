@@ -1,0 +1,9 @@
+# expect: E006
+# Back-adjusted prices change after later splits and dividends.
+universe nifty { NIFTY50_PIT }
+
+strategy back_adjusted on nifty {
+    entry long when adj_close < 60 execute_at price(next_open)
+    allocate 10 stocks equally
+    cost 0.1%
+}
