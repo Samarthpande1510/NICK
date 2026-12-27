@@ -1,6 +1,8 @@
 <div align="center">
 
 <img src="docs/assets/eye.jpg" alt="An eye with a star reflected in it" width="100%">
+<br><br>
+<img src="docs/assets/logo.png" alt="The NICK logo, a black swan and a white swan on a disc" width="190">
 
 # NICK
 
