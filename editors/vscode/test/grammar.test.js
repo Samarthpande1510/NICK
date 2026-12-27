@@ -85,8 +85,8 @@ test("data, typed constants, and bad annotations", async () => {
   assert.ok(scopeOf(t, "@closee").includes("invalid.illegal"));
 });
 
-test("every word in all 50 corpus strategies is coloured or is a name the file defines", async () => {
-  assert.strictEqual(files.length, 50);
+test("every word in all corpus strategies is coloured or is a name the file defines", async () => {
+  assert.ok(files.length >= 50);
   for (const f of files) {
     const src = fs.readFileSync(f, "utf8");
     const defined = new Set(Object.keys(lib.definitions(src)));
