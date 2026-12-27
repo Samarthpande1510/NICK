@@ -81,3 +81,14 @@ comparison with other tools has no pass mark.
 - Rewriting an example in NICK can lose part of the original mistake. That is why the link and the pandas version stay
   next to it.
 - NICK can only check mistakes that can be written in NICK. A wrong publication date in the data itself passes the check.
+
+## Changes
+
+- **27 December 2026, before running test 1.** "Caught" said E001 to E010. There is also E011 (a week or month labelled
+  before it ends), which is a timing error too, so it counts.
+- **27 December 2026, before running test 1.** The searches gave 25 different mistakes that can be written in NICK, not
+  30. Many sources describe the same mistake, for example a z-score over the whole history, so those are one example
+  with several links. Another 10 can't be written in NICK and 3 can be written but are not in the strategy itself. All
+  are in `outside/cases.py`. The examples were committed before the checker was run on any of them.
+- **27 December 2026, before running test 1.** The searches also turned up other projects that reject look-ahead when a
+  strategy is compiled, such as sigc. They have to be compared in the paper. They are not part of this plan.
