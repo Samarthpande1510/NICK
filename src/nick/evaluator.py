@@ -46,6 +46,7 @@ class Evaluator:
         self._adj_factor = self._adjustment_factors()
         self._data_cache: dict[str, FloatArr] = {}
         self._series: dict[tuple[object, ...], list[Vec]] = {}
+        self.position: dict[int, dict[str, Vec]] | None = None
 
     def _const(self, e: A.Expr) -> float:
         match e:
@@ -168,6 +169,8 @@ class Evaluator:
         if i in self.p.fields:
             return self.p.fields[i][t].astype(np.float64)
         if i in ("entry_price", "bars_held", "pnl"):
+            if self.position is not None:
+                return self.position.get(t, {}).get(i, self._full(math.nan))
             raise EvalError(
                 f"`{i}` depends on open positions; only the backtest engine tracks them"
             )
