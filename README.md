@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="editors/vscode/icons/nick.svg" alt="NICK" width="72">
+<img src="docs/assets/eye.jpg" alt="An eye with a star reflected in it" width="100%">
 
 # NICK
 
@@ -39,6 +39,15 @@ This is called **look-ahead bias**. In NICK it's a compile error. ([The script](
 | In VS Code, as you type | `nk explain`: when is everything known? |
 | :---: | :---: |
 | <img src="docs/assets/vscode.png" alt="A look-ahead error underlined in VS Code"> | <img src="docs/assets/explain.png" alt="nk explain lists when each signal is known and when each rule trades"> |
+
+<div align="center">
+<br>
+<img src="docs/assets/city.jpg" alt="Someone walking between towers at night towards a star" width="100%">
+<br><br>
+
+**Every trade walks into a day you can't see yet. NICK makes sure your backtest does too.**
+
+</div>
 
 ## ✨ Why NICK?
 
