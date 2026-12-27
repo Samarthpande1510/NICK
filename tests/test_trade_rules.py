@@ -98,6 +98,20 @@ def test_leaving_universe_needs_a_time():
     assert "execute_at price(next_open)" in e.value.diagnostic.help
 
 
+def test_rule_needs_a_time():
+    with pytest.raises(ParseError) as e:
+        parse_one(
+            "universe u { NIFTY50_PIT } strategy s on u { entry long when close > open cost 0.1% }"
+        )
+    assert "this rule needs a trade time before `cost`" in str(e.value)
+
+
+def test_chained_comparison():
+    with pytest.raises(ParseError) as e:
+        parse_one("universe u { NIFTY50_PIT } strategy s on u { signal a = 1 < close < 5 }")
+    assert "between(x, low, high)" in e.value.diagnostic.render()
+
+
 def test_leaving_universe_twice():
     two = LEAVING.format("open") + "\n" + LEAVING.format("close")
     assert [d.code for d in check(leaving(two)).errors] == [Code.E104]

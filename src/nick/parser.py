@@ -372,13 +372,27 @@ def parse(source: str) -> A.Program:
                 )
             ) from None
         elif set(e.expected or ()) == {"EXECUTE_AT"}:
+            before = e.token_history[-1] if e.token_history else ""
+            leaving = str(before) == A.LEFT_UNIVERSE
+            what = f"`{A.LEFT_UNIVERSE}`" if leaving else "this rule"
+            line = A.LEFT_UNIVERSE if leaving else "... when <condition>"
             raise ParseError(
                 Diagnostic(
                     Code.E106,
-                    f"`{A.LEFT_UNIVERSE}` needs a trade time before `{tok}`",
+                    f"{what} needs a trade time before `{tok}`",
                     _span_tok(tok),
                     "here",
-                    help=f"write `{A.LEFT_UNIVERSE} execute_at price(next_open)`",
+                    help=f"write `{line} execute_at price(next_open)`",
+                )
+            ) from None
+        elif tok.type == "CMP_OP" and "NUMBER" not in (e.expected or ()):
+            raise ParseError(
+                Diagnostic(
+                    Code.E106,
+                    "comparisons can't be chained",
+                    _span_tok(tok),
+                    "here",
+                    help="use `between(x, low, high)`, or two comparisons joined by `and`",
                 )
             ) from None
         else:
