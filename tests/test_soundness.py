@@ -21,6 +21,7 @@ NUM_FUNCS = [b for b in BUILTINS.values() if b.result is Ty.NUM]
 BOOL_FUNCS = [b for b in BUILTINS.values() if b.result is Ty.BOOL]
 
 PANEL = random_panel(np.random.default_rng(123), T=36, S=3)
+WEEKENDS = random_panel(np.random.default_rng(124), T=36, S=3, weekends=True)
 
 
 def num_expr(scope: list[str], depth: int) -> st.SearchStrategy[A.Expr]:
@@ -158,7 +159,10 @@ def test_accepted_strategies_never_leak(s: A.Strategy, seed: int) -> None:
     STATS["accepted"] += 1
     rng = np.random.default_rng(seed)
     try:
-        w = find_leak(s, PANEL, rng, bars=list(range(0, PANEL.T, 2)), perturbations=2)
+        for p, first in ((PANEL, 0), (WEEKENDS, 1)):
+            w = find_leak(s, p, rng, bars=list(range(first, p.T, 4)), perturbations=2)
+            if w:
+                break
     except EvalError:
         return
     assert w is None, f"checker accepted a leaky strategy: {w}\n" + "\n".join(

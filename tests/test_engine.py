@@ -1,10 +1,16 @@
+import math
 from datetime import date, timedelta
 
 import numpy as np
 import pytest
 
+from nick import ast as A
+from nick.avail import ExecEvent
+from nick.checker import check
 from nick.engine import Backtest
-from nick.panel import Action, Panel
+from nick.evaluator import Evaluator
+from nick.oracle import find_leak, perturb
+from nick.panel import Action, Panel, random_panel
 from nick.parser import parse_one
 
 
@@ -229,8 +235,6 @@ CLEAN = sorted(
 
 @pytest.mark.parametrize("path", CLEAN, ids=lambda p: p.stem)
 def test_changing_the_future_never_changes_the_past(path):
-    from nick.panel import random_panel
-
     s = parse_one(path.read_text())
     p = random_panel(np.random.default_rng(11), T=120, S=6)
     k = 70
@@ -252,8 +256,6 @@ def decided_by(result, day):
 
 
 def test_the_future_test_catches_a_leaky_strategy():
-    from nick.panel import random_panel
-
     s = strat(
         "signal up = future(close, 3) > close\n"
         "entry long when up execute_at price(next_open)\n"
@@ -268,3 +270,73 @@ def test_the_future_test_catches_a_leaky_strategy():
     for arr in q.fields.values():
         arr[k + 1 :] *= rng.uniform(0.5, 1.5, size=arr[k + 1 :].shape)
     assert decided_by(base, p.dates[k]) != decided_by(Backtest(s, q).run(), p.dates[k])
+
+
+def rsi(closes, n):
+    p = panel(closes, closes)
+    s = strat(
+        f"entry long when relative_strength_index(close, {n}) < 0 execute_at price(next_open)"
+    )
+    ev = Evaluator(s, p)
+    return [float(ev.value(s.of_type(A.Rule)[0].cond.left, t)[0]) for t in range(p.T)]
+
+
+def test_rsi_starts_from_the_average_of_the_first_days():
+    r = rsi([10, 11, 10, 12, 11, 14], 4)
+    assert all(math.isnan(x) for x in r[:4])
+    assert r[4] == pytest.approx(60)  # gains 3, losses 2
+    up, down = (0.75 * 3 + 3) / 4, 0.5 * 3 / 4
+    assert r[5] == pytest.approx(100 * up / (up + down))
+
+
+def test_rsi_starts_again_after_a_missing_price():
+    r = rsi([10, 11, 10, math.nan, 11, 12, 11], 2)
+    assert r[2] == pytest.approx(50)
+    assert all(math.isnan(x) for x in r[3:6])
+    assert r[6] == pytest.approx(50)
+
+
+def test_a_week_with_weekend_sessions_cannot_be_read_early():
+    p = random_panel(np.random.default_rng(0), T=60, S=3, gaps=0, weekends=True)
+    body = 'entry long when close[1] < resample(close, "W", "last", align = "start")[{}] execute_at price(open)'
+    assert check(strat(body.format(7))).ok
+    s = strat(body.format(5))
+    assert not check(s).ok
+    assert find_leak(s, p, np.random.default_rng(1), bars=list(range(p.T))) is not None
+
+
+def test_an_unfinished_last_week_does_not_count_as_finished():
+    p = panel([10] * 10, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19])  # ends on a Wednesday
+    s = strat('entry long when resample(close, "W", "last") < 0 execute_at price(next_open)')
+    left = s.of_type(A.Rule)[0].cond.left
+    assert Evaluator(s, p).value(left, 9)[0] == 16
+
+
+def holdings(s, p, t, phase):
+    """Cash and positions right after the fills at one moment."""
+    b = Backtest(s, p)
+    b.last = t
+    fill, seen = b.fill, []
+
+    def watch(bar, ph):
+        fill(bar, ph)
+        if (bar, ph) == (t, phase):
+            seen.append((b.cash, {j: (x.shares, x.entry_price) for j, x in b.pos.items()}))
+
+    b.fill = watch
+    b.run()
+    return seen[0]
+
+
+@pytest.mark.parametrize("path", CLEAN, ids=lambda p: p.stem)
+def test_trades_do_not_change_when_the_future_does(path):
+    s = parse_one(path.read_text())
+    rng = np.random.default_rng(5)
+    p = random_panel(rng, T=120, S=5)
+    for f in ("open", "close"):
+        p.fields[f][rng.random((p.T, p.S)) < 0.05] = math.nan
+    for t in (70, 82, 95, 111):
+        for event in (ExecEvent.OPEN, ExecEvent.CLOSE):
+            q = perturb(p, t, event, rng)
+            q.fields[event.keyword][t] = p.fields[event.keyword][t]  # the price it fills at
+            assert holdings(s, p, t, event.keyword) == holdings(s, q, t, event.keyword)

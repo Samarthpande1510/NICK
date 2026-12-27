@@ -42,7 +42,7 @@ CLOSE = Avail.at(0, Phase.CLOSE)
         ("future(close, 3)", Avail.at(3, Phase.CLOSE)),
         ("future(close, 3)[3]", CLOSE),
         ("expanding_mean(open)", Avail.at(0, Phase.OPEN)),
-        ('resample(close, "W", "last", align = "start")', Avail.at(4, Phase.CLOSE)),
+        ('resample(close, "W", "last", align = "start")', Avail.at(6, Phase.CLOSE)),
         ('resample(close, "M", "sum")', CLOSE),
         ("if(open > 1, close[1], open)", Avail.at(0, Phase.OPEN)),
         ("3 * 2", None),

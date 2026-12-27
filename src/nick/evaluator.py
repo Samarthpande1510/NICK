@@ -5,13 +5,14 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import timedelta
 
 import numpy as np
 
 from nick import ast as A
 from nick.builtins import PERIOD_MAX_BARS
 from nick.catalog import Environment, Role
-from nick.panel import Filing, FloatArr, Panel
+from nick.panel import Filing, FloatArr, Panel, month_id, week_id
 from nick.units import NAMES, PLAIN, Unit, Units
 
 Vec = FloatArr
@@ -553,27 +554,22 @@ class Evaluator:
         return self._incremental(("ema", id(x), alpha), t, step)
 
     def _rsi(self, x: A.Expr, t: int, n: int) -> Vec:
-        a = 1.0 / n
-
         def step(u: int, prev: Vec | None) -> Vec:
+            zero = np.zeros((3, self.S))
             if u == 0:
-                return np.full(2 * self.S, math.nan)
+                return zero.ravel()
             assert prev is not None
             d = self._at_bar(x, u) - self._at_bar(x, u - 1)
-            g, lo = np.maximum(d, 0), np.maximum(-d, 0)
-            pg, pl = prev[: self.S], prev[self.S :]
-            gain = np.where(np.isnan(pg), g, a * g + (1 - a) * pg)
-            loss = np.where(np.isnan(pl), lo, a * lo + (1 - a) * pl)
-            return np.concatenate([gain, loss])
+            gain, loss, days = prev.reshape(3, self.S)
+            k = np.minimum(days + 1, n)
+            up = gain + (np.maximum(d, 0) - gain) / k
+            down = loss + (np.maximum(-d, 0) - loss) / k
+            return np.where(np.isnan(d), zero, np.stack([up, down, k])).ravel()
 
-        st = self._incremental(("rsi", id(x), n), t, step)
-        if t < n:
-            return self._full(math.nan)
-        gain, loss = st[: self.S], st[self.S :]
+        gain, loss, days = self._incremental(("rsi", id(x), n), t, step).reshape(3, self.S)
         with np.errstate(all="ignore"):
-            return np.where(
-                np.isnan(loss), math.nan, np.where(loss == 0, 100.0, 100 - 100 / (1 + gain / loss))
-            )
+            r = np.where(loss == 0, 100.0, 100 - 100 / (1 + gain / loss))
+        return np.where(days < n, math.nan, r)
 
     def _resample(self, e: A.Call, t: int) -> Vec:
         x = e.args[0]
@@ -599,7 +595,7 @@ class Evaluator:
         if align == "start":
             bars = [u for u in range(self.T) if pid[u] == pid[t]]
             return agg(bars)
-        ends_here = t == self.T - 1 or pid[t + 1] != pid[t]
+        ends_here = self._next_period(period) != pid[t] if t == self.T - 1 else pid[t + 1] != pid[t]
         target = pid[t] if ends_here else None
         if target is None:
             prev = [u for u in range(t) if pid[u] != pid[t]]
@@ -608,6 +604,13 @@ class Evaluator:
             target = pid[prev[-1]]
         bars = [u for u in range(t + 1) if pid[u] == target]
         return agg(bars)
+
+    def _next_period(self, period: str) -> int:
+        """The week or month of the next weekday after the data ends."""
+        d = self.p.dates[-1] + timedelta(days=1)
+        while d.weekday() > 4:
+            d += timedelta(days=1)
+        return week_id(d) if period == "W" else month_id(d)
 
     def decisions_at(self, t: int) -> tuple[list[Vec], Vec | None]:
         out: list[Vec] = []

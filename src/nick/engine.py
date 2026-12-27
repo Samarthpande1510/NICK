@@ -174,7 +174,7 @@ class Backtest:
         for j, ps in self.pos.items():
             v = px[j]
             if math.isnan(v):
-                v = self._last_price(bar, j)
+                v = self._last_price(bar if phase == "close" else bar - 1, j)
             value += ps.side * ps.shares * v
         return value
 

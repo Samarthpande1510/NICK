@@ -146,7 +146,7 @@ Each expression has a value type (number or bool) and a stamp. Writing `A(e)` fo
 | back-fill (`bfill`, `interpolate`) | never |
 | cross-section (`rank`, `cs_zscore`, `cs_demean`, `top`, `bottom`) | `max(A(e), membership)` |
 | `resample(e, P, how)` (align end) | `A(e)` |
-| `resample(e, P, how, align = "start")` | `A(e)` shifted ahead (longest period − 1) bars: 4 for "W", 22 for "M" |
+| `resample(e, P, how, align = "start")` | `A(e)` shifted ahead (longest period − 1) bars: 6 for "W", 30 for "M", because a week can have weekend sessions |
 
 **Decision rule.** A rule that executes at event `E` is accepted only if the stamp of its condition, joined with the membership stamp for entries, is **strictly before** `E`. Allocations are checked against the earliest entry event. Strictness means a value cannot be used to trade at the event that produces it: today's close cannot be used to trade at today's close, and today's open cannot be used to trade at today's open.
 
