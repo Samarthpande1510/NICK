@@ -92,12 +92,19 @@ class Panel:
         )
 
     def week_id(self) -> NDArray[np.int64]:
-        return np.array(
-            [d.isocalendar()[0] * 100 + d.isocalendar()[1] for d in self.dates], dtype=np.int64
-        )
+        return np.array([week_id(d) for d in self.dates], dtype=np.int64)
 
     def month_id(self) -> NDArray[np.int64]:
-        return np.array([d.year * 100 + d.month for d in self.dates], dtype=np.int64)
+        return np.array([month_id(d) for d in self.dates], dtype=np.int64)
+
+
+def week_id(d: date) -> int:
+    year, week, _ = d.isocalendar()
+    return year * 100 + week
+
+
+def month_id(d: date) -> int:
+    return d.year * 100 + d.month
 
 
 def random_panel(
@@ -108,13 +115,14 @@ def random_panel(
     with_filings: bool = True,
     with_actions: bool = True,
     gaps: float = 0.03,
+    weekends: bool = False,
 ) -> Panel:
     import datetime as dt
 
     dates: list[date] = []
     d = start
     while len(dates) < T:
-        if d.weekday() < 5:
+        if weekends or d.weekday() < 5:
             dates.append(d)
         d += dt.timedelta(days=1)
     rets = rng.normal(0, 0.02, size=(T, S))

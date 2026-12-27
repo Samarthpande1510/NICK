@@ -146,7 +146,7 @@ Each expression has a value type (number or bool) and a stamp. Writing `A(e)` fo
 | back-fill (`bfill`, `interpolate`) | never |
 | cross-section (`rank`, `cs_zscore`, `cs_demean`, `top`, `bottom`) | `max(A(e), membership)` |
 | `resample(e, P, how)` (align end) | `A(e)` |
-| `resample(e, P, how, align = "start")` | `A(e)` shifted ahead (longest period − 1) bars: 4 for "W", 22 for "M" |
+| `resample(e, P, how, align = "start")` | `A(e)` shifted ahead (longest period − 1) bars: 6 for "W", 30 for "M", because a week can have weekend sessions |
 
 **Decision rule.** A rule that executes at event `E` is accepted only if the stamp of its condition, joined with the membership stamp for entries, is **strictly before** `E`. Allocations are checked against the earliest entry event. Strictness means a value cannot be used to trade at the event that produces it: today's close cannot be used to trade at today's close, and today's open cannot be used to trade at today's open.
 
@@ -247,16 +247,27 @@ The reference evaluator (`nick.evaluator`) defines what every construct computes
 
 The claim NICK makes is: if `nk check` accepts a strategy, it is look-ahead free, **given** that the data's own timestamps are correct (prices belong to the bar they are stamped with, publication dates are true publication dates, index changes are dated correctly) and that the trading calendar is known in advance.
 
-This is tested, not proved, in milestone 1:
+The proof on paper is in [soundness.md](soundness.md). It is about the rules, so the code is tested as well:
 
-- `tests/test_corpus.py`: 30 leaky and 22 clean strategies. The checker gives the expected verdict on all 52, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
+- `tests/test_corpus.py`: 30 leaky and 23 clean strategies. The checker gives the expected verdict on all 53, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
 - `tests/test_soundness.py`: Hypothesis generates random strategies from the whole language. Whenever the checker accepts one, the oracle perturbs all not-yet-known data and the decisions must not change.
+- `tests/test_engine.py`: every clean strategy is backtested twice, with different data from some moment on. Cash and positions at that moment must be equal.
+- `benchmarks/`: 25 look-ahead mistakes published by other people, and the same trades compared with two other tools.
 
 A machine-checked proof is future work.
 
 ## 10. Data
 
-`nk data download` fetches NIFTY 50 daily data from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes the adjustment and stores raw prices plus a dated table of splits and dividends. Windows are adjusted point-in-time: the window seen from bar t is adjusted only for actions with ex-date at or before t (Tu, Xiang and Huang 2026 show why back-adjustment leaks). This holds for every formula: at bar t, a price from an earlier bar is divided by the splits and dividends since then, and a volume is multiplied by the splits since then. NIFTY 50 membership is point-in-time up to August 2025 from a bundled history; `--membership` or `--changes` supplies another one. With `--today-only`, strategies must say `allow survivorship`.
+`nk data download` fetches NIFTY 50 daily data from Yahoo Finance. Yahoo's prices and dividends are adjusted for later splits, so NICK undoes that and stores raw prices plus a dated table of splits and dividends. Windows are adjusted point-in-time: the window seen from bar t is adjusted only for actions with ex-date at or before t (Tu, Xiang and Huang 2026 show why back-adjustment leaks). This holds for every formula: at bar t, a price from an earlier bar is divided by the splits and dividends since then, and a volume is multiplied by the splits since then. NIFTY 50 membership is point-in-time up to December 2026 from a bundled history; `--membership` or `--changes` supplies another one. With `--today-only`, strategies must say `allow survivorship`.
+
+`nk data nse` replaces every price with the one in NSE's own daily file, because Yahoo's have mistakes: a repeated close on some days, missing trading days, and older prices scaled for events it doesn't list. Yahoo is kept only for splits and dividends, and both are checked against NSE's prices:
+
+- A split counts only if NSE's price fell by about that much on the day. If it didn't, NICK looks at the 5 trading days on each side, and reports the split if it isn't there either.
+- `nifty50_events.csv` adds the bonuses, demergers and rights issues that Yahoo leaves out. A bonus works like a split. A demerger is paid out in cash: the last close minus the first open, or the value listed in the file. A rights issue is paid out as the value of the right, `(close - offer price) * r / (1 + r)` for `r` new shares per old one.
+- Yahoo also shrinks old dividends for bonuses and rights issues. NICK undoes this, unless that would make the amounts less round, which means Yahoo hadn't shrunk them.
+- If Yahoo rescaled older prices on a day and none of the above explains it, `nk data nse` prints the day.
+
+Not covered: dividends of stocks Yahoo no longer has, and small bonus debentures (Britannia, Dr Reddy's).
 
 ## References
 

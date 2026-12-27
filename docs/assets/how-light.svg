@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 36 880 288" role="img" font-family="-apple-system,Segoe UI,Inter,Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#666666"/></marker></defs>
+<rect y="36" width="880" height="288" rx="10" fill="#ffffff"/>
+<rect x="24" y="60" width="150" height="90" rx="8" fill="#f6f6f6" stroke="#c9c9c9" stroke-width="1"/>
+<text x="99.0" y="91.0" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">strategy.nick</text>
+<text x="99.0" y="111.0" text-anchor="middle" font-size="12.5" fill="#666666">signals, rules,</text>
+<text x="99.0" y="128.0" text-anchor="middle" font-size="12.5" fill="#666666">sizes, costs</text>
+<rect x="230" y="60" width="190" height="90" rx="8" fill="#f6f6f6" stroke="#8E5BD8" stroke-width="2"/>
+<text x="325.0" y="91.0" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">When is it known?</text>
+<text x="325.0" y="111.0" text-anchor="middle" font-size="12.5" fill="#666666">every value gets a time:</text>
+<text x="325.0" y="128.0" text-anchor="middle" font-size="12.5" fill="#666666">open, close, publish date</text>
+<rect x="470" y="60" width="202" height="90" rx="8" fill="#f6f6f6" stroke="#8E5BD8" stroke-width="2"/>
+<text x="571.0" y="91.0" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">Known before the trade?</text>
+<text x="571.0" y="111.0" text-anchor="middle" font-size="12.5" fill="#666666">checked for every rule,</text>
+<text x="571.0" y="128.0" text-anchor="middle" font-size="12.5" fill="#666666">before anything runs</text>
+<rect x="722" y="60" width="134" height="90" rx="8" fill="#f6f6f6" stroke="#0aac23" stroke-width="2"/>
+<text x="789.0" y="91.0" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">Backtest</text>
+<text x="789.0" y="111.0" text-anchor="middle" font-size="12.5" fill="#666666">whole shares, costs,</text>
+<text x="789.0" y="128.0" text-anchor="middle" font-size="12.5" fill="#666666">dividends, splits</text>
+<rect x="476" y="214" width="190" height="86" rx="8" fill="#f6f6f6" stroke="#dc3c3d" stroke-width="2"/>
+<text x="571.0" y="243.0" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">Compiler error</text>
+<text x="571.0" y="263.0" text-anchor="middle" font-size="12.5" fill="#666666">the exact line, why it</text>
+<text x="571.0" y="280.0" text-anchor="middle" font-size="12.5" fill="#666666">leaks, and how to fix it</text>
+<rect x="722" y="214" width="134" height="86" rx="8" fill="#f6f6f6" stroke="#c9c9c9" stroke-width="1"/>
+<text x="789.0" y="243.0" text-anchor="middle" font-size="15" font-weight="600" fill="#191919">Prices</text>
+<text x="789.0" y="263.0" text-anchor="middle" font-size="12.5" fill="#666666">NSE's own files,</text>
+<text x="789.0" y="280.0" text-anchor="middle" font-size="12.5" fill="#666666">past index members</text>
+<path d="M174 105H227" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M420 105H467" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M672 105H719" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M571 150V211" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M789 214V153" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="695" y="95" text-anchor="middle" font-size="13" font-weight="600" fill="#191919">yes</text>
+<text x="583" y="186" font-size="13" font-weight="600" fill="#191919">no</text>
+</svg>

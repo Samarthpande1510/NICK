@@ -309,7 +309,7 @@ _ALL: list[Builtin] = [
 
 BUILTINS: dict[str, Builtin] = {b.name: b for b in _ALL}
 
-PERIOD_MAX_BARS = {"W": 5, "M": 23}
+PERIOD_MAX_BARS = {"W": 7, "M": 31}
 HOWS = {"last", "first", "mean", "sum", "max", "min"}
 
 STRATEGY_FUNCTIONS: set[str] = set()

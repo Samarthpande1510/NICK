@@ -1,0 +1,26 @@
+name,kind,leaky,leaky_codes,leaky_oracle,fixed,fixed_codes,fixed_oracle
+shooting_star,future bar,caught,E002,leak,accepted,,no leak found
+mean_of_the_file,whole history,caught,E003,leak,accepted,,no leak found
+size_by_highest_price,position size,caught,E003,leak,accepted,,no leak found
+whole_history_zscore,whole history,caught,E003,leak,accepted,,no leak found
+close_signal_filled_at_open,same bar,caught,E001,leak,accepted,,no leak found
+exit_on_next_candle,future bar,caught,E002,leak,accepted,,no leak found
+todays_range_at_the_open,same bar,caught,E001,leak,accepted,,no leak found
+backfilled_atr,back-fill,caught,E010,leak,accepted,,no leak found
+filled_at_the_signal_close,same bar,caught,E001,leak,accepted,,no leak found
+centered_average,centered window,caught,E004,leak,accepted,,no leak found
+tomorrows_return,future bar,caught,E002,leak,accepted,,no leak found
+gap_traded_at_the_open,same bar,caught,E001,leak,accepted,,no leak found
+adjusted_price_level,data as of today,caught,E006,leak,accepted,,no leak found
+week_labelled_at_its_start,unfinished period,caught,E011,leak,accepted,,no leak found
+month_high_before_it_happens,unfinished period,caught,E011,leak,accepted,,no leak found
+swing_low_on_its_own_day,centered window,caught,E004,leak,accepted,,no leak found
+whole_history_minmax,whole history,caught,E003,leak,accepted,,no leak found
+whole_history_threshold,whole history,caught,E003,leak,accepted,,no leak found
+group_mean_of_all_rows,whole history,caught,E003,leak,accepted,,no leak found
+bands_from_all_residuals,whole history,caught,E003,leak,accepted,,no leak found
+results_on_the_quarter_end,publication date,caught,E007,leak,accepted,,no leak found
+restated_results,data as of today,caught,E006,leak,accepted,,no leak found
+todays_index_members,data as of today,caught,E008,leak,accepted,,no leak found
+chikou_span,future bar,caught,E002,leak,accepted,,no leak found
+centered_dpo,centered window,caught,E002,leak,accepted,,no leak found

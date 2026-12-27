@@ -15,11 +15,12 @@ sys.path[:0] = [str(HERE / "outside"), str(HERE.parent / "tests")]
 
 from cases import CASES
 
+from nick import ast as A
 from nick.checker import check
 from nick.diagnostics import LOOKAHEAD_CODES
-from nick.evaluator import EvalError
+from nick.evaluator import EvalError, Evaluator
 from nick.oracle import find_leak
-from nick.panel import random_panel
+from nick.panel import Panel, random_panel
 from nick.parser import parse_one
 
 RANDOM = 10_000
@@ -47,14 +48,26 @@ def outside(i: int) -> dict[str, object]:
     return row
 
 
-def randoms(part: int) -> Counter[str]:
+def changes(s: A.Strategy, panel: Panel) -> bool:
+    """Does any rule give more than one answer? `open < open` never does, so it can't leak either."""
+    ev = Evaluator(s, panel)
+    for r in s.of_type(A.Rule):
+        v = np.array([np.nan_to_num(ev.value(r.cond, t)) for t in range(0, panel.T, 3)])
+        if v.min() != v.max():
+            return True
+    return False
+
+
+def randoms(part: int) -> tuple[Counter[str], set[str], set[str]]:
     from hypothesis import HealthCheck, Phase, given, seed, settings
     from hypothesis import strategies as st
 
     from test_soundness import strategies
 
-    panel = random_panel(np.random.default_rng(900 + part), T=36, S=3)
+    panel = random_panel(np.random.default_rng(900 + part), T=36, S=3, weekends=part % 2 == 1)
     count: Counter[str] = Counter()
+    different: set[str] = set()
+    useful: set[str] = set()
 
     @seed(2_027_000 + part)
     @settings(
@@ -69,6 +82,7 @@ def randoms(part: int) -> Counter[str]:
         ok = check(s).ok
         side = "accepted" if ok else "rejected"
         count[side] += 1
+        different.add(repr(s))
         try:
             w = find_leak(
                 s, panel, np.random.default_rng(n), bars=list(range(0, 36, 2)), perturbations=2
@@ -78,9 +92,11 @@ def randoms(part: int) -> Counter[str]:
             return
         if w:
             count[f"{side}, leak shown"] += 1
+        if ok and changes(s, panel):
+            useful.add(repr(s))
 
     go()
-    return count
+    return count, different, useful
 
 
 def main() -> None:
@@ -88,7 +104,10 @@ def main() -> None:
     results.mkdir(exist_ok=True)
     with ProcessPoolExecutor(WORKERS) as pool:
         rows = list(pool.map(outside, range(len(CASES))))
-        total = sum(pool.map(randoms, range(WORKERS)), Counter())
+        parts = list(pool.map(randoms, range(WORKERS)))
+    total = sum((p[0] for p in parts), Counter())
+    total["different strategies"] = len(set().union(*(p[1] for p in parts)))
+    total["accepted, different, and the answer changes"] = len(set().union(*(p[2] for p in parts)))
     with open(results / "test1_outside.csv", "w", newline="") as f:
         w = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
         w.writeheader()

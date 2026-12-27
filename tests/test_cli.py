@@ -24,6 +24,17 @@ def test_check_clean(capsys):
     assert "no look-ahead" in capsys.readouterr().out
 
 
+def test_readme_example(tmp_path, capsys):
+    source = (CORPUS.parent / "examples/cross.nick").read_text()
+    path = tmp_path / "cross.nick"
+    path.write_text(source)
+    assert main(["check", str(path)]) == 1
+    assert "NICK-E001" in capsys.readouterr().err
+    path.write_text(source.replace("price(close)", "price(next_open)"))
+    assert main(["check", str(path)]) == 0
+    assert "cross.nick: cross: no look-ahead" in capsys.readouterr().out
+
+
 def test_check_leaky(capsys):
     assert main(["check", str(CORPUS / "leaky/l01_same_bar_close.nick")]) == 1
     err = capsys.readouterr().err
