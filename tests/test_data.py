@@ -83,6 +83,13 @@ def test_membership_from_changes():
         ("C", date(2020, 1, 1), date(2022, 1, 1)),
         ("D", date(2022, 1, 1), None),
     }
+    later = membership_from_changes(["B", "D"], changes, date(2021, 1, 1))
+    got = {(r["symbol"], r["start"], r["end"]) for r in later.iter_rows(named=True)}
+    assert got == {
+        ("B", date(2021, 1, 1), None),
+        ("C", date(2021, 1, 1), date(2022, 1, 1)),
+        ("D", date(2022, 1, 1), None),
+    }
 
 
 def _ds() -> Dataset:
@@ -179,3 +186,17 @@ def test_download_with_fake_yahoo(monkeypatch, tmp_path):
     save(ds, tmp_path)
     p = to_panel(load(tmp_path))
     assert p.actions and p.actions[0].ex_bar == 2
+
+    changes = pl.DataFrame({"date": [date(2024, 1, 2)], "added": ["ZZZ"], "removed": ["OLD"]})
+    seen = []
+    real = Ticker.history
+
+    def history(self, **kw):
+        seen.append(self.sym)
+        return real(self, **kw)
+
+    monkeypatch.setattr(Ticker, "history", history)
+    ds = download(["AAA", "ZZZ"], date(2024, 1, 1), changes=changes, progress=False)
+    assert sorted(seen) == ["AAA.NS", "OLD.NS", "ZZZ.NS"]
+    assert ds.point_in_time_membership
+    assert "OLD: no data" in ds.meta["failed"]

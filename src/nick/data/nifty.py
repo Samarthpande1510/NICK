@@ -66,6 +66,9 @@ def membership_from_changes(current: list[str], changes: pl.DataFrame, start: da
             open_since[removed] = d
     for s in members:
         rows.append({"symbol": s, "start": start, "end": open_since.get(s)})
+    rows = [
+        {**r, "start": max(r["start"], start)} for r in rows if r["end"] is None or r["end"] > start
+    ]
     return pl.DataFrame(rows, schema={"symbol": pl.Utf8, "start": pl.Date, "end": pl.Date}).sort(
         "symbol", "start"
     )
@@ -102,6 +105,10 @@ def download(
     changes: pl.DataFrame | None = None,
     progress: bool = True,
 ) -> Dataset:
+    membership = None
+    if changes is not None:
+        membership = membership_from_changes(symbols, changes, start)
+        symbols = sorted(set(membership["symbol"].to_list()))
     frames, actions, failed = [], [], []
     for i, s in enumerate(symbols, 1):
         if progress:
@@ -124,10 +131,8 @@ def download(
         ],
         schema={"symbol": pl.Utf8, "ex_date": pl.Date, "kind": pl.Utf8, "value": pl.Float64},
     )
-    pit = changes is not None
-    if changes is not None:
-        membership = membership_from_changes(symbols, changes, start)
-    else:
+    pit = membership is not None
+    if membership is None:
         membership = pl.DataFrame(
             {"symbol": symbols, "start": [start] * len(symbols), "end": [None] * len(symbols)},
             schema={"symbol": pl.Utf8, "start": pl.Date, "end": pl.Date},
