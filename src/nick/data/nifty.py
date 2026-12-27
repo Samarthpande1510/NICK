@@ -8,6 +8,7 @@ import json
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -74,6 +75,44 @@ def membership_from_changes(current: list[str], changes: pl.DataFrame, start: da
     )
 
 
+MEMBERSHIP_SCHEMA = {"symbol": pl.Utf8, "start": pl.Date, "end": pl.Date}
+
+
+def read_membership(path: Path | None = None) -> pl.DataFrame:
+    text = (
+        path.read_text(encoding="utf-8")
+        if path
+        else files("nick.data").joinpath("nifty50_membership.csv").read_text(encoding="utf-8")
+    )
+    rows = list(csv.DictReader(io.StringIO(text)))
+    return pl.DataFrame(
+        [
+            {
+                "symbol": r["symbol"],
+                "start": date.fromisoformat(r["start"]),
+                "end": date.fromisoformat(r["end"]) if r["end"] else None,
+            }
+            for r in rows
+        ],
+        schema=MEMBERSHIP_SCHEMA,
+    )
+
+
+def clip_membership(m: pl.DataFrame, start: date) -> pl.DataFrame:
+    m = m.filter(pl.col("end").is_null() | (pl.col("end") > start))
+    return m.with_columns(
+        pl.when(pl.col("start") < start)
+        .then(pl.lit(start))
+        .otherwise(pl.col("start"))
+        .alias("start")
+    ).sort("symbol", "start")
+
+
+def compare_with_today(m: pl.DataFrame, today: list[str]) -> tuple[list[str], list[str]]:
+    open_now = set(m.filter(pl.col("end").is_null())["symbol"].to_list())
+    return sorted(set(today) - open_now), sorted(open_now - set(today))
+
+
 def _from_yahoo(
     symbol: str, start: date, end: date | None
 ) -> tuple[pl.DataFrame, list[CorporateAction]]:
@@ -104,10 +143,12 @@ def download(
     end: date | None = None,
     changes: pl.DataFrame | None = None,
     progress: bool = True,
+    membership: pl.DataFrame | None = None,
 ) -> Dataset:
-    membership = None
     if changes is not None:
         membership = membership_from_changes(symbols, changes, start)
+    if membership is not None:
+        membership = clip_membership(membership, start)
         symbols = sorted(set(membership["symbol"].to_list()))
     frames, actions, failed = [], [], []
     for i, s in enumerate(symbols, 1):

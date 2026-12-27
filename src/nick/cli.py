@@ -156,18 +156,33 @@ def cmd_data_download(args: argparse.Namespace) -> int:
 
     from nick.data import nifty
 
-    symbols = args.symbols.split(",") if args.symbols else nifty.fetch_constituents()
+    today = args.symbols.split(",") if args.symbols else nifty.fetch_constituents()
     changes = pl.read_csv(args.changes, try_parse_dates=True) if args.changes else None
-    ds = nifty.download(symbols, date.fromisoformat(args.start), changes=changes)
+    membership = None
+    if changes is None and not args.today_only:
+        membership = nifty.read_membership(Path(args.membership) if args.membership else None)
+        new, gone = nifty.compare_with_today(membership, today)
+        if new or gone:
+            print("membership history is behind today's index list:")
+            if new:
+                print(f"  in the index today but not in the history: {', '.join(new)}")
+            if gone:
+                print(f"  in the history but not in the index today: {', '.join(gone)}")
+            print("  add the dates of these changes to the membership file to fix this")
+    ds = nifty.download(
+        today, date.fromisoformat(args.start), changes=changes, membership=membership
+    )
     issues = nifty.validate(ds.prices) if not ds.prices.is_empty() else []
     ds.meta["issues"] = [f"{i.symbol} {i.date}: {i.problem}" for i in issues]
     nifty.save(ds, Path(args.out))
+    n_sym = ds.prices["symbol"].n_unique() if ds.prices.height else 0
+    print(f"saved {ds.prices.height} rows for {n_sym} symbols to {args.out}")
     print(
-        f"saved {ds.prices.height} rows for {ds.prices['symbol'].n_unique() if ds.prices.height else 0} symbols to {args.out}"
+        f"{ds.actions.height} corporate actions, {len(issues)} data issue(s), "
+        f"{len(ds.meta['failed'])} failed download(s)"
     )
-    print(
-        f"{ds.actions.height} corporate actions, {len(issues)} data issue(s), {len(ds.meta['failed'])} failed download(s)"
-    )
+    for f in ds.meta["failed"]:
+        print(f"  no prices: {f}")
     if not ds.point_in_time_membership:
         print(
             "membership: today's list only (strategies must use `allow survivorship` until history is added)"
@@ -221,7 +236,16 @@ def main(argv: list[str] | None = None) -> int:
     dl.add_argument("--start", default="2010-01-01")
     dl.add_argument("--symbols", help="comma-separated, default: current NIFTY 50")
     dl.add_argument(
-        "--changes", help="CSV of index changes (date,added,removed) for point-in-time membership"
+        "--membership",
+        help="CSV of membership intervals (symbol,start,end); default: the built-in NIFTY 50 history",
+    )
+    dl.add_argument(
+        "--changes", help="CSV of index changes (date,added,removed) instead of --membership"
+    )
+    dl.add_argument(
+        "--today-only",
+        action="store_true",
+        help="use today's members for every date (survivorship bias)",
     )
     dl.set_defaults(fn=cmd_data_download)
     dc = dsub.add_parser("check", help="validate a downloaded dataset")

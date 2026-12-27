@@ -200,3 +200,37 @@ def test_download_with_fake_yahoo(monkeypatch, tmp_path):
     assert sorted(seen) == ["AAA.NS", "OLD.NS", "ZZZ.NS"]
     assert ds.point_in_time_membership
     assert "OLD: no data" in ds.meta["failed"]
+
+
+def test_builtin_membership_has_50_members_every_day():
+    from nick.data.nifty import read_membership
+
+    m = read_membership()
+    for d in [
+        date(2008, 2, 15),
+        date(2013, 6, 3),
+        date(2020, 3, 20),
+        date(2023, 7, 3),
+        date(2025, 8, 1),
+    ]:
+        live = m.filter((pl.col("start") <= d) & (pl.col("end").is_null() | (pl.col("end") > d)))
+        assert live.height == 50, d
+    hdfc = m.filter(pl.col("symbol") == "HDFC").row(0, named=True)
+    assert hdfc["end"] == date(2023, 7, 1)
+    assert m.filter(pl.col("symbol") == "LTIM")["start"].to_list() == [date(2023, 7, 1)]
+
+
+def test_clip_and_compare_membership():
+    from nick.data.nifty import clip_membership, compare_with_today
+
+    m = pl.DataFrame(
+        {
+            "symbol": ["A", "B", "C"],
+            "start": [date(2010, 1, 1), date(2010, 1, 1), date(2016, 1, 1)],
+            "end": [date(2012, 1, 1), None, None],
+        }
+    )
+    c = clip_membership(m, date(2015, 1, 1))
+    assert c["symbol"].to_list() == ["B", "C"]
+    assert c["start"].to_list() == [date(2015, 1, 1), date(2016, 1, 1)]
+    assert compare_with_today(m, ["B", "D"]) == (["D"], ["C"])

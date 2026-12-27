@@ -70,6 +70,13 @@ nk data download --start 2010-01-01      # NIFTY 50 daily, into data/nifty50
 nk data check
 ```
 
+`nk data download` uses the NIFTY 50 membership history in `src/nick/data/nifty50_membership.csv`, so each past date
+has the members it really had, and it downloads every stock that was ever a member. The history comes from
+[vishalvx/nifty-indices-datasets](https://github.com/vishalvx/nifty-indices-datasets) (MIT), reconstructed from NSE
+Indices press releases; `tools/nifty50_membership.py` converts it. Its dates are month-ends, so a change can show up to
+a month late, and it ends in August 2025: the download prints any difference from today's official list. Stocks that
+no longer trade (HDFC Ltd, Satyam, Ranbaxy, ...) have no Yahoo prices and are listed as failed.
+
 `nk explain` prints when every signal is known and when every rule trades:
 
 ```
