@@ -1,0 +1,6 @@
+{
+  "source": "made up by tools/sample_data.py, not real companies or prices",
+  "sample": true,
+  "membership_point_in_time": true,
+  "membership_until": "2024-12-31"
+}

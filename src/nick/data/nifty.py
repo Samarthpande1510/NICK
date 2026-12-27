@@ -21,6 +21,7 @@ from nick.data.adjust import CorporateAction, cumulative_factor, unadjust_splits
 from nick.panel import Action, Ending, Panel
 
 CONSTITUENTS_URL = "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv"
+SAMPLE = Path(str(files("nick.data"))) / "sample"
 PRICE_COLS = ["open", "high", "low", "close", "volume"]
 
 
@@ -129,7 +130,7 @@ EVENT_SCHEMA = {
 
 
 def read_events(path: Path | None = None) -> pl.DataFrame:
-    """Bonuses, demergers, rights issues, mergers and delistings that Yahoo doesn't list."""
+    """Corporate actions that Yahoo doesn't list or gets wrong. A dividend of 0 wasn't paid."""
     src = path or files("nick.data").joinpath("nifty50_events.csv")
     rows = list(csv.DictReader(io.StringIO(src.read_text(encoding="utf-8"))))
     return pl.DataFrame(

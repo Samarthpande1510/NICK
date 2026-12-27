@@ -116,6 +116,20 @@ def test_run_without_data(tmp_path, capsys):
     assert "nk data download" in capsys.readouterr().out
 
 
+def test_run_uses_the_sample_until_there_is_data(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    f = str(CORPUS / "clean/c01_sma_cross.nick")
+    assert main(["run", f]) == 0
+    text = capsys.readouterr().out
+    assert "practice prices, all made up: 36 stocks" in text and "real markets" in text
+    assert "nk data nse" in text and "membership history" not in text
+    _dataset(tmp_path / "data/nifty50")
+    assert main(["run", f]) == 0
+    assert "made up" not in capsys.readouterr().out
+    assert main(["run", f, "--data", "sample"]) == 0
+    assert "made up" in capsys.readouterr().out
+
+
 def test_run_reports_conflicts(tmp_path, capsys):
     data = tmp_path / "data"
     _dataset(data)
