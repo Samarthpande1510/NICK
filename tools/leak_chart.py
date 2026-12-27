@@ -38,14 +38,20 @@ def draw(leaky: np.ndarray, fair: np.ndarray, c: dict[str, str]) -> str:
         return H - BOTTOM - v / top * (H - TOP - BOTTOM)
 
     def text(px: float, py: float, s: str, size: int, ink: str, more: str = "") -> str:
-        return f'<text x="{px:.0f}" y="{py:.0f}" font-size="{size}" fill="{c[ink]}" {more}>{s}</text>'
+        return (
+            f'<text x="{px:.0f}" y="{py:.0f}" font-size="{size}" fill="{c[ink]}" {more}>{s}</text>'
+        )
 
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" '
-        'font-family="-apple-system,Segoe UI,Inter,Helvetica,Arial,sans-serif">',
+        (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" '
+            'font-family="-apple-system,Segoe UI,Inter,Helvetica,Arial,sans-serif">'
+        ),
         f'<rect width="{W}" height="{H}" rx="10" fill="{c["bg"]}"/>',
         text(24, 36, "Random prices. Nothing can predict them.", 20, "ink", 'font-weight="600"'),
-        text(24, 60, "What ₹100 becomes with “buy when the close is above its average”", 14, "soft"),
+        text(
+            24, 60, "What ₹100 becomes with “buy when the close is above its average”", 14, "soft"
+        ),
     ]
     for v in range(0, int(top) + 1, 100):
         out.append(
