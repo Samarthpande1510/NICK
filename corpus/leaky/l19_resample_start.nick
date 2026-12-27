@@ -5,6 +5,6 @@ universe nifty { NIFTY50_PIT }
 strategy resample_start on nifty {
     signal wk = resample(close, "W", "last", align = "start")
     entry long when close > wk execute at next_open
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

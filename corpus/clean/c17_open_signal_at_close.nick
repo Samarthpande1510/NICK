@@ -4,6 +4,6 @@ universe nifty { NIFTY50_PIT }
 strategy open_signal_at_close on nifty {
     signal s @open = open > open[1]
     entry long when s execute at close
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

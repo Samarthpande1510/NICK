@@ -35,7 +35,10 @@ test("c01 colours every kind of word", async () => {
     crosses_above: "support.function.builtin.nick",
     when: "keyword.control.rule.nick",
     next_open: "constant.language.event.nick",
-    max_positions: "variable.parameter.option.nick",
+    allocate: "keyword.control.statement.nick",
+    stocks: "keyword.control.rule.nick",
+    by: "keyword.control.rule.nick",
+    inverse_volatility: "support.function.builtin.nick",
     "0.1%": "constant.numeric.nick",
     "20": "constant.numeric.nick",
   };

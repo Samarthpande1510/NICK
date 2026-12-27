@@ -3,6 +3,6 @@ universe nifty { NIFTY50_PIT }
 
 strategy ffill on nifty {
     entry long when ffill(volume) > sma(volume, 20) * 2 execute at next_open
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

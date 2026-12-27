@@ -5,6 +5,6 @@ universe nifty { NIFTY50_PIT }
 strategy centered_window on nifty {
     signal trend = sma(close, 21, center = true)
     entry long when close > trend execute at next_open
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

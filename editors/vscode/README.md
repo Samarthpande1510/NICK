@@ -7,7 +7,7 @@ Colours, outline, hover help, completion and look-ahead errors for `.nick` files
 ```
 cd editors/vscode
 npx @vscode/vsce package --allow-missing-repository
-code --install-extension nick-lang-0.2.0.vsix
+code --install-extension nick-lang-0.3.0.vsix
 ```
 
 Or in VS Code: Extensions panel, `...` menu, *Install from VSIX...*. Errors come from `nk check`; the extension uses `.venv/bin/nk` in the workspace, or set `nick.command`.

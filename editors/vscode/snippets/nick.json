@@ -12,7 +12,7 @@
       "    entry long when ${8:close > $6} execute at ${9|next_open,next_close,open,close|}",
       "    exit when ${10:close < $6} execute at $9",
       "",
-      "    size equal_weight(max_positions = ${11:10})",
+      "    allocate ${11:10} stocks equally",
       "    cost ${12:0.1}%",
       "}"
     ],
@@ -52,5 +52,12 @@
       "universe ${1:name} { ${2|NIFTY50_PIT,NIFTY50|} }"
     ],
     "description": "A named universe"
+  },
+  "Allocate": {
+    "prefix": "allocate",
+    "body": [
+      "allocate ${1:10} stocks ${2|equally,by inverse_volatility(volatility)|}"
+    ],
+    "description": "How the money is split"
   }
 }

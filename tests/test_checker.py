@@ -181,10 +181,10 @@ def test_environment_can_mark_universe_point_in_time():
     assert r.ok
 
 
-def test_size_must_be_known_before_entry():
-    body = "entry long when close[1] > 0 execute at close\nsize inverse_volatility(rolling_std(close, 5), max_positions = 5)\n"
+def test_allocation_must_be_known_before_entry():
+    body = "entry long when close[1] > 0 execute at close\nallocate 5 stocks by inverse_volatility(rolling_std(close, 5))\n"
     assert codes(body) == {"E001"}
-    body = "entry long when close > 0 execute at next_open\nsize inverse_volatility(rolling_std(close, 5), max_positions = 5)\n"
+    body = "entry long when close > 0 execute at next_open\nallocate 5 stocks by inverse_volatility(rolling_std(close, 5))\n"
     assert codes(body) == set()
 
 
@@ -299,6 +299,21 @@ def test_params_keyword_is_gone():
 
 
 def test_inverse_vol_is_renamed():
-    body = "entry long when close[1] > 0 execute at next_open\nsize inverse_vol(rolling_std(close[1], 5), max_positions = 5)\n"
+    body = "entry long when close[1] > 0 execute at next_open\nallocate 5 stocks by inverse_vol(rolling_std(close[1], 5))\n"
     assert not run(body).ok
     assert run(body.replace("inverse_vol", "inverse_volatility")).ok
+
+
+def test_allocate():
+    rule = "entry long when close[1] > 0 execute at next_open\n"
+    assert run(rule + "int n = 3\nallocate n stocks equally\n").ok
+    assert codes(rule + "allocate 2.5 stocks equally\n") == {"E103"}
+    assert codes(rule + "allocate 5 stocks by sma(close, 5)\n") == {"E102"}
+    assert codes(
+        rule + "allocate 5 stocks by inverse_volatility(close[1], max_positions = 3)\n"
+    ) == {"E101"}
+    assert codes(rule + "allocate 5 stocks equally\nallocate 5 stocks equally\n") == {"E104"}
+    from nick.parser import ParseError
+
+    with pytest.raises(ParseError):
+        parse(rule + "size equal_weight(max_positions = 10)\n")

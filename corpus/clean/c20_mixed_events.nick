@@ -5,6 +5,6 @@ universe nifty { NIFTY50_PIT }
 strategy mixed_events on nifty {
     entry long when crosses_above(sma(close, 10), sma(close, 30)) execute at next_open
     exit when open < close[1] * 0.97 execute at close
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

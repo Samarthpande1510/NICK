@@ -6,6 +6,6 @@ strategy same_bar_close on nifty {
     signal s = close > sma(close, 20)
     entry long when s execute at close
     exit when not s execute at close
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

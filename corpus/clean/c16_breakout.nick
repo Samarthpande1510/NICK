@@ -5,6 +5,6 @@ strategy breakout on nifty {
     signal hh @close[1] = rolling_max(high[1], 20)
     entry long when open > hh execute at close
     exit when bars_since(open > hh) > 10 execute at next_open
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

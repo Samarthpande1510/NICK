@@ -17,7 +17,7 @@ strategy sma_cross on nifty {
     entry long when crosses_above(fast_ma, slow_ma) execute at next_open
     exit       when crosses_below(fast_ma, slow_ma) execute at next_open
 
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }
 ```

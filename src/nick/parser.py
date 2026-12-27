@@ -177,8 +177,15 @@ class _ToAst(Transformer[Token, A.Program]):
         r: A.Decl = c[0]
         return r
 
-    def size(self, meta: Any, c: list[Any]) -> A.Decl:
-        return A.Size(c[0], _span_meta(meta))
+    def allocate_by(self, meta: Any, c: list[Any]) -> A.Decl:
+        n, how = c[0], c[1]
+        if isinstance(how, A.Call):
+            how = A.Call(how.fn, how.args, (*how.kwargs, ("max_positions", n)), how.span)
+        return A.Size(how, _span_meta(meta))
+
+    def allocate_equally(self, meta: Any, c: list[Any]) -> A.Decl:
+        span = _span_meta(meta)
+        return A.Size(A.Call("equal_weight", (), (("max_positions", c[0]),), span), span)
 
     def cost(self, meta: Any, c: list[Token]) -> A.Decl:
         v = float(c[0])
@@ -247,6 +254,9 @@ _READABLE = {
     "LBRACE": "{",
     "RBRACE": "}",
     "ON": "`on`",
+    "STOCKS": "`stocks`",
+    "BY": "`by`",
+    "EQUALLY": "`equally`",
 }
 
 

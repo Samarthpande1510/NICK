@@ -10,7 +10,7 @@
     "signal",
     "entry",
     "exit",
-    "size",
+    "allocate",
     "cost"
   ],
   "functions": {
@@ -838,33 +838,18 @@
       "leaky": false,
       "fix": "use align=\"end\" (the default), which only uses completed periods"
     },
-    "equal_weight": {
-      "signature": "equal_weight(max_positions = n)",
-      "args": [],
-      "kinds": [],
-      "options": [
-        "max_positions"
-      ],
-      "result": "size",
-      "timing": "size",
-      "doc": "Equal money in each of up to n positions. Only in `size`.",
-      "leaky": false,
-      "fix": null
-    },
     "inverse_volatility": {
-      "signature": "inverse_volatility(volatility, max_positions = n)",
+      "signature": "allocate n stocks by inverse_volatility(volatility)",
       "args": [
         "volatility"
       ],
       "kinds": [
         "series"
       ],
-      "options": [
-        "max_positions"
-      ],
-      "result": "size",
-      "timing": "size",
-      "doc": "Weight each position by 1 / volatility, up to n positions. `volatility` is checked against the entry event.",
+      "options": [],
+      "result": "allocation",
+      "timing": "checked against the entry event",
+      "doc": "Give each stock a share of the money proportional to 1 / volatility, so calmer stocks get more. Only after `allocate n stocks by`.",
       "leaky": false,
       "fix": null
     },

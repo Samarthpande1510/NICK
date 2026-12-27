@@ -5,6 +5,6 @@ strategy full_sample_zscore on nifty {
     signal z = zscore(close)
     entry long when z < -2 execute at next_open
     exit when z > 0 execute at next_open
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

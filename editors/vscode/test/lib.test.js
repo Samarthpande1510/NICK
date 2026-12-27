@@ -24,7 +24,7 @@ test("outline of c01", () => {
     "function:volatility",
     "event:entry long at next_open",
     "event:exit at next_open",
-    "property:size inverse_volatility(volatility, max_positions = 10)",
+    "property:allocate 10 stocks by inverse_volatility(volatility)",
     "property:cost 0.1%",
   ]);
   const fast = lib.allSymbols(c01).find((s) => s.name === "fast_ma");

@@ -3,6 +3,6 @@ universe nifty { NIFTY50_PIT }
 
 strategy rank_at_close on nifty {
     entry long when rank(returns(close, 5)) > 0.9 execute at close
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

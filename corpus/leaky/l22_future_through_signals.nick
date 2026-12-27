@@ -5,6 +5,6 @@ strategy future_through_signals on nifty {
     signal a = future(close, 2)
     signal b = a[1]
     entry long when b > close execute at next_open
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

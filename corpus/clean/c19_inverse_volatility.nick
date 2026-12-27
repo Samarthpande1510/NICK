@@ -5,6 +5,6 @@ strategy inverse_volatility on nifty {
     signal volatility = rolling_std(returns(close, 1), 20)
     entry long when close > ema(close, 30) execute at next_open
     exit when close < ema(close, 30) execute at next_open
-    size inverse_volatility(volatility, max_positions = 10)
+    allocate 10 stocks by inverse_volatility(volatility)
     cost 10 bps
 }

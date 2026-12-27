@@ -5,6 +5,6 @@ universe nifty { NIFTY50_PIT }
 strategy event_time on nifty {
     data eps = fundamentals.eps known_at(period_end)
     entry long when eps > 0 execute at next_open
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

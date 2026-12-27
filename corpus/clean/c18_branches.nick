@@ -4,6 +4,6 @@ universe nifty { NIFTY50_PIT }
 strategy branches on nifty {
     signal x = if(close > sma(close, 50), returns(close, 5), 0 - returns(close, 5))
     entry long when x > 0.02 execute at next_open
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }

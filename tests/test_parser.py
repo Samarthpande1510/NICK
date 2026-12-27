@@ -24,7 +24,7 @@ strategy sma_cross on nifty {
     entry long when crosses_above(fast_ma, slow_ma) execute at next_open
     exit when crosses_below(fast_ma, slow_ma)
          execute at next_open
-    size inverse_volatility(rolling_std(returns(close, 1), 20), max_positions = 10)
+    allocate 10 stocks by inverse_volatility(rolling_std(returns(close, 1), 20))
     cost 0.1%
 }
 """

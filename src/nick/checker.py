@@ -277,7 +277,7 @@ class _Checker:
         for c in costs[1:]:
             self.err(Code.E104, "cost is declared twice", c.span)
         for z in self.s.of_type(A.Size)[1:]:
-            self.err(Code.E104, "size is declared twice", z.span)
+            self.err(Code.E104, "allocate is declared twice", z.span)
 
     def declare_data(self, d: A.Data) -> None:
         self.data[d.name] = (d, ALWAYS, Reason(f"`{d.name}` (declaration has an error)", d.span))
@@ -698,7 +698,7 @@ class _Checker:
         b = BUILTINS.get(e.fn)
         if b is None:
             if e.fn in ("equal_weight", "inverse_volatility"):
-                self.expr_err(Code.E102, f"`{e.fn}` can only be used in `size`", e.span)
+                self.expr_err(Code.E102, f"`{e.fn}` can only be used in `allocate`", e.span)
             else:
                 self.expr_err(
                     Code.E100,
@@ -947,8 +947,16 @@ class _Checker:
         if not isinstance(e, A.Call) or e.fn not in ("equal_weight", "inverse_volatility"):
             self.err(
                 Code.E102,
-                "size must be equal_weight(n) or inverse_volatility(volatility, n)",
-                z.span,
+                "allocate must be `equally` or `by inverse_volatility(volatility)`",
+                e.span,
+                help="write `allocate 10 stocks equally` or `allocate 10 stocks by inverse_volatility(volatility)`",
+            )
+            return
+        if len(e.kwargs) > 1 or len(e.args) > (1 if e.fn == "inverse_volatility" else 0):
+            self.err(
+                Code.E101,
+                f"`{e.fn}` takes only the volatility series; the number of stocks goes after `allocate`",
+                e.span,
             )
             return
         kw = dict(e.kwargs)
@@ -963,7 +971,7 @@ class _Checker:
             self.expect(t, Ty.NUM, volatility.span, "volatility")
             entry_events = [r.event for r in rules if r.rule.action.startswith("enter")]
             for ev in sorted(set(entry_events), key=lambda x: x.stamp)[:1]:
-                self.decide(t.stamp, t.reason, ev, volatility, "position size")
+                self.decide(t.stamp, t.reason, ev, volatility, "allocation")
         if n_expr is None and args:
             n_expr = args.pop(0)
         if n_expr is None:
@@ -971,7 +979,9 @@ class _Checker:
             return
         v = self.const_value(n_expr)
         if not isinstance(v, float) or not v.is_integer() or v < 1:
-            self.err(Code.E103, "max_positions must be a whole number of at least 1", n_expr.span)
+            self.err(
+                Code.E103, "the number of stocks must be a whole number of at least 1", n_expr.span
+            )
 
     def run(self) -> CheckResult:
         self.declare()

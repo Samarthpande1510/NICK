@@ -20,7 +20,7 @@ strategy sma_cross on nifty {
     entry long when crosses_above(fast_ma, slow_ma) execute at next_open
     exit       when crosses_below(fast_ma, slow_ma) execute at next_open
 
-    size inverse_volatility(volatility, max_positions = 10)
+    allocate 10 stocks by inverse_volatility(volatility)
     cost 0.1%
 }
 ```
@@ -42,7 +42,7 @@ Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast 
 - Comments start with `#` or `//` and run to the end of the line.
 - Whitespace, including newlines, is not significant. Every statement starts with a keyword, so a long expression may span several lines.
 - A file holds `universe` blocks and `strategy` blocks, in any number. Each strategy names the universe it trades with `on`; a strategy without a declared universe does not compile.
-- Names: `[A-Za-z_][A-Za-z0-9_]*`, excluding the reserved words `strategy universe on int float bool allow data signal entry exit when execute at size cost and or not true false known_at long short`.
+- Names: `[A-Za-z_][A-Za-z0-9_]*`, excluding the reserved words `strategy universe on int float bool allow data signal entry exit when execute at allocate stocks by equally cost and or not true false known_at long short`.
 - Numbers: `20`, `0.5`, `1e-3`. Strings: `"W"` (used only for options).
 
 ## 3. Grammar
@@ -51,7 +51,7 @@ Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast 
 file      := (universe | strategy)*
 universe  := "universe" NAME "{" NAME "}"
 strategy  := "strategy" NAME "on" NAME "{" decl* "}"
-decl      := constant | allow | data | signal | rule | size | cost
+decl      := constant | allow | data | signal | rule | allocate | cost
 constant  := ("int" | "float" | "bool") NAME "=" expr
 allow     := "allow" NAME
 data      := "data" NAME "=" NAME "." NAME ["known_at" "(" NAME ["+" INT] ")"]
@@ -59,7 +59,7 @@ signal    := "signal" NAME ["@" EVENTNAME ["[" INT "]"]] "=" expr
 rule      := "entry" ("long" | "short") "when" expr execute
            | "exit" "when" expr execute
 execute   := "execute" "at" ("open" | "close" | "next_open" | "next_close")
-size      := "size" expr
+allocate  := "allocate" expr "stocks" ("by" expr | "equally")
 cost      := "cost" NUMBER ("%" | "bps")
 
 expr      := or
@@ -117,7 +117,7 @@ Each expression has a value type (number or bool) and a stamp. Writing `A(e)` fo
 | `resample(e, P, how)` (align end) | `A(e)` |
 | `resample(e, P, how, align = "start")` | `A(e)` shifted ahead (longest period − 1) bars: 4 for "W", 22 for "M" |
 
-**Decision rule.** A rule that executes at event `E` is accepted only if the stamp of its condition, joined with the membership stamp for entries, is **strictly before** `E`. Position sizes are checked against the earliest entry event. Strictness means a value cannot be used to trade at the event that produces it: today's close cannot be used to trade at today's close, and today's open cannot be used to trade at today's open.
+**Decision rule.** A rule that executes at event `E` is accepted only if the stamp of its condition, joined with the membership stamp for entries, is **strictly before** `E`. Allocations are checked against the earliest entry event. Strictness means a value cannot be used to trade at the event that produces it: today's close cannot be used to trade at today's close, and today's open cannot be used to trade at today's open.
 
 Execution events: `open` = open of t, `close` = close of t, `next_open` = open of t+1, `next_close` = close of t+1.
 
@@ -125,7 +125,7 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 
 **Annotations.** `signal s @close = e` declares that `s` is known by the close of t (`@close[1]` means the close of t−1). If the inferred stamp is later, it is error E005. A declared stamp later than the inferred one is accepted and used downstream (a safe weakening).
 
-**Constants.** Window lengths, lags, bar counts and `max_positions` must be compile-time constants: literals, `int` and `float` constants, or arithmetic on them.
+**Constants.** Window lengths, lags, bar counts and the number of stocks in `allocate` must be compile-time constants: literals, `int` and `float` constants, or arithmetic on them.
 
 **Where errors are reported.** Only at decision points. A leaky signal that no rule uses is a warning (W002), not an error. Each error names the root cause, the innermost construct that made the value late. A lead cancelled by a later lag, as in `future(close, 1)[1]`, is not a future read.
 
@@ -188,7 +188,7 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 | `bottom` | series, bar count | bool | cross-section | True for the k members with the smallest x. |
 | `resample` | series, period, aggregation; align= | number | resample | Aggregate x by week ("W") or month ("M"). align="end" (default) gives each bar the last completed period; align="start" labels a period with its own final value. |
 
-Sizing functions, valid only in `size`: `equal_weight(max_positions = n)` and `inverse_volatility(volatility, max_positions = n)`.
+Allocation, how the money is split: `allocate n stocks equally` (the same amount in each of at most n stocks) or `allocate n stocks by inverse_volatility(volatility)` (each stock's share proportional to 1 / volatility). The volatility series is checked against the earliest entry event, like a rule condition.
 
 ## 8. Diagnostics
 

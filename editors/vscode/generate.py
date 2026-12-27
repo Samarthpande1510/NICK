@@ -24,11 +24,11 @@ STATEMENTS = [
     "signal",
     "entry",
     "exit",
-    "size",
+    "allocate",
     "cost",
 ]
 TYPES = ["int", "float", "bool"]
-RULE_WORDS = ["when", "execute", "at", "long", "short"]
+RULE_WORDS = ["when", "execute", "at", "long", "short", "stocks", "by", "equally"]
 EVENTS = ["next_open", "next_close", "open", "close"]
 LEAKY = {Timing.LEAD, Timing.FULL_SAMPLE, Timing.BACKFILL}
 STATEMENT_START = r"(?=\}|\b(?:" + "|".join(STATEMENTS) + r")\b)"
@@ -290,25 +290,15 @@ def hover_data() -> dict[str, object]:
             "leaky": b.timing in LEAKY,
             "fix": b.fix,
         }
-    funcs["equal_weight"] = {
-        "signature": "equal_weight(max_positions = n)",
-        "args": [],
-        "kinds": [],
-        "options": ["max_positions"],
-        "result": "size",
-        "timing": "size",
-        "doc": "Equal money in each of up to n positions. Only in `size`.",
-        "leaky": False,
-        "fix": None,
-    }
     funcs["inverse_volatility"] = {
-        "signature": "inverse_volatility(volatility, max_positions = n)",
+        "signature": "allocate n stocks by inverse_volatility(volatility)",
         "args": ["volatility"],
         "kinds": ["series"],
-        "options": ["max_positions"],
-        "result": "size",
-        "timing": "size",
-        "doc": "Weight each position by 1 / volatility, up to n positions. `volatility` is checked against the entry event.",
+        "options": [],
+        "result": "allocation",
+        "timing": "checked against the entry event",
+        "doc": "Give each stock a share of the money proportional to 1 / volatility, so calmer stocks get more. "
+        "Only after `allocate n stocks by`.",
         "leaky": False,
         "fix": None,
     }

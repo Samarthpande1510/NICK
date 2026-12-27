@@ -11,7 +11,7 @@ start: block*
 universe_def: "universe" NAME "{" NAME "}"
 strategy: "strategy" NAME "on" NAME "{" decl* "}"
 
-?decl: constant | allow | data | signal | rule | size | cost
+?decl: constant | allow | data | signal | rule | allocate | cost
 constant: TYPE NAME "=" expr
 TYPE: /(int|float|bool)\b/
 allow: "allow" NAME
@@ -27,7 +27,8 @@ SIDE: "long" | "short"
 execute: "execute" "at" EVENT
 EVENT: "next_open" | "next_close" | "open" | "close"
 
-size: "size" expr
+?allocate: "allocate" expr "stocks" "by" expr -> allocate_by
+         | "allocate" expr "stocks" "equally" -> allocate_equally
 cost: "cost" NUMBER PCT_UNIT
 PCT_UNIT: "%" | "bps"
 
@@ -58,7 +59,7 @@ arguments: argument ("," argument)*
 ?argument: expr
          | NAME "=" expr -> kwarg
 
-NAME: /(?!(strategy|universe|on|int|float|bool|allow|data|signal|entry|exit|when|execute|at|size|cost|and|or|not|true|false|known_at|long|short)\b)[A-Za-z_][A-Za-z0-9_]*/
+NAME: /(?!(strategy|universe|on|int|float|bool|allow|data|signal|entry|exit|when|execute|at|allocate|stocks|by|equally|cost|and|or|not|true|false|known_at|long|short)\b)[A-Za-z_][A-Za-z0-9_]*/
 NUMBER: /\d+(\.\d+)?([eE][+-]?\d+)?/
 INT: /\d+/
 STRING: /"[^"\n]*"/

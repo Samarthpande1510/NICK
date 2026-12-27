@@ -5,6 +5,6 @@ universe nifty { NIFTY50_PIT }
 strategy data_lag_at_close on nifty {
     data eps = fundamentals.eps known_at(report_date + 1)
     entry long when rank(eps / close[1]) > 0.8 execute at close
-    size equal_weight(max_positions = 10)
+    allocate 10 stocks equally
     cost 0.1%
 }
