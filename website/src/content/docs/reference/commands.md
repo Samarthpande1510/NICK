@@ -1,0 +1,69 @@
+---
+title: Commands
+description: Everything you can type after nk.
+---
+
+You type these in a terminal, in the folder where your files are.
+
+## `nk check`: is it honest?
+
+```bash
+nk check my_first.nick
+```
+
+Reads the file and tells you if anything looks ahead, or if something is typed wrong. It takes a moment and needs no prices. You can check several files at once.
+
+## `nk explain`: when is everything known?
+
+```bash
+nk explain my_first.nick
+```
+
+Shows when each signal is known and when each rule trades. [An example](../../start/time/#ask-nick-to-show-you)
+
+## `nk run`: backtest it
+
+```bash
+nk run my_first.nick
+```
+
+Checks the file, then tests it on the prices you downloaded. [How to read the results](../../start/backtest/)
+
+| Add this | To |
+| --- | --- |
+| `--start 2015-01-01` | begin on this day |
+| `--end 2020-12-31` | stop on this day |
+| `--capital 500000` | start with this much money (normally 1,000,000) |
+| `--strategy name` | run only one strategy from the file |
+| `--out folder` | save the results somewhere else (normally `results`) |
+| `--data folder` | use other prices (normally `data/nifty50`) |
+
+You can use several together:
+
+```bash
+nk run my_first.nick --start 2015-01-01 --end 2020-12-31 --capital 500000
+```
+
+## `nk data`: get prices
+
+```bash
+nk data download --start 2010-01-01
+nk data nse
+nk data check
+```
+
+1. `download` gets the list of stocks, splits and dividends, and a first set of prices from Yahoo Finance.
+2. `nse` replaces every price with the one in the exchange’s own daily files. It takes 5 to 25 minutes the first time.
+3. `check` looks for prices that seem odd. A few warnings are normal, because real prices sometimes jump.
+
+To add newer days later, run the first two again.
+
+## `nk --version`
+
+Shows which version you have.
+
+## Update NICK
+
+```bash
+uv tool upgrade nick
+```

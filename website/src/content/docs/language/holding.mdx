@@ -1,0 +1,57 @@
+---
+title: While you hold a stock
+description: Stop-losses, profit targets and time limits, using what you paid and how long you’ve held.
+---
+
+Once you own a stock, three new values exist. They’re about **your** trade, not about the stock.
+
+| Name | What it is | Example |
+| --- | --- | --- |
+| `entry_price` | the price you paid | 250 |
+| `bars_held` | trading days since you bought | 12 |
+| `pnl` | your profit so far, as a decimal | `0.08` is 8% up, `-0.05` is 5% down |
+
+“Bars” is a trader’s word for days on a daily chart, and “pnl” is short for profit and loss.
+
+You can only use them in `exit` rules, because before you buy they don’t exist.
+
+## The block for these rules
+
+Put them in `rule_when_holding { }`:
+
+```nick
+rule_when_holding {
+    exit when pnl < -0.1 execute_at price(next_open)
+    exit when pnl > 0.25 execute_at price(next_open)
+    exit when bars_held >= 60 execute_at price(next_open)
+}
+```
+
+This sells a stock when you’re down 10%, or up 25%, or after 60 trading days, whichever comes first. The names for these are a **stop-loss**, a **profit target** and a **time limit**.
+
+The block is there to keep your file tidy. The same rules also work outside it.
+
+## Say which ones you use
+
+You can list the values at the top of the block. NICK then checks that the list matches.
+
+```nick
+rule_when_holding (entry_price, bars_held) {
+    exit when close < 0.9 * entry_price execute_at price(next_open)
+    exit when bars_held >= 60 execute_at price(next_open)
+}
+```
+
+If you use one you didn’t list, it’s an error. If you list one you don’t use, it’s a warning.
+
+## Things people ask
+
+**Does the stop-loss sell at exactly 10% down?** No. NICK sees the closing price, then sells at the next morning’s opening price. If the stock falls 20% overnight, you get the lower price. Real life works the same way.
+
+**I bought more of the same stock. What’s `entry_price` now?** The average price of all your shares. `bars_held` still counts from the first buy.
+
+**Why can’t I use `pnl` and trade at `price(close)`?** Your profit depends on today’s closing price, so you only know it once the market shuts. Trade at `price(next_open)`.
+
+**What about splits?** NICK adjusts `entry_price` for you, so a split never looks like a loss.
+
+**My stop-loss and my buy rule fired on the same day.** Tell NICK which wins, with [`on conflict exit`](../rules/#if-a-buy-and-a-sale-fire-together).

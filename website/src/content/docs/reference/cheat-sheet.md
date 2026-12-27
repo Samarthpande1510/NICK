@@ -1,0 +1,111 @@
+---
+title: Cheat sheet
+description: The whole language on one page.
+tableOfContents: false
+---
+
+Keep this open while you write. Every heading links to the full explanation.
+
+## A whole strategy
+
+```nick
+universe nifty { NIFTY50_PIT }          # which stocks
+
+strategy example on nifty {
+    int days = 50                       # a setting
+    signal trend = sma(close, days)     # an idea with a name
+
+    entry long when crosses_above(close, trend) execute_at price(next_open)
+    exit when crosses_below(close, trend) execute_at price(next_open)
+
+    rule_when_holding {                 # rules about your own trade
+        exit when pnl < -0.1 execute_at price(next_open)
+    }
+
+    on conflict exit                    # if both fire on one day
+    allocate 10 stocks equally          # split the money
+    best by returns(close, 60)          # choose when there are too many
+    cost 0.1%                           # fees
+}
+```
+
+## [Rules](../../language/rules/)
+
+| | |
+| --- | --- |
+| `entry long when …` | buy |
+| `entry short when …` | bet on a fall |
+| `exit when …` | close the position |
+| `exit long when …`, `exit short when …` | close only that kind |
+| `exit_when_leaving_universe` | sell when it leaves the index |
+
+Each one ends with `execute_at price(…)`:
+
+| You trade at | You may use |
+| --- | --- |
+| `price(open)` | everything up to yesterday |
+| `price(close)` | yesterday, and today’s `open` |
+| `price(next_open)` | all of today |
+| `price(next_close)` | all of today |
+
+## [Prices](../../language/prices/)
+
+`open` `high` `low` `close` `volume` `vwap`, and `close[1]` for yesterday.
+
+## [Your trade](../../language/holding/)
+
+`entry_price`, `bars_held` and `pnl`. Only in `exit` rules.
+
+## [Maths and comparing](../../language/maths/)
+
+`+ - * / **` · `> >= < <= == !=` · `and or not` · `if(condition, a, b)` · `between(x, low, high)`
+
+5% is `0.05`.
+
+## [Money](../../language/allocate/)
+
+```nick
+allocate 10 stocks equally
+best by returns(close, 60)
+add up to 2 times
+```
+
+or
+
+```nick
+allocate 10 stocks by inverse_volatility(rolling_std(returns(close, 1), 20))
+```
+
+## [Costs and real life](../../language/costs/)
+
+```nick
+cost brokerage 0.03%
+cost stt 0.1% on sell
+cost impact 10 bps at 1% of volume
+fill at most 5% of volume
+cash earns 6%
+short costs 8%
+delisting loses 30%
+```
+
+## [Functions](../../functions/find/)
+
+| | |
+| --- | --- |
+| [Averages](../../functions/averages/) | `sma(x, n)` `ema(x, n)` `wma(x, n)` |
+| [Highs, lows, swings](../../functions/swings/) | `rolling_max(x, n)` `rolling_min(x, n)` `rolling_std(x, n)` `rolling_sum(x, n)` `rolling_zscore(x, n)` `rolling_rank(x, n)` |
+| [How much it moved](../../functions/moves/) | `returns(x, n)` `momentum(x, n)` `log_returns(x, n)` `relative_strength_index(x, n)` |
+| [Crossings, streaks](../../functions/crossings/) | `crosses_above(a, b)` `crosses_below(a, b)` `climbing(x, n)` `dropping(x, n)` `bars_since(condition)` |
+| [Compare stocks](../../functions/compare/) | `rank(x)` `top(x, k)` `bottom(x, k)` `cs_zscore(x)` `cs_demean(x)` |
+| [Since the first day](../../functions/since-start/) | `cummax(x)` `cummin(x)` `cumsum(x)` `expanding_mean(x)` `expanding_std(x)` `expanding_zscore(x)` |
+| [Weeks and months](../../functions/weeks-months/) | `resample(x, "W", "last")` |
+| [Small maths](../../functions/small-maths/) | `min(a, b)` `max(a, b)` `between(x, low, high)` `clip(x, low, high)` `middle(a, b, c)` `magnitude(x)` `sign(x)` `sqrt(x)` `log(x)` `exp(x)` |
+| [Missing values](../../functions/missing/) | `if_missing(x, y)` `ffill(x)` |
+
+## [Commands](../commands/)
+
+```bash
+nk check file.nick      # does it look ahead?
+nk explain file.nick    # when is everything known?
+nk run file.nick        # backtest it
+```

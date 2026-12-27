@@ -1,0 +1,117 @@
+---
+title: 'Rules: buy and sell'
+description: Every kind of entry and exit rule, and when it trades.
+---
+
+Rules are the heart of a strategy. Every rule is one sentence with the same three parts:
+
+```nick
+entry long when close > sma(close, 50) execute_at price(next_open)
+```
+
+1. **What to do**: `entry long`
+2. **When**: a condition that is true or false
+3. **At which price**: `execute_at price(...)`
+
+NICK checks every rule for every stock, every day.
+
+## All the rules
+
+| You write | It means |
+| --- | --- |
+| `entry long when …` | buy the stock |
+| `entry short when …` | bet that it falls |
+| `exit when …` | close the position, whichever kind it is |
+| `exit long when …` | close it only if you bought it |
+| `exit short when …` | close it only if you bet against it |
+| `exit_when_leaving_universe` | close it when the stock leaves the index |
+
+You need at least one `entry`. You can have as many rules as you like.
+
+### `entry long`: buy
+
+You own the stock and earn when it goes up. This is ordinary buying.
+
+```nick
+entry long when crosses_above(close, sma(close, 50)) execute_at price(next_open)
+```
+
+### `entry short`: bet on a fall
+
+You borrow a share, sell it, and buy it back later. If it got cheaper, you keep the difference. If it went up, you lose, and there’s no limit to how much.
+
+```nick
+entry short when crosses_below(close, sma(close, 50)) execute_at price(next_open)
+exit short when crosses_above(close, sma(close, 50)) execute_at price(next_open)
+```
+
+If you’re new to trading, stay with `long` at first. Shorting is riskier, costs more, and isn’t always possible in real life.
+
+### `exit`: sell
+
+```nick
+entry long when close > sma(close, 50) execute_at price(next_open)
+exit when close < sma(close, 50) execute_at price(next_open)
+```
+
+If you have several exit rules, the first one to fire closes the position.
+
+To sell because of *your own* trade, such as “I’m down 10%”, see [While you hold a stock](../holding/).
+
+## When it trades: `execute_at price(...)`
+
+Every rule must say this. NICK never guesses.
+
+| You write | You trade at |
+| --- | --- |
+| `execute_at price(open)` | today’s opening price |
+| `execute_at price(close)` | today’s closing price |
+| `execute_at price(next_open)` | tomorrow’s opening price |
+| `execute_at price(next_close)` | tomorrow’s closing price |
+
+Your condition may only use things you knew **before** that moment. That’s the subject of [lesson 4](../../start/time/).
+
+These are the usual combinations:
+
+```nick
+# Decide in the evening, trade next morning. The safest choice.
+entry long when close > sma(close, 50) execute_at price(next_open)
+
+# Decide from this morning's price, trade this afternoon.
+entry long when open > close[1] * 1.02 execute_at price(close)
+
+# Decide from yesterday's numbers, trade this morning.
+entry long when close[1] > sma(close, 50)[1] execute_at price(open)
+```
+
+## If a buy and a sale fire together
+
+Your entry and exit rules may both be true for the same stock on the same day. NICK won’t choose for you. The run finishes, then lists every such day as an error.
+
+Say which one wins, and it goes away:
+
+```nick
+on conflict exit
+```
+
+or
+
+```nick
+on conflict entry
+```
+
+## If a buy fires when you already own it
+
+NICK ignores it. To buy more instead, allow it:
+
+```nick
+add up to 2 times
+```
+
+Now you can add to the same stock at most twice after the first buy.
+
+## What happens at the trade
+
+- NICK buys **whole shares** only. The money left over stays as cash.
+- If a stock has no price at that moment, a **buy is dropped** and a **sale waits** for the next price.
+- The report tells you how often each of these happened.

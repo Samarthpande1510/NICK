@@ -1,0 +1,77 @@
+---
+title: 'Signals: name an idea'
+description: Work something out once, give it a name, and use it in your rules.
+---
+
+A **signal** is something you work out from prices and give a name. NICK works it out for every stock on every day.
+
+```nick
+signal average = sma(close, 50)
+signal above = close > average
+signal strength = returns(close, 20)
+```
+
+A signal is either:
+
+- a **number**, such as `average` or `strength`, or
+- a **yes or no**, such as `above`, which is true on some days and false on others.
+
+## Why use them
+
+You can put everything inside a rule, but names make it readable. Compare these two. They do the same thing.
+
+```nick
+entry long when close > sma(close, 50) and volume > sma(volume, 20) * 2 execute_at price(next_open)
+```
+
+```nick
+signal rising = close > sma(close, 50)
+signal very_busy = volume > sma(volume, 20) * 2
+
+entry long when rising and very_busy execute_at price(next_open)
+```
+
+## Signals can use other signals
+
+```nick
+signal fast = sma(close, 20)
+signal slow = sma(close, 50)
+signal gap = fast - slow
+signal widening = gap > gap[1]
+```
+
+They can be in any order.
+
+## A signal can remember itself
+
+A signal may use its own value from an **earlier** day. This one follows the price slowly, moving a tenth of the way each day:
+
+```nick
+signal smooth = if_missing(smooth[1], close) * 0.9 + close * 0.1
+```
+
+On the first day there is no `smooth[1]` yet, so `if_missing` uses `close` to get started.
+
+It can’t use its own value from the same day, because that goes in a circle. NICK stops that with [E009](../../errors/e009/).
+
+## Say when it’s known, with `@`
+
+You can write down when you *think* a signal is known. NICK then checks you.
+
+```nick
+signal average @close = sma(close, 50)
+signal jump @open = open / close[1] - 1
+```
+
+`@close` says “known by today’s close”. If you’re wrong, NICK tells you with [E005](../../errors/e005/). It’s optional, and a good habit while you’re learning.
+
+| Label | Known by |
+| --- | --- |
+| `@const` | always, it never changes |
+| `@pre_open` | before the market opens |
+| `@open` | today’s open |
+| `@session` | during the day |
+| `@close` | today’s close |
+| `@post_close` | after today’s close |
+
+You can add days too: `@close[1]` means yesterday’s close.
