@@ -39,3 +39,20 @@ def test_run(capsys):
     assert main(["run", str(CORPUS / "clean/c01_sma_cross.nick")]) == 0
     assert "milestone 2" in capsys.readouterr().out
     assert main(["run", str(CORPUS / "leaky/l02_future_function.nick")]) == 1
+
+
+def test_check_json(tmp_path, capsys):
+    import json
+
+    bad = tmp_path / "bad.nick"
+    bad.write_text("strategy x\nentry long when close >\n")
+    files = [
+        str(CORPUS / "clean/c01_sma_cross.nick"),
+        str(CORPUS / "leaky/l01_same_bar_close.nick"),
+    ]
+    assert main(["check", "--format", "json", *files, str(bad)]) == 2
+    res = json.loads(capsys.readouterr().out)
+    assert [r["ok"] for r in res] == [True, False, False]
+    d = res[1]["diagnostics"][0]
+    assert d["code"] == "NICK-E001" and d["line"] == 6 and d["col"] == 17 and d["help"]
+    assert res[2]["diagnostics"][0]["line"] == 2

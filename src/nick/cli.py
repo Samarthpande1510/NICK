@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -10,6 +11,7 @@ from pathlib import Path
 from nick import __version__
 from nick import ast as A
 from nick.checker import CheckResult, check
+from nick.diagnostics import Diagnostic
 from nick.parser import ParseError, parse
 
 
@@ -38,7 +40,49 @@ def _report(r: CheckResult, src: str, path: Path) -> None:
         print(f"{path}: {n_err} error(s), {n_warn} warning(s)", file=sys.stderr)
 
 
+def _as_dict(d: Diagnostic) -> dict[str, object]:
+    return {
+        "code": f"NICK-{d.code.name}",
+        "severity": d.severity.value,
+        "message": d.message,
+        "line": d.span.line,
+        "col": d.span.col,
+        "end_line": d.span.end_line,
+        "end_col": d.span.end_col,
+        "label": d.label,
+        "notes": list(d.notes),
+        "help": d.help,
+    }
+
+
+def cmd_check_json(files: list[str]) -> int:
+    worst = 0
+    out = []
+    for p in files:
+        src = Path(p).read_text(encoding="utf-8")
+        try:
+            r = check(parse(src))
+        except ParseError as e:
+            out.append({"file": p, "ok": False, "diagnostics": [_as_dict(e.diagnostic)]})
+            worst = max(worst, 2)
+            continue
+        out.append(
+            {
+                "file": p,
+                "ok": r.ok,
+                "diagnostics": [_as_dict(d) for d in r.diagnostics],
+                "assumptions": r.assumptions,
+            }
+        )
+        if not r.ok:
+            worst = max(worst, 1)
+    print(json.dumps(out, indent=2))
+    return worst
+
+
 def cmd_check(args: argparse.Namespace) -> int:
+    if args.format == "json":
+        return cmd_check_json(args.files)
     worst = 0
     for p in args.files:
         src, s, code = _load(Path(p))
@@ -144,6 +188,7 @@ def main(argv: list[str] | None = None) -> int:
 
     c = sub.add_parser("check", help="type-check strategies for look-ahead")
     c.add_argument("files", nargs="+")
+    c.add_argument("--format", choices=["text", "json"], default="text")
     c.set_defaults(fn=cmd_check)
 
     e = sub.add_parser("explain", help="show when every signal is known and when every rule trades")
