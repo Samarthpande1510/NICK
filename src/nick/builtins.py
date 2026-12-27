@@ -288,4 +288,4 @@ BUILTINS: dict[str, Builtin] = {b.name: b for b in _ALL}
 PERIOD_MAX_BARS = {"W": 5, "M": 23}
 HOWS = {"last", "first", "mean", "sum", "max", "min"}
 
-STRATEGY_FUNCTIONS = {"equal_weight", "inverse_vol"}
+STRATEGY_FUNCTIONS = {"equal_weight", "inverse_volatility"}

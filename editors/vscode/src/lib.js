@@ -18,7 +18,7 @@ const KEYWORDS = {
   signal: "A named series. May use its own past (`s[1]`), never its present or future.",
   entry: "Open a position: `entry long|short when <condition> execute at <event>`.",
   exit: "Close a position: `exit when <condition> execute at <event>`.",
-  size: "Position sizing: `equal_weight(max_positions = n)` or `inverse_vol(vol, max_positions = n)`.",
+  size: "Position sizing: `equal_weight(max_positions = n)` or `inverse_volatility(volatility, max_positions = n)`.",
   cost: "Cost per trade: `cost 0.1%` or `cost 10 bps`.",
   when: "Starts the condition of a rule.",
   execute: "`execute at <event>`: when the rule trades. The condition may use only values known strictly before it.",

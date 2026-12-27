@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from nick.cli import main
@@ -44,7 +45,7 @@ def test_check_reports_assumptions(capsys):
 def test_explain(capsys):
     assert main(["explain", str(CORPUS / "clean/c01_sma_cross.nick")]) == 0
     out = capsys.readouterr().out
-    assert "fast_ma  close of t" in out
+    assert re.search(r"fast_ma +close of t", out)
     assert "[ok ] enter long" in out
 
 

@@ -697,7 +697,7 @@ class _Checker:
     def timed_call(self, e: A.Call) -> Timed:
         b = BUILTINS.get(e.fn)
         if b is None:
-            if e.fn in ("equal_weight", "inverse_vol"):
+            if e.fn in ("equal_weight", "inverse_volatility"):
                 self.expr_err(Code.E102, f"`{e.fn}` can only be used in `size`", e.span)
             else:
                 self.expr_err(
@@ -944,22 +944,26 @@ class _Checker:
 
     def check_size(self, z: A.Size, rules: list[RuleInfo]) -> None:
         e = z.expr
-        if not isinstance(e, A.Call) or e.fn not in ("equal_weight", "inverse_vol"):
-            self.err(Code.E102, "size must be equal_weight(n) or inverse_vol(vol, n)", z.span)
+        if not isinstance(e, A.Call) or e.fn not in ("equal_weight", "inverse_volatility"):
+            self.err(
+                Code.E102,
+                "size must be equal_weight(n) or inverse_volatility(volatility, n)",
+                z.span,
+            )
             return
         kw = dict(e.kwargs)
         n_expr = kw.get("max_positions")
         args = list(e.args)
-        if e.fn == "inverse_vol":
+        if e.fn == "inverse_volatility":
             if not args:
-                self.err(Code.E101, "inverse_vol needs a volatility series", e.span)
+                self.err(Code.E101, "inverse_volatility needs a volatility series", e.span)
                 return
-            vol = args.pop(0)
-            t = self.timed(vol)
-            self.expect(t, Ty.NUM, vol.span, "volatility")
+            volatility = args.pop(0)
+            t = self.timed(volatility)
+            self.expect(t, Ty.NUM, volatility.span, "volatility")
             entry_events = [r.event for r in rules if r.rule.action.startswith("enter")]
             for ev in sorted(set(entry_events), key=lambda x: x.stamp)[:1]:
-                self.decide(t.stamp, t.reason, ev, vol, "position size")
+                self.decide(t.stamp, t.reason, ev, volatility, "position size")
         if n_expr is None and args:
             n_expr = args.pop(0)
         if n_expr is None:

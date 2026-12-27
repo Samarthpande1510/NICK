@@ -182,9 +182,9 @@ def test_environment_can_mark_universe_point_in_time():
 
 
 def test_size_must_be_known_before_entry():
-    body = "entry long when close[1] > 0 execute at close\nsize inverse_vol(rolling_std(close, 5), max_positions = 5)\n"
+    body = "entry long when close[1] > 0 execute at close\nsize inverse_volatility(rolling_std(close, 5), max_positions = 5)\n"
     assert codes(body) == {"E001"}
-    body = "entry long when close > 0 execute at next_open\nsize inverse_vol(rolling_std(close, 5), max_positions = 5)\n"
+    body = "entry long when close > 0 execute at next_open\nsize inverse_volatility(rolling_std(close, 5), max_positions = 5)\n"
     assert codes(body) == set()
 
 
@@ -296,3 +296,9 @@ def test_params_keyword_is_gone():
 
     with pytest.raises(ParseError):
         parse("params n = 10\nentry long when close[1] > 0 execute at open\n")
+
+
+def test_inverse_vol_is_renamed():
+    body = "entry long when close[1] > 0 execute at next_open\nsize inverse_vol(rolling_std(close[1], 5), max_positions = 5)\n"
+    assert not run(body).ok
+    assert run(body.replace("inverse_vol", "inverse_volatility")).ok

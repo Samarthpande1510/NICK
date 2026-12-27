@@ -13,14 +13,14 @@ strategy sma_cross on nifty {
     int fast = 20
     int slow = 50
 
-    signal fast_ma @close = sma(close, fast)
-    signal slow_ma @close = sma(close, slow)
-    signal vol     @close = rolling_std(returns(close, 1), 20)
+    signal fast_ma    @close = sma(close, fast)
+    signal slow_ma    @close = sma(close, slow)
+    signal volatility @close = rolling_std(returns(close, 1), 20)
 
     entry long when crosses_above(fast_ma, slow_ma) execute at next_open
     exit       when crosses_below(fast_ma, slow_ma) execute at next_open
 
-    size inverse_vol(vol, max_positions = 10)
+    size inverse_volatility(volatility, max_positions = 10)
     cost 0.1%
 }
 ```
@@ -188,7 +188,7 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 | `bottom` | series, bar count | bool | cross-section | True for the k members with the smallest x. |
 | `resample` | series, period, aggregation; align= | number | resample | Aggregate x by week ("W") or month ("M"). align="end" (default) gives each bar the last completed period; align="start" labels a period with its own final value. |
 
-Sizing functions, valid only in `size`: `equal_weight(max_positions = n)` and `inverse_vol(vol, max_positions = n)`.
+Sizing functions, valid only in `size`: `equal_weight(max_positions = n)` and `inverse_volatility(volatility, max_positions = n)`.
 
 ## 8. Diagnostics
 

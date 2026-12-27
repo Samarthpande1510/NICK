@@ -270,7 +270,7 @@
           "name": "support.function.builtin.leaky.nick"
         },
         {
-          "match": "\\b(relative_strength_index|expanding_zscore|expanding_mean|rolling_zscore|crosses_above|crosses_below|expanding_std|equal_weight|rolling_rank|inverse_vol|log_returns|rolling_max|rolling_min|rolling_std|rolling_sum|bars_since|if_missing|cs_demean|cs_zscore|magnitude|climbing|dropping|momentum|resample|returns|bottom|cummax|cummin|cumsum|ffill|clip|rank|sign|sqrt|ema|exp|log|max|min|sma|top|wma|if)\\b(?=\\s*\\()",
+          "match": "\\b(relative_strength_index|inverse_volatility|expanding_zscore|expanding_mean|rolling_zscore|crosses_above|crosses_below|expanding_std|equal_weight|rolling_rank|log_returns|rolling_max|rolling_min|rolling_std|rolling_sum|bars_since|if_missing|cs_demean|cs_zscore|magnitude|climbing|dropping|momentum|resample|returns|bottom|cummax|cummin|cumsum|ffill|clip|rank|sign|sqrt|ema|exp|log|max|min|sma|top|wma|if)\\b(?=\\s*\\()",
           "name": "support.function.builtin.nick"
         }
       ]

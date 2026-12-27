@@ -301,14 +301,14 @@ def hover_data() -> dict[str, object]:
         "leaky": False,
         "fix": None,
     }
-    funcs["inverse_vol"] = {
-        "signature": "inverse_vol(vol, max_positions = n)",
-        "args": ["vol"],
+    funcs["inverse_volatility"] = {
+        "signature": "inverse_volatility(volatility, max_positions = n)",
+        "args": ["volatility"],
         "kinds": ["series"],
         "options": ["max_positions"],
         "result": "size",
         "timing": "size",
-        "doc": "Weight each position by 1 / vol, up to n positions. `vol` is checked against the entry event.",
+        "doc": "Weight each position by 1 / volatility, up to n positions. `volatility` is checked against the entry event.",
         "leaky": False,
         "fix": None,
     }

@@ -513,6 +513,6 @@ class Evaluator:
             out.append(fire.astype(np.float64))
         size: Vec | None = None
         for z in self.s.of_type(A.Size):
-            if isinstance(z.expr, A.Call) and z.expr.fn == "inverse_vol" and z.expr.args:
+            if isinstance(z.expr, A.Call) and z.expr.fn == "inverse_volatility" and z.expr.args:
                 size = self.value(z.expr.args[0], t)
         return out, size

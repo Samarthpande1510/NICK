@@ -21,10 +21,10 @@ test("outline of c01", () => {
     "constant:slow",
     "function:fast_ma",
     "function:slow_ma",
-    "function:vol",
+    "function:volatility",
     "event:entry long at next_open",
     "event:exit at next_open",
-    "property:size inverse_vol(vol, max_positions = 10)",
+    "property:size inverse_volatility(volatility, max_positions = 10)",
     "property:cost 0.1%",
   ]);
   const fast = lib.allSymbols(c01).find((s) => s.name === "fast_ma");
@@ -63,7 +63,7 @@ test("hover", () => {
 
 test("definitions", () => {
   const d = lib.definitions(c01);
-  assert.deepStrictEqual(Object.keys(d).sort(), ["fast", "fast_ma", "nifty", "slow", "slow_ma", "sma_cross", "vol"]);
+  assert.deepStrictEqual(Object.keys(d).sort(), ["fast", "fast_ma", "nifty", "slow", "slow_ma", "sma_cross", "volatility"]);
 });
 
 test("several universes and strategies in one file", () => {
