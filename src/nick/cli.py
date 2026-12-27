@@ -373,7 +373,7 @@ def cmd_data_nse(args: argparse.Namespace) -> int:
     if ds.meta.get("dividends") != "as paid":
         print("this download is from an older NICK: run `nk data download` again first")
         return 1
-    print("reading NSE's daily files (about 25 minutes the first time, then they are kept)")
+    print("reading NSE's daily files (5 to 25 minutes the first time, then they are kept)")
     try:
         new = nse.replace_prices(ds, Path(args.cache))
     except OSError as e:

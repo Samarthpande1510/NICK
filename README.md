@@ -114,7 +114,7 @@ nk data nse
 nk run cross.nick
 ```
 
-`nk data nse` takes about 25 minutes and 150 MB the first time. It takes the prices from the exchange's own daily files,
+`nk data nse` takes 5 to 25 minutes and 150 MB the first time. It takes the prices from the exchange's own daily files,
 because the free ones have mistakes and missing days. The data stays on your computer. NICK doesn't ship any prices,
 because we aren't allowed to share them.
 

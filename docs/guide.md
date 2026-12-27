@@ -80,7 +80,7 @@ a month late. The changes of September 2025 and September 2026 were added by han
 Indices press releases; the download prints any difference from today's official list. 
 `nk data nse` then replaces Yahoo's prices with the ones in NSE's own daily files. It also adds the stocks that Yahoo
 no longer has (HDFC Ltd, Ranbaxy, ...) and trading days Yahoo misses, like budget Saturdays. The first run reads about
-4,200 files and takes about 25 minutes; they are kept in `data/nse_cache`. Splits and dividends still come from Yahoo.
+4,200 files and takes 5 to 25 minutes; they are kept in `data/nse_cache`. Splits and dividends still come from Yahoo.
 `src/nick/data/nifty50_events.csv` lists the bonuses, demergers, rights issues, mergers and delistings that Yahoo
 doesn't have, each with its source. Stocks that Yahoo no longer has get no dividends.
 
