@@ -57,6 +57,8 @@ class Evaluator:
                 return self.params[ident]
             case A.Unary(op="-", operand=inner):
                 return -self._const(inner)
+            case A.Binary(op=op, left=lhs, right=rhs) if op == "**":
+                return float(np.power(self._const(lhs), self._const(rhs)))
             case A.Binary(op=op, left=lhs, right=rhs) if op in ("+", "-", "*", "/"):
                 x, y = self._const(lhs), self._const(rhs)
                 return {"+": x + y, "-": x - y, "*": x * y, "/": x / y if y else math.nan}[op]
@@ -129,6 +131,9 @@ class Evaluator:
                 return x * y
             if op == "/":
                 return np.where(y == 0, math.nan, x / np.where(y == 0, 1.0, y))
+            if op == "**":
+                r = np.power(x, y)
+                return np.where(np.isfinite(r), r, math.nan)
             nan = np.isnan(x) | np.isnan(y)
             if op in ("and", "or"):
                 xb, yb = np.nan_to_num(x) > 0.5, np.nan_to_num(y) > 0.5
@@ -239,6 +244,13 @@ class Evaluator:
             if fn in ("min", "max"):
                 a, b = self.value(args[0], t), self.value(args[1], t)
                 return np.minimum(a, b) if fn == "min" else np.maximum(a, b)
+            if fn == "middle":
+                v = np.stack([self.value(a, t) for a in args])
+                return np.where(np.isnan(v).any(axis=0), math.nan, np.median(v, axis=0))
+            if fn == "between":
+                x, lo, hi = (self.value(a, t) for a in args)
+                nan_any = np.isnan(x) | np.isnan(lo) | np.isnan(hi)
+                return np.where(nan_any, math.nan, ((lo <= x) & (x <= hi)).astype(np.float64))
             if fn == "clip":
                 return np.clip(self.value(args[0], t), self._const(args[1]), self._const(args[2]))
             if fn == "if_missing":

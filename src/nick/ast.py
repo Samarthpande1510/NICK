@@ -231,6 +231,7 @@ _PREC = {
     "-": 5,
     "*": 6,
     "/": 6,
+    "**": 7,
 }
 
 
@@ -254,7 +255,10 @@ def pretty(e: Expr, parent_prec: int = 0) -> str:
             return f"{op}{sep}{pretty(x, 8)}"
         case Binary(op=op, left=a, right=b):
             p = _PREC[op]
-            s = f"{pretty(a, p)} {op} {pretty(b, p + 1)}"
+            if op == "**":
+                s = f"{pretty(a, p + 1)} ** {pretty(b, p)}"
+            else:
+                s = f"{pretty(a, p)} {op} {pretty(b, p + 1)}"
             return f"({s})" if p < parent_prec else s
         case Cond(cond=c, then=a, other=b):
             return f"if({pretty(c)}, {pretty(a)}, {pretty(b)})"

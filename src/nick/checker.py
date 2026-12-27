@@ -432,10 +432,16 @@ class _Checker:
             case A.Unary(op="not", operand=inner):
                 truth = self.const_value(inner)
                 return (not truth) if isinstance(truth, bool) else None
-            case A.Binary(op=op, left=lhs, right=rhs) if op in ("+", "-", "*", "/"):
+            case A.Binary(op=op, left=lhs, right=rhs) if op in ("+", "-", "*", "/", "**"):
                 x, y = self.const_value(lhs), self.const_value(rhs)
                 if not isinstance(x, float) or not isinstance(y, float):
                     return None
+                if op == "**":
+                    try:
+                        r = x**y
+                    except (OverflowError, ZeroDivisionError):
+                        return None
+                    return r if isinstance(r, float) else None
                 if op == "+":
                     return x + y
                 if op == "-":

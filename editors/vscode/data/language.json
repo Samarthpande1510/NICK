@@ -142,6 +142,44 @@
       "leaky": false,
       "fix": null
     },
+    "middle": {
+      "signature": "middle(a, b, c)",
+      "args": [
+        "a",
+        "b",
+        "c"
+      ],
+      "kinds": [
+        "series",
+        "series",
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "pointwise",
+      "doc": "The middle one of three values.",
+      "leaky": false,
+      "fix": null
+    },
+    "between": {
+      "signature": "between(a, b, c)",
+      "args": [
+        "a",
+        "b",
+        "c"
+      ],
+      "kinds": [
+        "series",
+        "series",
+        "series"
+      ],
+      "options": [],
+      "result": "bool",
+      "timing": "pointwise",
+      "doc": "between(x, low, high): true when low <= x <= high.",
+      "leaky": false,
+      "fix": null
+    },
     "if_missing": {
       "signature": "if_missing(a, b)",
       "args": [

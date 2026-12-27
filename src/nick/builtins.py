@@ -59,6 +59,22 @@ _ALL: list[Builtin] = [
     Builtin("max", (S, S), Ty.NUM, Timing.POINTWISE, "Larger of two values.", homogeneity=1),
     Builtin("clip", (S, C, C), Ty.NUM, Timing.POINTWISE, "Limit to [lo, hi]."),
     Builtin(
+        "middle",
+        (S, S, S),
+        Ty.NUM,
+        Timing.POINTWISE,
+        "The middle one of three values.",
+        homogeneity=1,
+    ),
+    Builtin(
+        "between",
+        (S, S, S),
+        Ty.BOOL,
+        Timing.POINTWISE,
+        "between(x, low, high): true when low <= x <= high.",
+        homogeneity=0,
+    ),
+    Builtin(
         "if_missing",
         (S, S),
         Ty.NUM,

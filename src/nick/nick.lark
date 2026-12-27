@@ -45,7 +45,9 @@ ADD_OP: "+" | "-"
 ?product: unary (MUL_OP unary)*
 MUL_OP: "*" | "/"
 ?unary: "-" unary -> neg
-      | postfix
+      | power
+?power: postfix
+      | postfix "**" unary -> pow
 ?postfix: atom
         | postfix "[" expr "]" -> lag
 ?atom: NUMBER -> number

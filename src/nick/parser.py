@@ -106,6 +106,9 @@ class _ToAst(Transformer[Token, A.Program]):
     def product(self, meta: Any, c: list[Any]) -> A.Expr:
         return self._fold(meta, c)
 
+    def pow(self, meta: Any, c: list[Any]) -> A.Expr:
+        return A.Binary("**", c[0], c[1], c[0].span.merge(c[1].span))
+
     def kwarg(self, meta: Any, c: list[Any]) -> tuple[str, A.Expr]:
         return (str(c[0]), c[1])
 

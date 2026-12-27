@@ -69,7 +69,8 @@ not       := "not" not | cmp
 cmp       := sum [("<" | "<=" | ">" | ">=" | "==" | "!=") sum]
 sum       := product (("+" | "-") product)*
 product   := unary (("*" | "/") unary)*
-unary     := "-" unary | postfix
+unary     := "-" unary | power
+power     := postfix ["**" unary]
 postfix   := atom ("[" expr "]")*
 atom      := NUMBER | STRING | "true" | "false" | NAME
            | NAME "(" [arg ("," arg)*] ")" | "(" expr ")"
@@ -145,6 +146,8 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 | `min` | series, series | number | pointwise | Smaller of two values. |
 | `max` | series, series | number | pointwise | Larger of two values. |
 | `clip` | series, constant number, constant number | number | pointwise | Limit to [lo, hi]. |
+| `middle` | series, series, series | number | pointwise | The middle one of three values. |
+| `between` | series, series, series | bool | pointwise | between(x, low, high): true when low <= x <= high. |
 | `if_missing` | series, series | number | pointwise | Replace a missing value with another value. |
 | `ffill` | series | number | expanding window | Carry the last known value forward over gaps. |
 | `sma` | series, window length; center= | number | causal window | Simple moving average. |
