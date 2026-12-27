@@ -10,10 +10,13 @@ const CORPUS = path.join(__dirname, "..", "..", "..", "corpus");
 const c01 = fs.readFileSync(path.join(CORPUS, "clean/c01_sma_cross.nick"), "utf8");
 
 test("outline of c01", () => {
-  const names = lib.symbols(c01).map((s) => `${s.kind}:${s.name}`);
+  const top = lib.symbols(c01).map((s) => `${s.kind}:${s.name}`);
+  assert.deepStrictEqual(top, ["enum:nifty", "class:sma_cross"]);
+  const strat = lib.symbols(c01)[1];
+  assert.strictEqual(strat.detail, "on nifty");
+  assert.deepStrictEqual(strat.range.end, { line: 17, character: 1 });
+  const names = strat.children.map((s) => `${s.kind}:${s.name}`);
   assert.deepStrictEqual(names, [
-    "module:sma_cross",
-    "enum:NIFTY50_PIT",
     "constant:fast",
     "constant:slow",
     "function:fast_ma",
@@ -24,19 +27,20 @@ test("outline of c01", () => {
     "property:size inverse_vol(vol, max_positions = 10)",
     "property:cost 0.1%",
   ]);
-  const fast = lib.symbols(c01).find((s) => s.name === "fast_ma");
-  assert.deepStrictEqual(fast.selection.start, { line: 6, character: 7 });
+  const fast = lib.allSymbols(c01).find((s) => s.name === "fast_ma");
+  assert.deepStrictEqual(fast.selection.start, { line: 8, character: 11 });
+  assert.strictEqual(lib.allSymbols(c01).find((s) => s.name === "fast").detail, "int = 20");
   assert.strictEqual(fast.detail, "signal @close");
 });
 
 test("comments and strings never start a statement", () => {
-  const src = '# entry long when signal\nstrategy x # data here\nuniverse NIFTY50_PIT\nsignal w = resample(close, "W", "last")\n';
-  assert.deepStrictEqual(lib.statements(src).map((s) => s.keyword), ["strategy", "universe", "signal"]);
+  const src = '# entry long when signal\nuniverse u { NIFTY50_PIT } # data here\nstrategy x on u {\nsignal w = resample(close, "W", "last")\n}\n';
+  assert.deepStrictEqual(lib.statements(src).map((s) => s.keyword), ["universe", "strategy", "signal"]);
 });
 
 test("multi-line rules", () => {
-  const src = "strategy x\nentry long\n  when close > open\n  execute at next_close\n";
-  const r = lib.symbols(src).find((s) => s.kind === "event");
+  const src = "strategy x on u {\nentry long\n  when close > open\n  execute at next_close\n}\n";
+  const r = lib.allSymbols(src).find((s) => s.kind === "event");
   assert.strictEqual(r.name, "entry long at next_close");
   assert.strictEqual(r.detail, "close > open");
   assert.strictEqual(r.range.end.line, 3);
@@ -50,13 +54,39 @@ test("hover", () => {
   assert.match(lib.hover("@close", c01), /close of t/);
   assert.match(lib.hover("fast_ma", c01), /signal fast_ma @close = sma\(close, fast\)/);
   assert.match(lib.hover("NIFTY50_PIT", c01), /point-in-time/);
+  assert.match(lib.hover("nifty", c01), /universe nifty \{ NIFTY50_PIT \}/);
+  assert.match(lib.hover("fast", c01), /int fast = 20/);
+  assert.match(lib.hover("float", c01), /decimal/);
   assert.match(lib.hover("magnitude", c01), /Absolute value/);
   assert.strictEqual(lib.hover("abs", c01), null);
 });
 
 test("definitions", () => {
   const d = lib.definitions(c01);
-  assert.deepStrictEqual(Object.keys(d).sort(), ["fast", "fast_ma", "slow", "slow_ma", "vol"]);
+  assert.deepStrictEqual(Object.keys(d).sort(), ["fast", "fast_ma", "nifty", "slow", "slow_ma", "sma_cross", "vol"]);
+});
+
+test("several universes and strategies in one file", () => {
+  const src = [
+    "universe banks { NIFTY50_PIT }",
+    "universe today { NIFTY50 }",
+    "strategy a on banks {",
+    "    int n = 5",
+    "    entry long when close[1] > sma(close[1], n) execute at open",
+    "}",
+    "strategy b on today {",
+    "    float t = 0.5",
+    "    entry long when rank(close[1]) > t execute at open",
+    "}",
+  ].join("\n");
+  const s = lib.symbols(src);
+  assert.deepStrictEqual(s.map((x) => `${x.kind}:${x.name}:${x.detail}`),
+    ["enum:banks:NIFTY50_PIT", "enum:today:NIFTY50", "class:a:on banks", "class:b:on today"]);
+  assert.deepStrictEqual(s[2].children.map((x) => x.name), ["n", "entry long at open"]);
+  assert.deepStrictEqual(s[3].children.map((x) => x.name), ["t", "entry long at open"]);
+  assert.deepStrictEqual(s[3].range.end, { line: 9, character: 1 });
+  const labels = lib.completions(src).map((c) => c.label);
+  assert.ok(labels.includes("banks") && labels.includes("NIFTY50_PIT") && labels.includes("on"));
 });
 
 test("diagnostics from nk check --format json", () => {

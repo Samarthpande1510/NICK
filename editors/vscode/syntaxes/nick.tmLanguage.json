@@ -16,7 +16,7 @@
       "include": "#universe"
     },
     {
-      "include": "#params"
+      "include": "#constant"
     },
     {
       "include": "#allow"
@@ -53,6 +53,10 @@
     },
     {
       "include": "#operator"
+    },
+    {
+      "match": "[{}]",
+      "name": "punctuation.section.block.nick"
     }
   ],
   "repository": {
@@ -85,24 +89,39 @@
       ]
     },
     "strategy": {
-      "match": "\\b(strategy)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "match": "\\b(strategy)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s+(on)\\b(?:\\s+([A-Za-z_][A-Za-z0-9_]*))?)?",
       "captures": {
         "1": {
           "name": "keyword.control.statement.nick"
         },
         "2": {
           "name": "entity.name.type.strategy.nick"
+        },
+        "3": {
+          "name": "keyword.control.statement.nick"
+        },
+        "4": {
+          "name": "entity.name.type.universe.nick"
         }
       }
     },
     "universe": {
-      "match": "\\b(universe)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "match": "\\b(universe)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s*(\\{)\\s*(?:([A-Za-z_][A-Za-z0-9_]*)\\s*)?(\\})?)?",
       "captures": {
         "1": {
           "name": "keyword.control.statement.nick"
         },
         "2": {
+          "name": "entity.name.type.universe.nick"
+        },
+        "3": {
+          "name": "punctuation.section.block.nick"
+        },
+        "4": {
           "name": "support.class.universe.nick"
+        },
+        "5": {
+          "name": "punctuation.section.block.nick"
         }
       }
     },
@@ -117,63 +136,16 @@
         }
       }
     },
-    "params": {
-      "begin": "\\b(params)\\b",
-      "beginCaptures": {
+    "constant": {
+      "match": "\\b(float|bool|int)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
         "1": {
-          "name": "keyword.control.statement.nick"
+          "name": "storage.type.nick"
+        },
+        "2": {
+          "name": "entity.name.variable.param.nick"
         }
-      },
-      "end": "(?=\\b(?:strategy|universe|params|allow|data|signal|entry|exit|size|cost)\\b)",
-      "patterns": [
-        {
-          "include": "#comment"
-        },
-        {
-          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?:(:)\\s*(int|float|bool)\\b\\s*)?(?==(?!=))",
-          "captures": {
-            "1": {
-              "name": "entity.name.variable.param.nick"
-            },
-            "2": {
-              "name": "punctuation.separator.type.nick"
-            },
-            "3": {
-              "name": "storage.type.nick"
-            }
-          }
-        },
-        {
-          "include": "#comment"
-        },
-        {
-          "include": "#string"
-        },
-        {
-          "include": "#annotation"
-        },
-        {
-          "include": "#execute"
-        },
-        {
-          "include": "#keyword"
-        },
-        {
-          "include": "#function"
-        },
-        {
-          "include": "#field"
-        },
-        {
-          "include": "#option"
-        },
-        {
-          "include": "#number"
-        },
-        {
-          "include": "#operator"
-        }
-      ]
+      }
     },
     "data": {
       "begin": "\\b(data)\\s+([A-Za-z_][A-Za-z0-9_]*)",
@@ -185,7 +157,7 @@
           "name": "entity.name.variable.data.nick"
         }
       },
-      "end": "(?=\\b(?:strategy|universe|params|allow|data|signal|entry|exit|size|cost)\\b)",
+      "end": "(?=\\}|\\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|size|cost)\\b)",
       "patterns": [
         {
           "include": "#comment"
@@ -266,7 +238,11 @@
     "keyword": {
       "patterns": [
         {
-          "match": "\\b(strategy|universe|params|signal|allow|entry|cost|data|exit|size)\\b",
+          "match": "\\b(float|bool|int)\\b",
+          "name": "storage.type.nick"
+        },
+        {
+          "match": "\\b(strategy|universe|signal|allow|entry|float|bool|cost|data|exit|size|int|on)\\b",
           "name": "keyword.control.statement.nick"
         },
         {

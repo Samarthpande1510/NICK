@@ -48,7 +48,7 @@ class _KnownAt:
 
 
 @v_args(meta=True)
-class _ToAst(Transformer[Token, A.Strategy]):
+class _ToAst(Transformer[Token, A.Program]):
     def number(self, meta: Any, c: list[Token]) -> A.Expr:
         return A.Num(float(c[0]), _span_tok(c[0]))
 
@@ -129,14 +129,11 @@ class _ToAst(Transformer[Token, A.Strategy]):
             return A.Cond(args[0], args[1], args[2], span)
         return A.Call(fn, tuple(args), tuple(kwargs), span)
 
-    def universe(self, meta: Any, c: list[Token]) -> A.Decl:
-        return A.Universe(str(c[0]), _span_meta(meta))
+    def universe_def(self, meta: Any, c: list[Token]) -> A.UniverseDef:
+        return A.UniverseDef(str(c[0]), str(c[1]), _span_meta(meta), _span_tok(c[1]))
 
-    def param(self, meta: Any, c: list[Any]) -> A.Param:
-        return A.Param(str(c[0]), c[2], str(c[1]) if c[1] is not None else None, _span_meta(meta))
-
-    def params(self, meta: Any, c: list[A.Param]) -> list[A.Param]:
-        return list(c)
+    def constant(self, meta: Any, c: list[Any]) -> A.Param:
+        return A.Param(str(c[1]), c[2], str(c[0]), _span_meta(meta))
 
     def allow(self, meta: Any, c: list[Token]) -> A.Decl:
         return A.Allow(str(c[0]), _span_meta(meta))
@@ -188,14 +185,28 @@ class _ToAst(Transformer[Token, A.Strategy]):
         frac = v / 100 if str(c[1]) == "%" else v / 10_000
         return A.Cost(frac, _span_meta(meta))
 
-    def start(self, meta: Any, c: list[Any]) -> A.Strategy:
+    def strategy(self, meta: Any, c: list[Any]) -> A.Strategy:
         decls: list[A.Decl] = []
-        for d in c[1:]:
+        for d in c[2:]:
             if isinstance(d, list):
                 decls.extend(d)
             else:
                 decls.append(d)
-        return A.Strategy(str(c[0]), tuple(decls), _span_tok(c[0]))
+        return A.Strategy(str(c[0]), tuple(decls), _span_tok(c[0]), str(c[1]), _span_tok(c[1]))
+
+    def start(self, meta: Any, c: list[Any]) -> A.Program:
+        unis = tuple(b for b in c if isinstance(b, A.UniverseDef))
+        bases = {u.name: u for u in unis}
+        strats = []
+        for s in c:
+            if isinstance(s, A.Strategy):
+                u = bases.get(s.on)
+                if u is not None:
+                    s = A.Strategy(
+                        s.name, (A.Universe(u.base, u.base_span), *s.decls), s.span, s.on, s.on_span
+                    )
+                strats.append(s)
+        return A.Program(unis, tuple(strats))
 
 
 class _Positional(Exception):
@@ -216,7 +227,7 @@ _READABLE = {
     "EVENT": "an execution event (open, close, next_open, next_close)",
     "SIDE": "long or short",
     "PCT_UNIT": "% or bps",
-    "TYPE": "int, float or bool",
+    "TYPE": "`int`, `float` or `bool`",
     "CMP_OP": "a comparison",
     "ADD_OP": "+ or -",
     "MUL_OP": "* or /",
@@ -233,6 +244,9 @@ _READABLE = {
     "MINUS": "-",
     "EXECUTE": "`execute at ...`",
     "WHEN": "`when`",
+    "LBRACE": "{",
+    "RBRACE": "}",
+    "ON": "`on`",
 }
 
 
@@ -255,7 +269,11 @@ def _expected(e: UnexpectedInput) -> str:
     return "expected " + ", ".join(words)
 
 
-def parse(source: str) -> A.Strategy:
+def parse_one(source: str) -> A.Strategy:
+    return parse(source).strategy()
+
+
+def parse(source: str) -> A.Program:
     try:
         tree: Tree[Token] = _parser().parse(source)
         return _ToAst().transform(tree)

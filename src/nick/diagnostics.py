@@ -28,7 +28,7 @@ class Code(enum.Enum):
     E105 = "missing declaration"
     E106 = "invalid value"
     W001 = "assumption accepted with `allow`"
-    W002 = "unused signal"
+    W002 = "unused definition"
 
 
 LOOKAHEAD_CODES = {

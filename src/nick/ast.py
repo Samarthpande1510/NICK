@@ -170,9 +170,35 @@ class Strategy:
     name: str
     decls: tuple[Decl, ...]
     span: Span = field(default=NOSPAN, compare=False)
+    on: str = ""
+    on_span: Span = field(default=NOSPAN, compare=False)
 
     def of_type[T](self, cls: type[T]) -> list[T]:
         return [d for d in self.decls if isinstance(d, cls)]
+
+
+@dataclass(frozen=True, slots=True)
+class UniverseDef:
+    name: str
+    base: str
+    span: Span = field(default=NOSPAN, compare=False)
+    base_span: Span = field(default=NOSPAN, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class Program:
+    universes: tuple[UniverseDef, ...]
+    strategies: tuple[Strategy, ...]
+
+    def strategy(self, name: str | None = None) -> Strategy:
+        if name is None:
+            if len(self.strategies) != 1:
+                raise ValueError(f"expected one strategy, found {len(self.strategies)}")
+            return self.strategies[0]
+        for s in self.strategies:
+            if s.name == name:
+                return s
+        raise KeyError(name)
 
 
 def children(e: Expr) -> tuple[Expr, ...]:

@@ -2,7 +2,9 @@
   "statements": [
     "strategy",
     "universe",
-    "params",
+    "int",
+    "float",
+    "bool",
     "allow",
     "data",
     "signal",

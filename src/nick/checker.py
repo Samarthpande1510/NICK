@@ -222,17 +222,22 @@ class _Checker:
                 continue
             v = self.const_value(p.default)
             if v is None:
-                self.err(
-                    Code.E103, f"default of parameter `{p.name}` must be a constant", p.default.span
-                )
+                self.err(Code.E103, f"value of `{p.name}` must be a constant", p.default.span)
                 continue
-            if p.type_name == "int" and (isinstance(v, bool) or not float(v).is_integer()):
+            bad = (
+                (p.type_name == "int" and (isinstance(v, bool) or not float(v).is_integer()))
+                or (p.type_name == "float" and isinstance(v, bool))
+                or (p.type_name == "bool" and not isinstance(v, bool))
+            )
+            if bad:
+                shown = str(v).lower() if isinstance(v, bool) else f"{v:g}"
                 self.err(
-                    Code.E102, f"parameter `{p.name}` is declared int but its value is {v}", p.span
-                )
-            if p.type_name == "bool" and not isinstance(v, bool):
-                self.err(
-                    Code.E102, f"parameter `{p.name}` is declared bool but its value is {v}", p.span
+                    Code.E102,
+                    f"`{p.name}` is declared {p.type_name} but its value is {shown}",
+                    p.default.span,
+                    help="use `float` for decimals"
+                    if p.type_name == "int" and not isinstance(v, bool)
+                    else None,
                 )
             self.params[p.name] = v
 
@@ -242,12 +247,15 @@ class _Checker:
 
         universes = self.s.of_type(A.Universe)
         if not universes:
-            self.err(
-                Code.E105,
-                "strategy has no `universe` declaration",
-                self.s.span,
-                help="add `universe NIFTY50_PIT`",
-            )
+            if self.s.on:
+                self.err(
+                    Code.E100,
+                    f"unknown universe `{self.s.on}`",
+                    self.s.on_span,
+                    help=f"declare it above the strategy: `universe {self.s.on} {{ NIFTY50_PIT }}`",
+                )
+            else:
+                self.err(Code.E105, "strategy has no universe", self.s.span)
         for u in universes[1:]:
             self.err(Code.E104, "only one universe may be declared", u.span)
         if universes:
@@ -1014,4 +1022,69 @@ def check(strategy: A.Strategy, env: Environment | None = None) -> CheckResult:
     return _Checker(strategy, env or Environment()).run()
 
 
-__all__ = ["CheckResult", "RuleInfo", "check", "join_all"]
+@dataclass
+class ProgramResult:
+    program: A.Program
+    diagnostics: list[Diagnostic]
+    results: list[CheckResult]
+
+    @property
+    def all_diagnostics(self) -> list[Diagnostic]:
+        out = list(self.diagnostics)
+        for r in self.results:
+            out.extend(r.diagnostics)
+        return list(dict.fromkeys(out))
+
+    @property
+    def ok(self) -> bool:
+        return not any(d.severity is Severity.ERROR for d in self.all_diagnostics)
+
+    @property
+    def errors(self) -> list[Diagnostic]:
+        return [d for d in self.all_diagnostics if d.severity is Severity.ERROR]
+
+    @property
+    def assumptions(self) -> list[str]:
+        return list(dict.fromkeys(a for r in self.results for a in r.assumptions))
+
+    def render(self, source: str | None = None, filename: str = "<input>") -> str:
+        return "\n\n".join(d.render(source, filename) for d in self.all_diagnostics)
+
+
+def check_program(program: A.Program, env: Environment | None = None) -> ProgramResult:
+    env = env or Environment()
+    diags: list[Diagnostic] = []
+    seen: dict[str, A.Span] = {}
+    for u in program.universes:
+        if u.name in seen:
+            diags.append(Diagnostic(Code.E104, f"universe `{u.name}` is declared twice", u.span))
+        seen[u.name] = u.span
+    used = {s.on for s in program.strategies}
+    for u in program.universes:
+        if u.name not in used:
+            diags.append(
+                Diagnostic(
+                    Code.W002,
+                    f"universe `{u.name}` is not used by any strategy",
+                    u.span,
+                    severity=Severity.WARNING,
+                )
+            )
+    names: set[str] = set()
+    for s in program.strategies:
+        if s.name in names:
+            diags.append(Diagnostic(Code.E104, f"strategy `{s.name}` is declared twice", s.span))
+        names.add(s.name)
+    if not program.strategies:
+        diags.append(
+            Diagnostic(
+                Code.E105,
+                "file has no strategy",
+                A.Span(1, 1, 1, 2),
+                help="add `strategy name on universe { ... }`",
+            )
+        )
+    return ProgramResult(program, diags, [check(s, env) for s in program.strategies])
+
+
+__all__ = ["CheckResult", "ProgramResult", "RuleInfo", "check", "check_program", "join_all"]

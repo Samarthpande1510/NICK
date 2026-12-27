@@ -25,6 +25,9 @@ test("c01 colours every kind of word", async () => {
     strategy: "keyword.control.statement.nick",
     sma_cross: "entity.name.type.strategy.nick",
     NIFTY50_PIT: "support.class.universe.nick",
+    universe: "keyword.control.statement.nick",
+    on: "keyword.control.statement.nick",
+    int: "storage.type.nick",
     fast: "entity.name.variable.param.nick",
     fast_ma: "entity.name.function.signal.nick",
     "@close": "storage.type.annotation.nick",
@@ -39,6 +42,9 @@ test("c01 colours every kind of word", async () => {
   for (const [word, scope] of Object.entries(expect)) {
     assert.ok(scopeOf(t, word).includes(scope), `${word}: ${scopeOf(t, word)}`);
   }
+  assert.ok(scopeOf(t, "nifty", 0).includes("entity.name.type.universe.nick"));
+  assert.ok(scopeOf(t, "nifty", 1).includes("entity.name.type.universe.nick"));
+  assert.ok(scopeOf(t, "slow").includes("entity.name.variable.param.nick"));
   assert.ok(scopeOf(t, "# Moving-average crossover on NIFTY 50, trading at the next open.").includes("comment"));
   const closes = t.filter((x) => x.text === "close").map((x) => x.scopes.join(" "));
   assert.ok(closes.every((s) => s.includes("variable.language.field.nick")));
@@ -60,13 +66,15 @@ test("leaky built-ins and adj_close are marked", async () => {
   assert.ok(scopeOf(t, "adj_close").includes("variable.language.field.leaky.nick"));
 });
 
-test("data, params with types, and bad annotations", async () => {
+test("data, typed constants, and bad annotations", async () => {
   const t = await tokenize(
-    "params lookback: int = 60, k = 2\ndata eps = fundamentals.eps known_at(report_date + 1)\nsignal s @closee = close",
+    "int lookback = 60\nfloat k = 2.5\nbool on_off = true\ndata eps = fundamentals.eps known_at(report_date + 1)\nsignal s @closee = close\n}",
   );
   assert.ok(scopeOf(t, "lookback").includes("entity.name.variable.param.nick"));
   assert.ok(scopeOf(t, "int").includes("storage.type.nick"));
+  assert.ok(scopeOf(t, "float").includes("storage.type.nick"));
   assert.ok(scopeOf(t, "k").includes("entity.name.variable.param.nick"));
+  assert.ok(scopeOf(t, "on_off").includes("entity.name.variable.param.nick"));
   assert.ok(scopeOf(t, "eps").includes("entity.name.variable.data.nick"));
   assert.ok(scopeOf(t, "fundamentals").includes("support.class.dataset.nick"));
   assert.ok(scopeOf(t, "known_at").includes("support.function.builtin.nick"));

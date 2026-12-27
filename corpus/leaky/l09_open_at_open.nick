@@ -1,7 +1,9 @@
 # expect: E001
 # Uses today's open price to trade at today's open.
-strategy open_at_open
-universe NIFTY50_PIT
-entry long when open > close[1] * 1.01 execute at open
-size equal_weight(max_positions = 10)
-cost 0.1%
+universe nifty { NIFTY50_PIT }
+
+strategy open_at_open on nifty {
+    entry long when open > close[1] * 1.01 execute at open
+    size equal_weight(max_positions = 10)
+    cost 0.1%
+}

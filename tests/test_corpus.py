@@ -6,11 +6,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from nick.checker import check
+from nick.checker import check_program
 from nick.diagnostics import Code
 from nick.oracle import find_leak
 from nick.panel import random_panel
-from nick.parser import parse
+from nick.parser import parse, parse_one
 
 ROOT = Path(__file__).resolve().parent.parent / "corpus"
 FILES = sorted(ROOT.glob("*/*.nick"))
@@ -31,7 +31,7 @@ def test_corpus_size():
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
 def test_checker_verdict(path: Path):
-    r = check(parse(path.read_text()))
+    r = check_program(parse(path.read_text()))
     exp = expected(path)
     if exp == "ok":
         assert r.ok, r.render(path.read_text(), path.name)
@@ -49,7 +49,7 @@ def panel():
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
 def test_oracle_agrees(path: Path, panel):
     exp = expected(path)
-    s = parse(path.read_text())
+    s = parse_one(path.read_text())
     rng = np.random.default_rng(7)
     if exp == "ok":
         assert find_leak(s, panel, rng, bars=list(range(panel.T)), perturbations=2) is None

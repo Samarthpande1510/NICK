@@ -6,9 +6,12 @@ const STATEMENT_RE = new RegExp(`\\b(${LANG.statements.join("|")})\\b`, "g");
 const NAME = "[A-Za-z_][A-Za-z0-9_]*";
 
 const KEYWORDS = {
-  strategy: "Names the strategy. Must be the first statement.",
-  universe: "Which stocks the strategy trades. Use a point-in-time universe such as NIFTY50_PIT.",
-  params: "Named constants: `params fast = 20, slow: int = 50`.",
+  strategy: "A strategy block: `strategy name on universe { ... }`. A file may hold several.",
+  universe: "A named set of stocks: `universe banks { NIFTY50_PIT }`. Strategies trade it with `on`.",
+  on: "`strategy name on universe`: which declared universe the strategy trades.",
+  int: "A whole-number constant: `int fast = 20`.",
+  float: "A decimal constant: `float threshold = 1.5`.",
+  bool: "A true/false constant: `bool use_filter = true`.",
   allow: "Accept a known data problem openly; it is reported with the results. One of: " +
     LANG.allow.join(", ") + ".",
   data: "Outside data: `data eps = fundamentals.eps known_at(report_date + 1)`.",
@@ -58,9 +61,29 @@ function statements(text) {
   return hits.map((m, i) => {
     const start = m.index;
     let end = i + 1 < hits.length ? hits[i + 1].index : clean.length;
+    const close = clean.indexOf("}", start);
+    if (m[1] === "universe") {
+      if (close >= 0 && close < end) end = close + 1;
+    } else if (m[1] === "strategy") {
+      const open = clean.indexOf("{", start);
+      if (open >= 0 && open < end) end = open;
+    } else if (close >= 0 && close < end) {
+      end = close;
+    }
     while (end > start && /\s/.test(clean[end - 1])) end--;
     return { keyword: m[1], start, end, body: clean.slice(start, end) };
   });
+}
+
+function blocks(text) {
+  const clean = blank(text);
+  const out = [];
+  for (const m of clean.matchAll(new RegExp(`\\bstrategy\\s+(${NAME})`, "g"))) {
+    const open = clean.indexOf("{", m.index);
+    const close = open >= 0 ? clean.indexOf("}", open) : -1;
+    out.push({ name: m[1], start: m.index, end: close >= 0 ? close + 1 : clean.length });
+  }
+  return out;
 }
 
 function oneLine(s) {
@@ -68,12 +91,39 @@ function oneLine(s) {
 }
 
 function symbols(text) {
+  const flat = flatSymbols(text);
+  const starts = lineStarts(text);
+  const range = (a, b) => ({ start: position(starts, a), end: position(starts, b) });
+  const out = [];
+  const owners = blocks(text);
+  for (const s of flat) {
+    if (s.kind === "class") {
+      const b = owners.find((o) => o.start === s.offset);
+      if (b) s.range = range(b.start, b.end);
+      s.children = [];
+      out.push(s);
+      continue;
+    }
+    const owner = owners.find((o) => o.start <= s.offset && s.offset < o.end);
+    const parent = owner && out.find((p) => p.kind === "class" && p.offset === owner.start);
+    if (parent) parent.children.push(s);
+    else out.push(s);
+  }
+  return out;
+}
+
+function allSymbols(text) {
+  return symbols(text).flatMap((s) => [s, ...(s.children || [])]);
+}
+
+function flatSymbols(text) {
   const starts = lineStarts(text);
   const range = (a, b) => ({ start: position(starts, a), end: position(starts, b) });
   const out = [];
   for (const st of statements(text)) {
     const b = st.body;
     const sym = (name, kind, detail, a, z) => ({
+      offset: st.start,
       name,
       kind,
       detail,
@@ -83,23 +133,25 @@ function symbols(text) {
     let m;
     switch (st.keyword) {
       case "strategy":
-        if ((m = b.match(new RegExp(`^strategy\\s+(${NAME})`)))) {
-          out.push(sym(m[1], "module", "strategy", m[0].length - m[1].length, m[0].length));
+        if ((m = b.match(new RegExp(`^strategy\\s+(${NAME})(?:\\s+on\\s+(${NAME}))?`)))) {
+          const a = b.indexOf(m[1], 8);
+          out.push(sym(m[1], "class", m[2] ? `on ${m[2]}` : "strategy", a, a + m[1].length));
         }
         break;
       case "universe":
-        if ((m = b.match(new RegExp(`^universe\\s+(${NAME})`)))) {
-          out.push(sym(m[1], "enum", "universe", m[0].length - m[1].length, m[0].length));
+        if ((m = b.match(new RegExp(`^universe\\s+(${NAME})(?:\\s*\\{\\s*(${NAME}))?`)))) {
+          const a = b.indexOf(m[1], 8);
+          out.push(sym(m[1], "enum", m[2] || "universe", a, a + m[1].length));
         }
         break;
-      case "params": {
-        const re = new RegExp(`(${NAME})\\s*(?::\\s*(int|float|bool)\\s*)?=(?!=)\\s*([^,]*)`, "g");
-        for (const p of b.slice(6).matchAll(re)) {
-          const a = 6 + p.index;
-          out.push(sym(p[1], "constant", `param = ${oneLine(p[3])}`, a, a + p[1].length));
+      case "int":
+      case "float":
+      case "bool":
+        if ((m = b.match(new RegExp(`^(int|float|bool)\\s+(${NAME})\\s*=\\s*([\\s\\S]*)`)))) {
+          const a = b.indexOf(m[2], m[1].length);
+          out.push(sym(m[2], "constant", `${m[1]} = ${oneLine(m[3])}`, a, a + m[2].length));
         }
         break;
-      }
       case "data":
         if ((m = b.match(new RegExp(`^data\\s+(${NAME})\\s*=\\s*(${NAME}\\.${NAME})`)))) {
           const a = b.indexOf(m[1], 4);
@@ -133,8 +185,8 @@ function symbols(text) {
 
 function definitions(text) {
   const defs = {};
-  for (const s of symbols(text)) {
-    if (["constant", "field", "function"].includes(s.kind)) defs[s.name] = s;
+  for (const s of allSymbols(text)) {
+    if (["constant", "field", "function", "enum", "class"].includes(s.kind)) defs[s.name] = s;
   }
   return defs;
 }
@@ -231,13 +283,18 @@ function completions(text) {
   for (const [name, f] of Object.entries(LANG.fields)) {
     if (!f.leaky) items.push({ label: name, kind: "field", detail: `known at ${f.known}`, doc: f.doc, insert: name });
   }
-  for (const name of Object.keys(definitions(text))) {
-    items.push({ label: name, kind: "variable", detail: "defined in this file", doc: "", insert: name });
+  for (const [name, d] of Object.entries(definitions(text))) {
+    if (d.kind === "class") continue;
+    const what = d.kind === "enum" ? "universe in this file" : "defined in this file";
+    items.push({ label: name, kind: "variable", detail: what, doc: "", insert: name });
   }
-  for (const k of [...LANG.statements, "when", "execute at", "next_open", "next_close"]) {
+  for (const name of Object.keys(LANG.universes)) {
+    items.push({ label: name, kind: "field", detail: "catalog universe", doc: LANG.universes[name].doc, insert: name });
+  }
+  for (const k of [...LANG.statements, "on", "when", "execute at", "next_open", "next_close"]) {
     items.push({ label: k, kind: "keyword", detail: "", doc: KEYWORDS[k] || EVENTS[k] || "", insert: k });
   }
   return items;
 }
 
-module.exports = { statements, symbols, definitions, hover, diagnostics, completions, blank };
+module.exports = { statements, symbols, allSymbols, definitions, hover, diagnostics, completions, blank };

@@ -8,7 +8,7 @@ const path = require("path");
 const lib = require("./lib");
 
 const KINDS = {
-  module: vscode.SymbolKind.Module,
+  class: vscode.SymbolKind.Class,
   enum: vscode.SymbolKind.Enum,
   constant: vscode.SymbolKind.Constant,
   field: vscode.SymbolKind.Field,
@@ -49,9 +49,12 @@ function activate(context) {
     output,
     vscode.languages.registerDocumentSymbolProvider(sel, {
       provideDocumentSymbols(doc) {
-        return lib.symbols(doc.getText()).map(
-          (s) => new vscode.DocumentSymbol(s.name, s.detail, KINDS[s.kind], range(s.range), range(s.selection)),
-        );
+        const make = (s) => {
+          const d = new vscode.DocumentSymbol(s.name, s.detail, KINDS[s.kind], range(s.range), range(s.selection));
+          d.children = (s.children || []).map(make);
+          return d;
+        };
+        return lib.symbols(doc.getText()).map(make);
       },
     }),
     vscode.languages.registerHoverProvider(sel, {

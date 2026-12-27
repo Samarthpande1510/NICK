@@ -6,13 +6,19 @@ from nick.avail import Avail, Phase
 from nick.catalog import Environment, UniverseInfo
 from nick.checker import check
 from nick.diagnostics import Code
-from nick.parser import parse
+from nick.parser import parse_one
 
-HEAD = "strategy t\nuniverse NIFTY50_PIT\n"
+
+def wrap(body: str, base: str = "NIFTY50_PIT") -> str:
+    return f"universe u {{ {base} }}\nstrategy t on u {{\n{body}\n}}\n"
+
+
+def parse(body: str, base: str = "NIFTY50_PIT"):
+    return parse_one(wrap(body, base))
 
 
 def run(body: str, env: Environment | None = None):
-    return check(parse(HEAD + body), env)
+    return check(parse(body), env)
 
 
 def codes(body: str) -> set[str]:
@@ -60,7 +66,7 @@ def test_never_known(expr):
 
 
 def test_strict_rule_message():
-    src = HEAD + "signal s = close > sma(close, 20)\nentry long when s execute at close\n"
+    src = "signal s = close > sma(close, 20)\nentry long when s execute at close\n"
     r = check(parse(src))
     [d] = r.errors
     assert d.code is Code.E001
@@ -71,7 +77,7 @@ def test_strict_rule_message():
 
 
 def test_future_error_points_at_the_future_read():
-    src = HEAD + "signal up = future(close, 1) > close\nentry long when up execute at next_open\n"
+    src = "signal up = future(close, 1) > close\nentry long when up execute at next_open\n"
     [d] = check(parse(src)).errors
     assert d.code is Code.E002
     assert (d.span.line, d.span.col) == (3, 13)
@@ -147,18 +153,16 @@ def test_did_you_mean():
     assert d.help == "did you mean `fast`?"
 
 
-def test_params_fold_into_windows_and_lags():
+def test_constants_fold_into_windows_and_lags():
     assert run(
-        "params n = 10, k = 2\nentry long when sma(close[k - 1], n * 2) > 0 execute at next_open\n"
+        "int n = 10\nint k = 2\nentry long when sma(close[k - 1], n * 2) > 0 execute at next_open\n"
     ).ok
-    assert codes("params k = -1\nentry long when close[k] > 0 execute at next_open\n") == {"E002"}
+    assert codes("int k = -1\nentry long when close[k] > 0 execute at next_open\n") == {"E002"}
 
 
 def test_survivorship_allowed_is_reported():
     r = check(
-        parse(
-            "strategy t\nuniverse NIFTY50\nallow survivorship\nentry long when close > 0 execute at next_open\n"
-        )
+        parse("allow survivorship\nentry long when close > 0 execute at next_open\n", "NIFTY50")
     )
     assert r.ok
     assert r.assumptions and "survivorship" in r.assumptions[0]
@@ -166,18 +170,14 @@ def test_survivorship_allowed_is_reported():
 
 
 def test_allow_does_not_cover_real_leaks():
-    r = check(
-        parse(HEAD + "allow survivorship\nentry long when zscore(close) > 0 execute at next_open\n")
-    )
+    r = check(parse("allow survivorship\nentry long when zscore(close) > 0 execute at next_open\n"))
     assert {d.code for d in r.errors} == {Code.E003}
 
 
 def test_environment_can_mark_universe_point_in_time():
     env = Environment()
     env.universes["NIFTY50"] = UniverseInfo("NIFTY50", True, "loaded with history")
-    r = check(
-        parse("strategy t\nuniverse NIFTY50\nentry long when close > 0 execute at next_open\n"), env
-    )
+    r = check(parse("entry long when close > 0 execute at next_open\n", "NIFTY50"), env)
     assert r.ok
 
 
@@ -201,8 +201,8 @@ def test_data_publication_lag_stamps():
 
 
 def test_cross_section_needs_point_in_time_membership():
-    src = "strategy t\nuniverse NIFTY50\nentry long when rank(close[1]) > 0.5 execute at open\n"
-    assert {d.code for d in check(parse(src)).errors} == {Code.E008}
+    src = "entry long when rank(close[1]) > 0.5 execute at open\n"
+    assert {d.code for d in check(parse(src, "NIFTY50")).errors} == {Code.E008}
 
 
 @pytest.mark.parametrize(
@@ -220,3 +220,79 @@ def test_renamed_builtins(old, new):
     assert "E100" in codes(rule.format(old))
     cond = new if new.startswith(("climbing", "dropping")) else new + " > 0"
     assert codes(rule.format(cond)) == set()
+
+
+def program(src: str):
+    from nick.checker import check_program
+    from nick.parser import parse as parse_program
+
+    return check_program(parse_program(src))
+
+
+def test_strategy_needs_a_declared_universe():
+    r = program("strategy t on nifty {\n    entry long when close[1] > 0 execute at open\n}\n")
+    [d] = r.errors
+    assert d.code is Code.E100 and "unknown universe `nifty`" in d.message
+    assert (d.span.line, d.span.col) == (1, 15) and "universe nifty {" in (d.help or "")
+
+
+def test_universe_base_must_exist():
+    r = program(
+        "universe u { SP500 }\nstrategy t on u {\n    entry long when close[1] > 0 execute at open\n}\n"
+    )
+    [d] = r.errors
+    assert d.code is Code.E100 and (d.span.line, d.span.col) == (1, 14)
+
+
+def test_shared_universe_and_duplicates():
+    src = (
+        "universe u { NIFTY50_PIT }\nuniverse u { NIFTY50 }\nuniverse spare { NIFTY50_PIT }\n"
+        "strategy a on u {\n    entry long when close[1] > 0 execute at open\n}\n"
+        "strategy a on u {\n    entry long when close[1] > 0 execute at open\n}\n"
+    )
+    r = program(src)
+    msgs = [d.message for d in r.all_diagnostics]
+    assert "universe `u` is declared twice" in msgs
+    assert "strategy `a` is declared twice" in msgs
+    assert "universe `spare` is not used by any strategy" in msgs
+
+
+def test_file_needs_a_strategy():
+    r = program("universe u { NIFTY50_PIT }\n")
+    assert {d.code for d in r.errors} == {Code.E105}
+
+
+def test_on_is_reserved():
+    from nick.parser import ParseError
+
+    with pytest.raises(ParseError):
+        parse("signal on = close")
+
+
+def test_old_header_no_longer_parses():
+    from nick.parser import ParseError
+    from nick.parser import parse as parse_program
+
+    with pytest.raises(ParseError):
+        parse_program(
+            "strategy t\nuniverse NIFTY50_PIT\nentry long when close[1] > 0 execute at open\n"
+        )
+
+
+def test_constant_types():
+    assert run(
+        "float a = 0.5\nint n = 3\nbool f = true\nentry long when close[n] > a execute at open\n"
+    ).ok
+    [d] = run("int n = 2.5\nentry long when close[1] > n execute at open\n").errors
+    assert d.code is Code.E102 and "declared int but its value is 2.5" in d.message
+    assert "float" in (d.help or "")
+    assert codes("float x = true\nentry long when close[1] > 0 execute at open\n") == {"E102"}
+    assert codes("bool b = 1\nentry long when close[1] > 0 execute at open\n") == {"E102"}
+    assert run("float x = 20\nentry long when close[1] > x execute at open\n").ok
+
+
+def test_params_keyword_is_gone():
+    from nick.parser import ParseError
+
+    with pytest.raises(ParseError):
+        parse("params n = 10\nentry long when close[1] > 0 execute at open\n")

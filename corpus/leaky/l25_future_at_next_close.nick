@@ -1,6 +1,8 @@
 # expect: E002
-strategy future_at_next_close
-universe NIFTY50_PIT
-entry long when future(close, 1) > close execute at next_close
-size equal_weight(max_positions = 10)
-cost 0.1%
+universe nifty { NIFTY50_PIT }
+
+strategy future_at_next_close on nifty {
+    entry long when future(close, 1) > close execute at next_close
+    size equal_weight(max_positions = 10)
+    cost 0.1%
+}

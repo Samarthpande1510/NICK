@@ -2,38 +2,55 @@
   "Strategy": {
     "prefix": "strategy",
     "body": [
-      "strategy ${1:name}",
-      "universe ${2|NIFTY50_PIT,NIFTY50|}",
-      "params ${3:n} = ${4:20}",
+      "universe ${1:nifty} { ${2|NIFTY50_PIT,NIFTY50|} }",
       "",
-      "signal ${5:s} @close = ${6:sma(close, $3)}",
+      "strategy ${3:name} on $1 {",
+      "    int ${4:n} = ${5:20}",
       "",
-      "entry long when ${7:close > $5} execute at ${8|next_open,next_close,open,close|}",
-      "exit when ${9:close < $5} execute at $8",
+      "    signal ${6:s} @close = ${7:sma(close, $4)}",
       "",
-      "size equal_weight(max_positions = ${10:10})",
-      "cost ${11:0.1}%"
+      "    entry long when ${8:close > $6} execute at ${9|next_open,next_close,open,close|}",
+      "    exit when ${10:close < $6} execute at $9",
+      "",
+      "    size equal_weight(max_positions = ${11:10})",
+      "    cost ${12:0.1}%",
+      "}"
     ],
-    "description": "A complete strategy skeleton"
+    "description": "A universe and a complete strategy"
   },
   "Signal": {
     "prefix": "signal",
-    "body": ["signal ${1:name} @${2|close,open,pre_open,post_close|} = ${3:expr}"],
+    "body": [
+      "signal ${1:name} @${2|close,open,pre_open,post_close|} = ${3:expr}"
+    ],
     "description": "A signal with an availability annotation"
   },
   "Entry rule": {
     "prefix": "entry",
-    "body": ["entry ${1|long,short|} when ${2:condition} execute at ${3|next_open,next_close,open,close|}"],
+    "body": [
+      "entry ${1|long,short|} when ${2:condition} execute at ${3|next_open,next_close,open,close|}"
+    ],
     "description": "Open a position"
   },
   "Exit rule": {
     "prefix": "exit",
-    "body": ["exit when ${1:condition} execute at ${2|next_open,next_close,open,close|}"],
+    "body": [
+      "exit when ${1:condition} execute at ${2|next_open,next_close,open,close|}"
+    ],
     "description": "Close a position"
   },
   "Data": {
     "prefix": "data",
-    "body": ["data ${1:name} = ${2|fundamentals,esg|}.${3:column} known_at(${4|report_date,publish_date|} + ${5:1})"],
+    "body": [
+      "data ${1:name} = ${2|fundamentals,esg|}.${3:column} known_at(${4|report_date,publish_date|} + ${5:1})"
+    ],
     "description": "Outside data, known after its publication date"
+  },
+  "Universe": {
+    "prefix": "universe",
+    "body": [
+      "universe ${1:name} { ${2|NIFTY50_PIT,NIFTY50|} }"
+    ],
+    "description": "A named universe"
   }
 }

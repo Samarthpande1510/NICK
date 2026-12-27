@@ -5,28 +5,31 @@
 Every value in NICK has a type that says *when* it becomes known. A strategy compiles only if each trade uses information that existed before the trade executes. The type system is the availability-type system of Fonseca (2026), *[Look-Ahead-Freedom as Temporal Non-Interference](https://arxiv.org/abs/2607.04958)*; NICK applies it to a strategy language with precisely typed built-ins.
 
 ```
-strategy sma_cross
-universe NIFTY50_PIT
-params fast = 20, slow = 50
+universe nifty { NIFTY50_PIT }
 
-signal fast_ma @close = sma(close, fast)
-signal slow_ma @close = sma(close, slow)
+strategy sma_cross on nifty {
+    int fast = 20
+    int slow = 50
 
-entry long when crosses_above(fast_ma, slow_ma) execute at next_open
-exit       when crosses_below(fast_ma, slow_ma) execute at next_open
+    signal fast_ma @close = sma(close, fast)
+    signal slow_ma @close = sma(close, slow)
 
-size equal_weight(max_positions = 10)
-cost 0.1%
+    entry long when crosses_above(fast_ma, slow_ma) execute at next_open
+    exit       when crosses_below(fast_ma, slow_ma) execute at next_open
+
+    size equal_weight(max_positions = 10)
+    cost 0.1%
+}
 ```
 
 Change `next_open` to `close` and the compiler stops you:
 
 ```
 error[NICK-E001]: enter long rule uses a value that is not known until close of t
- --> sma_cross.nick:8:17
-  |
-8 | entry long when crosses_above(fast_ma, slow_ma) execute at close
-  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ known at close of t
+ --> sma_cross.nick:10:21
+   |
+10 |     entry long when crosses_above(fast_ma, slow_ma) execute at close
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ known at close of t
   = note: the enter long rule executes at close of t; it may use only values known strictly before that
   = help: execute at next_open, or lag the signal by one bar with [1]
 ```

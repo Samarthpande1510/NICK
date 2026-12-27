@@ -1,10 +1,12 @@
 # expect: ok
 # A hand-written exponential filter: refers to its own previous value.
-strategy recursive_filter
-universe NIFTY50_PIT
-params a = 0.1
-signal f = if_missing(f[1], close) * (1 - a) + close * a
-entry long when crosses_above(close, f) execute at next_open
-exit when crosses_below(close, f) execute at next_open
-size equal_weight(max_positions = 10)
-cost 0.1%
+universe nifty { NIFTY50_PIT }
+
+strategy recursive_filter on nifty {
+    float a = 0.1
+    signal f = if_missing(f[1], close) * (1 - a) + close * a
+    entry long when crosses_above(close, f) execute at next_open
+    exit when crosses_below(close, f) execute at next_open
+    size equal_weight(max_positions = 10)
+    cost 0.1%
+}

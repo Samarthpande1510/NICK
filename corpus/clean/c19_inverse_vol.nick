@@ -1,8 +1,10 @@
 # expect: ok
-strategy inverse_vol
-universe NIFTY50_PIT
-signal vol = rolling_std(returns(close, 1), 20)
-entry long when close > ema(close, 30) execute at next_open
-exit when close < ema(close, 30) execute at next_open
-size inverse_vol(vol, max_positions = 10)
-cost 10 bps
+universe nifty { NIFTY50_PIT }
+
+strategy inverse_vol on nifty {
+    signal vol = rolling_std(returns(close, 1), 20)
+    entry long when close > ema(close, 30) execute at next_open
+    exit when close < ema(close, 30) execute at next_open
+    size inverse_vol(vol, max_positions = 10)
+    cost 10 bps
+}

@@ -10,12 +10,12 @@ from pathlib import Path
 
 from nick import __version__
 from nick import ast as A
-from nick.checker import CheckResult, check
+from nick.checker import ProgramResult, check_program
 from nick.diagnostics import Diagnostic
 from nick.parser import ParseError, parse
 
 
-def _load(path: Path) -> tuple[str, A.Strategy | None, int]:
+def _load(path: Path) -> tuple[str, A.Program | None, int]:
     src = path.read_text(encoding="utf-8")
     try:
         return src, parse(src), 0
@@ -24,20 +24,26 @@ def _load(path: Path) -> tuple[str, A.Strategy | None, int]:
         return src, None, 2
 
 
-def _report(r: CheckResult, src: str, path: Path) -> None:
-    if r.diagnostics:
+def _report(r: ProgramResult, src: str, path: Path) -> None:
+    diags = r.all_diagnostics
+    if diags:
         print(r.render(src, str(path)), file=sys.stderr)
         print(file=sys.stderr)
-    n_err, n_warn = len(r.errors), len(r.diagnostics) - len(r.errors)
-    if r.ok:
-        line = f"{path}: no look-ahead"
-        if r.assumptions:
-            line += f", given {len(r.assumptions)} stated assumption(s)"
-        print(line + (f" ({n_warn} warning(s))" if n_warn else ""))
-        for a in r.assumptions:
-            print(f"  assumes: {a}")
-    else:
-        print(f"{path}: {n_err} error(s), {n_warn} warning(s)", file=sys.stderr)
+    for res in r.results:
+        n_err = len(res.errors)
+        if res.ok:
+            line = f"{path}: {res.strategy.name}: no look-ahead"
+            if res.assumptions:
+                line += f", given {len(res.assumptions)} stated assumption(s)"
+            print(line)
+            for a in res.assumptions:
+                print(f"  assumes: {a}")
+        else:
+            print(f"{path}: {res.strategy.name}: {n_err} error(s)", file=sys.stderr)
+    n_err, n_warn = len(r.errors), len(diags) - len(r.errors)
+    if not r.ok or n_warn:
+        out = sys.stdout if r.ok else sys.stderr
+        print(f"{path}: {n_err} error(s), {n_warn} warning(s)", file=out)
 
 
 def _as_dict(d: Diagnostic) -> dict[str, object]:
@@ -61,7 +67,7 @@ def cmd_check_json(files: list[str]) -> int:
     for p in files:
         src = Path(p).read_text(encoding="utf-8")
         try:
-            r = check(parse(src))
+            r = check_program(parse(src))
         except ParseError as e:
             out.append({"file": p, "ok": False, "diagnostics": [_as_dict(e.diagnostic)]})
             worst = max(worst, 2)
@@ -70,8 +76,12 @@ def cmd_check_json(files: list[str]) -> int:
             {
                 "file": p,
                 "ok": r.ok,
-                "diagnostics": [_as_dict(d) for d in r.diagnostics],
+                "diagnostics": [_as_dict(d) for d in r.all_diagnostics],
                 "assumptions": r.assumptions,
+                "strategies": [
+                    {"name": res.strategy.name, "universe": res.strategy.on, "ok": res.ok}
+                    for res in r.results
+                ],
             }
         )
         if not r.ok:
@@ -89,7 +99,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         if s is None:
             worst = max(worst, code)
             continue
-        r = check(s)
+        r = check_program(s)
         _report(r, src, Path(p))
         if not r.ok:
             worst = max(worst, 1)
@@ -98,33 +108,38 @@ def cmd_check(args: argparse.Namespace) -> int:
 
 def cmd_explain(args: argparse.Namespace) -> int:
     path = Path(args.file)
-    src, s, code = _load(path)
-    if s is None:
+    src, prog, code = _load(path)
+    if prog is None:
         return code
-    r = check(s)
-    print(f"strategy {s.name}")
-    if r.params:
-        print("\nparams")
-        for k, v in r.params.items():
-            print(f"  {k} = {v:g}" if isinstance(v, float) else f"  {k} = {v}")
-    if r.signal_stamps:
-        print("\nsignals (known at)")
-        width = max(len(n) for n in r.signal_stamps)
-        for sig in s.of_type(A.Signal):
-            st = r.signal_stamps.get(sig.name)
-            declared = f"   declared @{sig.declared}" if sig.declared is not None else ""
-            print(f"  {sig.name:<{width}}  {st}{declared}")
-    print("\nrules")
-    for info in r.rules:
-        ok = "ok " if info.stamp.known_strictly_before(info.event.stamp) else "LEAK"
-        what = info.rule.action.replace("_", " ")
-        print(f"  [{ok}] {what:<11} uses data known at {info.stamp}, trades at {info.event.stamp}")
-        print(f"         {A.pretty(info.rule.cond)}")
-    if r.assumptions:
-        print("\nassumptions")
-        for a in r.assumptions:
-            print(f"  {a}")
-    print()
+    r = check_program(prog)
+    for res in r.results:
+        s = res.strategy
+        uni = s.of_type(A.Universe)
+        print(f"strategy {s.name} on {s.on}" + (f" ({uni[0].name})" if uni else ""))
+        if res.params:
+            print("\nconstants")
+            for k, v in res.params.items():
+                print(f"  {k} = {v:g}" if isinstance(v, float) else f"  {k} = {v}")
+        if res.signal_stamps:
+            print("\nsignals (known at)")
+            width = max(len(n) for n in res.signal_stamps)
+            for sig in s.of_type(A.Signal):
+                st = res.signal_stamps.get(sig.name)
+                declared = f"   declared @{sig.declared}" if sig.declared is not None else ""
+                print(f"  {sig.name:<{width}}  {st}{declared}")
+        print("\nrules")
+        for info in res.rules:
+            ok = "ok " if info.stamp.known_strictly_before(info.event.stamp) else "LEAK"
+            what = info.rule.action.replace("_", " ")
+            print(
+                f"  [{ok}] {what:<11} uses data known at {info.stamp}, trades at {info.event.stamp}"
+            )
+            print(f"         {A.pretty(info.rule.cond)}")
+        if res.assumptions:
+            print("\nassumptions")
+            for a in res.assumptions:
+                print(f"  {a}")
+        print()
     _report(r, src, path)
     return 0 if r.ok else 1
 

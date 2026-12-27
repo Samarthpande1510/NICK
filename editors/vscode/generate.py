@@ -16,7 +16,9 @@ HERE = Path(__file__).resolve().parent
 STATEMENTS = [
     "strategy",
     "universe",
-    "params",
+    "int",
+    "float",
+    "bool",
     "allow",
     "data",
     "signal",
@@ -25,10 +27,11 @@ STATEMENTS = [
     "size",
     "cost",
 ]
+TYPES = ["int", "float", "bool"]
 RULE_WORDS = ["when", "execute", "at", "long", "short"]
 EVENTS = ["next_open", "next_close", "open", "close"]
 LEAKY = {Timing.LEAD, Timing.FULL_SAMPLE, Timing.BACKFILL}
-STATEMENT_START = r"(?=\b(?:" + "|".join(STATEMENTS) + r")\b)"
+STATEMENT_START = r"(?=\}|\b(?:" + "|".join(STATEMENTS) + r")\b)"
 NAME = r"[A-Za-z_][A-Za-z0-9_]*"
 
 _ARG_NAMES = {
@@ -93,11 +96,12 @@ def grammar() -> dict[str, object]:
             {"include": "#comment"},
             {"include": "#strategy"},
             {"include": "#universe"},
-            {"include": "#params"},
+            {"include": "#constant"},
             {"include": "#allow"},
             {"include": "#data"},
             {"include": "#signal"},
             *expr[1:],
+            {"match": r"[{}]", "name": "punctuation.section.block.nick"},
         ],
         "repository": {
             "comment": {
@@ -117,17 +121,26 @@ def grammar() -> dict[str, object]:
                 ]
             },
             "strategy": {
-                "match": r"\b(strategy)\s+(" + NAME + r")",
+                "match": r"\b(strategy)\s+(" + NAME + r")(?:\s+(on)\b(?:\s+(" + NAME + r"))?)?",
                 "captures": {
                     "1": {"name": "keyword.control.statement.nick"},
                     "2": {"name": "entity.name.type.strategy.nick"},
+                    "3": {"name": "keyword.control.statement.nick"},
+                    "4": {"name": "entity.name.type.universe.nick"},
                 },
             },
             "universe": {
-                "match": r"\b(universe)\s+(" + NAME + r")",
+                "match": r"\b(universe)\s+("
+                + NAME
+                + r")(?:\s*(\{)\s*(?:("
+                + NAME
+                + r")\s*)?(\})?)?",
                 "captures": {
                     "1": {"name": "keyword.control.statement.nick"},
-                    "2": {"name": "support.class.universe.nick"},
+                    "2": {"name": "entity.name.type.universe.nick"},
+                    "3": {"name": "punctuation.section.block.nick"},
+                    "4": {"name": "support.class.universe.nick"},
+                    "5": {"name": "punctuation.section.block.nick"},
                 },
             },
             "allow": {
@@ -137,22 +150,12 @@ def grammar() -> dict[str, object]:
                     "2": {"name": "support.class.assumption.nick"},
                 },
             },
-            "params": {
-                "begin": r"\b(params)\b",
-                "beginCaptures": {"1": {"name": "keyword.control.statement.nick"}},
-                "end": STATEMENT_START,
-                "patterns": [
-                    {"include": "#comment"},
-                    {
-                        "match": r"\b(" + NAME + r")\s*(?:(:)\s*(int|float|bool)\b\s*)?(?==(?!=))",
-                        "captures": {
-                            "1": {"name": "entity.name.variable.param.nick"},
-                            "2": {"name": "punctuation.separator.type.nick"},
-                            "3": {"name": "storage.type.nick"},
-                        },
-                    },
-                    *expr,
-                ],
+            "constant": {
+                "match": r"\b(" + words(TYPES) + r")\s+(" + NAME + r")",
+                "captures": {
+                    "1": {"name": "storage.type.nick"},
+                    "2": {"name": "entity.name.variable.param.nick"},
+                },
             },
             "data": {
                 "begin": r"\b(data)\s+(" + NAME + r")",
@@ -208,8 +211,9 @@ def grammar() -> dict[str, object]:
             },
             "keyword": {
                 "patterns": [
+                    {"match": r"\b(" + words(TYPES) + r")\b", "name": "storage.type.nick"},
                     {
-                        "match": r"\b(" + words(STATEMENTS) + r")\b",
+                        "match": r"\b(" + words(STATEMENTS) + r"|on)\b",
                         "name": "keyword.control.statement.nick",
                     },
                     {

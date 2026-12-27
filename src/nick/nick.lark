@@ -1,16 +1,19 @@
 // NICK surface grammar (syntax option E, chosen 19 Dec 2026).
 //
-// Every statement starts with a keyword, so newlines are not significant and a
-// long expression may span several lines. The grammar is LALR(1).
+// A file holds universe blocks and strategy blocks. Inside a strategy every
+// statement starts with a keyword, so newlines are not significant and a long
+// expression may span several lines. The grammar is LALR(1).
 
-start: "strategy" NAME decl*
+start: block*
 
-?decl: universe | params | allow | data | signal | rule | size | cost
+?block: universe_def | strategy
 
-universe: "universe" NAME
-params: "params" param ("," param)*
-param: NAME [":" TYPE] "=" expr
-TYPE: "int" | "float" | "bool"
+universe_def: "universe" NAME "{" NAME "}"
+strategy: "strategy" NAME "on" NAME "{" decl* "}"
+
+?decl: constant | allow | data | signal | rule | size | cost
+constant: TYPE NAME "=" expr
+TYPE: /(int|float|bool)\b/
 allow: "allow" NAME
 data: "data" NAME "=" NAME "." NAME [known_at]
 known_at: "known_at" "(" NAME ["+" INT] ")"
@@ -55,7 +58,7 @@ arguments: argument ("," argument)*
 ?argument: expr
          | NAME "=" expr -> kwarg
 
-NAME: /(?!(strategy|universe|params|allow|data|signal|entry|exit|when|execute|at|size|cost|and|or|not|true|false|known_at|long|short)\b)[A-Za-z_][A-Za-z0-9_]*/
+NAME: /(?!(strategy|universe|on|int|float|bool|allow|data|signal|entry|exit|when|execute|at|size|cost|and|or|not|true|false|known_at|long|short)\b)[A-Za-z_][A-Za-z0-9_]*/
 NUMBER: /\d+(\.\d+)?([eE][+-]?\d+)?/
 INT: /\d+/
 STRING: /"[^"\n]*"/
