@@ -108,11 +108,11 @@ uv run pytest
 
 ## Data
 
-Prices come from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes that and stores raw prices with a dated table of splits and dividends, then adjusts windows point-in-time (back-adjusted prices leak, as Tu, Xiang and Huang 2026 show). Historical NIFTY 50 membership is not bundled yet; until a dated list of index changes is supplied, strategies on `NIFTY50` must state `allow survivorship`, and the bias is reported with every result.
+Prices come from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes that and stores raw prices with a dated table of splits and dividends, then adjusts windows point-in-time (back-adjusted prices leak, as Tu, Xiang and Huang 2026 show). NIFTY 50 membership history is bundled up to August 2025, and `nk run` says so when a backtest goes past that. Strategies on `NIFTY50`, today's list, must state `allow survivorship`, and the bias is reported with every result.
 
 ## Status
 
-Milestone 1: language, type checker, reference evaluator, leak oracle, data loader. Next: the vectorised backtest engine.
+Done: language, type checker, reference evaluator, leak oracle, data loader, backtest engine. Next: packaging, an NSE data loader and benchmarks.
 
 ## References
 

@@ -238,7 +238,7 @@ A machine-checked proof is future work.
 
 ## 10. Data
 
-`nk data download` fetches NIFTY 50 daily data from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes the adjustment and stores raw prices plus a dated table of splits and dividends. Windows are adjusted point-in-time: the window seen from bar t is adjusted only for actions with ex-date at or before t (Tu, Xiang and Huang 2026 show why back-adjustment leaks). Index membership is point-in-time only if a file of dated index changes is supplied; otherwise strategies must say `allow survivorship`.
+`nk data download` fetches NIFTY 50 daily data from Yahoo Finance. Yahoo's prices are split-adjusted, so NICK undoes the adjustment and stores raw prices plus a dated table of splits and dividends. Windows are adjusted point-in-time: the window seen from bar t is adjusted only for actions with ex-date at or before t (Tu, Xiang and Huang 2026 show why back-adjustment leaks). This holds for every formula: at bar t, a price from an earlier bar is divided by the splits and dividends since then, and a volume is multiplied by the splits since then. NIFTY 50 membership is point-in-time up to August 2025 from a bundled history; `--membership` or `--changes` supplies another one. With `--today-only`, strategies must say `allow survivorship`.
 
 ## References
 
