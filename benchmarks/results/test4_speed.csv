@@ -1,0 +1,94 @@
+tool,what,period,median_seconds,runs
+nick check,c01_sma_cross,,0.0014,7
+nick check,c02_future_then_lag,,0.0006,7
+nick check,c03_open_at_next_close,,0.0004,7
+nick check,c04_gap_at_close,,0.0005,7
+nick check,c05_recursive_filter,,0.0011,7
+nick check,c06_rolling_zscore,,0.0007,7
+nick check,c07_expanding_zscore,,0.0005,7
+nick check,c08_data_lag_at_close,,0.0006,7
+nick check,c09_momentum_rank,,0.0008,7
+nick check,c10_weekly_end,,0.0006,7
+nick check,c11_ffill,,0.0005,7
+nick check,c12_allowed_survivorship,,0.0005,7
+nick check,c13_centered_then_lagged,,0.0006,7
+nick check,c14_relative_strength,,0.0006,7
+nick check,c15_esg_published,,0.0006,7
+nick check,c16_breakout,,0.0008,7
+nick check,c17_open_signal_at_close,,0.0005,7
+nick check,c18_branches,,0.0009,7
+nick check,c19_inverse_volatility,,0.0009,7
+nick check,c20_mixed_events,,0.0007,7
+nick check,c21_stop_loss,,0.0018,7
+nick check,c22_leaving_universe,,0.0009,7
+nick check,c23_real_costs,,0.0013,7
+nick check,l01_same_bar_close,,0.0006,7
+nick check,l02_future_function,,0.0005,7
+nick check,l03_negative_lag,,0.0004,7
+nick check,l04_full_sample_zscore,,0.0006,7
+nick check,l05_full_sample_minmax,,0.0004,7
+nick check,l06_full_sample_quantile,,0.0006,7
+nick check,l07_centered_window,,0.0006,7
+nick check,l08_wrong_annotation,,0.0006,7
+nick check,l09_open_at_open,,0.0004,7
+nick check,l10_low_at_close,,0.0005,7
+nick check,l11_restated_fundamentals,,0.0005,7
+nick check,l12_back_adjusted,,0.0004,7
+nick check,l13_event_time,,0.0004,7
+nick check,l14_missing_known_at,,0.0003,7
+nick check,l15_survivorship,,0.0004,7
+nick check,l16_circular,,0.0004,7
+nick check,l17_backfill,,0.0004,7
+nick check,l18_interpolate,,0.0004,7
+nick check,l19_resample_start,,0.0006,7
+nick check,l20_data_no_lag_at_close,,0.0004,7
+nick check,l21_allocate_same_bar,,0.0008,7
+nick check,l22_future_through_signals,,0.0006,7
+nick check,l23_rank_at_close,,0.0005,7
+nick check,l24_self_future,,0.0006,7
+nick check,l25_future_at_next_close,,0.0004,7
+nick check,l26_nested_full_sample,,0.0004,7
+nick check,l27_expanding_of_future,,0.0005,7
+nick check,l28_leak_in_branch,,0.0005,7
+nick check,l29_exit_leak_only,,0.0006,7
+nick check,l30_monthly_start,,0.0006,7
+nick check,10 signals,,0.0028,7
+nick check,100 signals,,0.0267,7
+nick check,1000 signals,,0.6361,7
+NICK,10 stocks,1 years,0.0347,7
+vectorbt,10 stocks,1 years,0.0216,7
+Backtrader,10 stocks,1 years,0.1417,7
+NICK,50 stocks,1 years,0.0426,7
+vectorbt,50 stocks,1 years,0.0331,7
+Backtrader,50 stocks,1 years,0.6447,7
+NICK,200 stocks,1 years,0.0628,7
+vectorbt,200 stocks,1 years,0.0754,7
+Backtrader,200 stocks,1 years,3.0436,7
+NICK,500 stocks,1 years,0.1013,7
+vectorbt,500 stocks,1 years,0.1657,7
+Backtrader,500 stocks,1 years,8.2754,7
+NICK,10 stocks,5 years,0.1771,7
+vectorbt,10 stocks,5 years,0.0324,7
+Backtrader,10 stocks,5 years,0.6757,7
+NICK,50 stocks,5 years,0.2091,7
+vectorbt,50 stocks,5 years,0.0778,7
+Backtrader,50 stocks,5 years,3.2718,7
+NICK,200 stocks,5 years,0.3116,7
+vectorbt,200 stocks,5 years,0.2470,7
+Backtrader,200 stocks,5 years,13.8616,7
+NICK,500 stocks,5 years,0.4873,7
+vectorbt,500 stocks,5 years,0.6065,7
+Backtrader,500 stocks,5 years,39.5410,7
+NICK,10 stocks,15 years,0.5443,7
+vectorbt,10 stocks,15 years,0.0593,7
+Backtrader,10 stocks,15 years,2.1960,7
+NICK,50 stocks,15 years,0.6636,7
+vectorbt,50 stocks,15 years,0.1927,7
+Backtrader,50 stocks,15 years,10.0032,7
+NICK,200 stocks,15 years,0.9306,7
+vectorbt,200 stocks,15 years,0.6949,7
+Backtrader,200 stocks,15 years,41.9986,7
+NICK,500 stocks,15 years,1.6475,7
+vectorbt,500 stocks,15 years,1.8621,7
+Backtrader,500 stocks,15 years,134.1937,1
+machine,Intel(R) Xeon(R) Processor @ 2.10GHz,Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39,,

@@ -74,7 +74,30 @@ The three versions were written by the same author, so a wrong idea about how tr
 
 ## Test 4: speed
 
-Still running; the numbers will be added here.
+**Checking.** The slowest of the 53 corpus files takes 0.0018 seconds. A made-up strategy with 10 signals takes 0.003 s, with 100 0.027 s and with 1,000 0.64 s.
+
+**Backtesting.** The strategy where two averages cross, on one core of a 2.1 GHz Intel Xeon. Median of 7 runs.
+
+| Stocks | Years | NICK | vectorbt | Backtrader |
+| --- | --- | --- | --- | --- |
+| 10 | 1 | 0.03 s | 0.02 s | 0.14 s |
+| 50 | 1 | 0.04 s | 0.03 s | 0.64 s |
+| 200 | 1 | 0.06 s | 0.08 s | 3.04 s |
+| 500 | 1 | 0.10 s | 0.17 s | 8.28 s |
+| 10 | 5 | 0.18 s | 0.03 s | 0.68 s |
+| 50 | 5 | 0.21 s | 0.08 s | 3.27 s |
+| 200 | 5 | 0.31 s | 0.25 s | 14 s |
+| 500 | 5 | 0.49 s | 0.61 s | 40 s |
+| 10 | 15 | 0.54 s | 0.06 s | 2.20 s |
+| 50 | 15 | 0.66 s | 0.19 s | 10 s |
+| 200 | 15 | 0.93 s | 0.69 s | 42 s |
+| 500 | 15 | 1.65 s | 1.86 s | 134 s (one run) |
+
+Both pass marks are met: under 0.1 seconds for a corpus file, and under 10 seconds for 50 stocks over 15 years.
+
+This is one simple strategy with 10 slots, so it is not a general ranking of the tools. Loading data is not included, and
+neither is vectorbt's first run, in which it compiles itself. The Backtrader version works out share counts in Python on
+every day, which is part of its time.
 
 ## What the tests changed in NICK
 
@@ -99,7 +122,7 @@ uv venv --python 3.12 /tmp/bench
 uv pip install --python /tmp/bench/bin/python -e . vectorbt==1.2.3 backtrader==1.9.78.123
 /tmp/bench/bin/python benchmarks/test2_others.py
 /tmp/bench/bin/python benchmarks/test3_engine.py
-taskset -c 0 /tmp/bench/bin/python benchmarks/test4_speed.py    # about 30 minutes, Linux
+taskset -c 0 /tmp/bench/bin/python benchmarks/test4_speed.py    # about 20 minutes, Linux
 ```
 
 ## Reference
