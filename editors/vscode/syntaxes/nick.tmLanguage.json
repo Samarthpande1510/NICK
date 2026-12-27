@@ -1,0 +1,351 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "NICK",
+  "scopeName": "source.nick",
+  "fileTypes": [
+    "nick"
+  ],
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#strategy"
+    },
+    {
+      "include": "#universe"
+    },
+    {
+      "include": "#params"
+    },
+    {
+      "include": "#allow"
+    },
+    {
+      "include": "#data"
+    },
+    {
+      "include": "#signal"
+    },
+    {
+      "include": "#string"
+    },
+    {
+      "include": "#annotation"
+    },
+    {
+      "include": "#execute"
+    },
+    {
+      "include": "#keyword"
+    },
+    {
+      "include": "#function"
+    },
+    {
+      "include": "#field"
+    },
+    {
+      "include": "#option"
+    },
+    {
+      "include": "#number"
+    },
+    {
+      "include": "#operator"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "patterns": [
+        {
+          "match": "#.*$",
+          "name": "comment.line.number-sign.nick"
+        },
+        {
+          "match": "//.*$",
+          "name": "comment.line.double-slash.nick"
+        }
+      ]
+    },
+    "string": {
+      "match": "\"[^\"\\n]*\"",
+      "name": "string.quoted.double.nick"
+    },
+    "annotation": {
+      "patterns": [
+        {
+          "match": "(@)(post_close|pre_open|session|close|const|open)\\b(?:(\\[)(\\d+)(\\]))?",
+          "name": "storage.type.annotation.nick"
+        },
+        {
+          "match": "@[A-Za-z_][A-Za-z0-9_]*",
+          "name": "invalid.illegal.annotation.nick"
+        }
+      ]
+    },
+    "strategy": {
+      "match": "\\b(strategy)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.statement.nick"
+        },
+        "2": {
+          "name": "entity.name.type.strategy.nick"
+        }
+      }
+    },
+    "universe": {
+      "match": "\\b(universe)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.statement.nick"
+        },
+        "2": {
+          "name": "support.class.universe.nick"
+        }
+      }
+    },
+    "allow": {
+      "match": "\\b(allow)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.statement.nick"
+        },
+        "2": {
+          "name": "support.class.assumption.nick"
+        }
+      }
+    },
+    "params": {
+      "begin": "\\b(params)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.statement.nick"
+        }
+      },
+      "end": "(?=\\b(?:strategy|universe|params|allow|data|signal|entry|exit|size|cost)\\b)",
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?:(:)\\s*(int|float|bool)\\b\\s*)?(?==(?!=))",
+          "captures": {
+            "1": {
+              "name": "entity.name.variable.param.nick"
+            },
+            "2": {
+              "name": "punctuation.separator.type.nick"
+            },
+            "3": {
+              "name": "storage.type.nick"
+            }
+          }
+        },
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#annotation"
+        },
+        {
+          "include": "#execute"
+        },
+        {
+          "include": "#keyword"
+        },
+        {
+          "include": "#function"
+        },
+        {
+          "include": "#field"
+        },
+        {
+          "include": "#option"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#operator"
+        }
+      ]
+    },
+    "data": {
+      "begin": "\\b(data)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.statement.nick"
+        },
+        "2": {
+          "name": "entity.name.variable.data.nick"
+        }
+      },
+      "end": "(?=\\b(?:strategy|universe|params|allow|data|signal|entry|exit|size|cost)\\b)",
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)(\\.)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "support.class.dataset.nick"
+            },
+            "2": {
+              "name": "punctuation.accessor.nick"
+            },
+            "3": {
+              "name": "support.class.dataset.column.nick"
+            }
+          }
+        },
+        {
+          "begin": "\\b(known_at)\\s*(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.builtin.nick"
+            },
+            "2": {
+              "name": "punctuation.parenthesis.nick"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.parenthesis.nick"
+            }
+          },
+          "patterns": [
+            {
+              "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b",
+              "name": "support.class.dataset.column.nick"
+            },
+            {
+              "include": "#number"
+            },
+            {
+              "include": "#operator"
+            }
+          ]
+        },
+        {
+          "include": "#operator"
+        }
+      ]
+    },
+    "signal": {
+      "match": "\\b(signal)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.statement.nick"
+        },
+        "2": {
+          "name": "entity.name.function.signal.nick"
+        }
+      }
+    },
+    "execute": {
+      "match": "\\b(execute)\\s+(at)\\s+(next_close|next_open|close|open)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.control.rule.nick"
+        },
+        "2": {
+          "name": "keyword.control.rule.nick"
+        },
+        "3": {
+          "name": "constant.language.event.nick"
+        }
+      }
+    },
+    "keyword": {
+      "patterns": [
+        {
+          "match": "\\b(strategy|universe|params|signal|allow|entry|cost|data|exit|size)\\b",
+          "name": "keyword.control.statement.nick"
+        },
+        {
+          "match": "\\b(execute|short|long|when|at)\\b",
+          "name": "keyword.control.rule.nick"
+        },
+        {
+          "match": "\\b(and|or|not)\\b",
+          "name": "keyword.operator.logical.nick"
+        },
+        {
+          "match": "\\b(true|false)\\b",
+          "name": "constant.language.boolean.nick"
+        },
+        {
+          "match": "\\b(next_open|next_close)\\b",
+          "name": "constant.language.event.nick"
+        }
+      ]
+    },
+    "function": {
+      "patterns": [
+        {
+          "match": "\\b(interpolate|quantile|demean|future|minmax|zscore|bfill|lead|mean|std)\\b(?=\\s*\\()",
+          "name": "support.function.builtin.leaky.nick"
+        },
+        {
+          "match": "\\b(relative_strength_index|expanding_zscore|expanding_mean|rolling_zscore|crosses_above|crosses_below|expanding_std|equal_weight|rolling_rank|inverse_vol|log_returns|rolling_max|rolling_min|rolling_std|rolling_sum|bars_since|if_missing|cs_demean|cs_zscore|magnitude|climbing|dropping|momentum|resample|returns|bottom|cummax|cummin|cumsum|ffill|clip|rank|sign|sqrt|ema|exp|log|max|min|sma|top|wma|if)\\b(?=\\s*\\()",
+          "name": "support.function.builtin.nick"
+        }
+      ]
+    },
+    "field": {
+      "patterns": [
+        {
+          "match": "\\b(adj_close)\\b",
+          "name": "variable.language.field.leaky.nick"
+        },
+        {
+          "match": "\\b(volume|close|high|open|vwap|low)\\b",
+          "name": "variable.language.field.nick"
+        }
+      ]
+    },
+    "option": {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?==(?!=))",
+      "captures": {
+        "1": {
+          "name": "variable.parameter.option.nick"
+        }
+      }
+    },
+    "number": {
+      "patterns": [
+        {
+          "match": "\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b(?:\\s*(%|bps\\b))?",
+          "name": "constant.numeric.nick"
+        }
+      ]
+    },
+    "operator": {
+      "patterns": [
+        {
+          "match": "<=|>=|==|!=|<|>",
+          "name": "keyword.operator.comparison.nick"
+        },
+        {
+          "match": "[+\\-*/]",
+          "name": "keyword.operator.arithmetic.nick"
+        },
+        {
+          "match": "=",
+          "name": "keyword.operator.assignment.nick"
+        },
+        {
+          "match": "[\\[\\]]",
+          "name": "punctuation.lag.nick"
+        }
+      ]
+    }
+  }
+}

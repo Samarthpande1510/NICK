@@ -1,0 +1,1017 @@
+{
+  "statements": [
+    "strategy",
+    "universe",
+    "params",
+    "allow",
+    "data",
+    "signal",
+    "entry",
+    "exit",
+    "size",
+    "cost"
+  ],
+  "functions": {
+    "magnitude": {
+      "signature": "magnitude(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "pointwise",
+      "doc": "Absolute value.",
+      "leaky": false,
+      "fix": null
+    },
+    "log": {
+      "signature": "log(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "pointwise",
+      "doc": "Natural logarithm.",
+      "leaky": false,
+      "fix": null
+    },
+    "exp": {
+      "signature": "exp(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "pointwise",
+      "doc": "Exponential.",
+      "leaky": false,
+      "fix": null
+    },
+    "sqrt": {
+      "signature": "sqrt(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "pointwise",
+      "doc": "Square root.",
+      "leaky": false,
+      "fix": null
+    },
+    "sign": {
+      "signature": "sign(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "pointwise",
+      "doc": "-1, 0 or 1.",
+      "leaky": false,
+      "fix": null
+    },
+    "min": {
+      "signature": "min(a, b)",
+      "args": [
+        "a",
+        "b"
+      ],
+      "kinds": [
+        "series",
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "pointwise",
+      "doc": "Smaller of two values.",
+      "leaky": false,
+      "fix": null
+    },
+    "max": {
+      "signature": "max(a, b)",
+      "args": [
+        "a",
+        "b"
+      ],
+      "kinds": [
+        "series",
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "pointwise",
+      "doc": "Larger of two values.",
+      "leaky": false,
+      "fix": null
+    },
+    "clip": {
+      "signature": "clip(x, lo, hi)",
+      "args": [
+        "x",
+        "lo",
+        "hi"
+      ],
+      "kinds": [
+        "series",
+        "constant number",
+        "constant number"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "pointwise",
+      "doc": "Limit to [lo, hi].",
+      "leaky": false,
+      "fix": null
+    },
+    "if_missing": {
+      "signature": "if_missing(a, b)",
+      "args": [
+        "a",
+        "b"
+      ],
+      "kinds": [
+        "series",
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "pointwise",
+      "doc": "Replace a missing value with another value.",
+      "leaky": false,
+      "fix": null
+    },
+    "ffill": {
+      "signature": "ffill(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "expanding window",
+      "doc": "Carry the last known value forward over gaps.",
+      "leaky": false,
+      "fix": null
+    },
+    "sma": {
+      "signature": "sma(x, n, center = ...)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [
+        "center"
+      ],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "Simple moving average.",
+      "leaky": false,
+      "fix": null
+    },
+    "ema": {
+      "signature": "ema(x, n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "Exponential moving average, span n.",
+      "leaky": false,
+      "fix": null
+    },
+    "wma": {
+      "signature": "wma(x, n, center = ...)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [
+        "center"
+      ],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "Linearly weighted moving average.",
+      "leaky": false,
+      "fix": null
+    },
+    "rolling_sum": {
+      "signature": "rolling_sum(x, n, center = ...)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [
+        "center"
+      ],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "Sum of the last n bars.",
+      "leaky": false,
+      "fix": null
+    },
+    "rolling_std": {
+      "signature": "rolling_std(x, n, center = ...)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [
+        "center"
+      ],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "Sample std. dev. of the last n bars.",
+      "leaky": false,
+      "fix": null
+    },
+    "rolling_min": {
+      "signature": "rolling_min(x, n, center = ...)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [
+        "center"
+      ],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "Lowest of the last n bars.",
+      "leaky": false,
+      "fix": null
+    },
+    "rolling_max": {
+      "signature": "rolling_max(x, n, center = ...)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [
+        "center"
+      ],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "Highest of the last n bars.",
+      "leaky": false,
+      "fix": null
+    },
+    "rolling_zscore": {
+      "signature": "rolling_zscore(x, n, center = ...)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [
+        "center"
+      ],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "(x - mean) / std over the last n bars.",
+      "leaky": false,
+      "fix": null
+    },
+    "rolling_rank": {
+      "signature": "rolling_rank(x, n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "Percentile of x within its last n bars, in [0, 1].",
+      "leaky": false,
+      "fix": null
+    },
+    "relative_strength_index": {
+      "signature": "relative_strength_index(x, n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "Relative strength index (Wilder).",
+      "leaky": false,
+      "fix": null
+    },
+    "returns": {
+      "signature": "returns(x, n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "x / x[n] - 1.",
+      "leaky": false,
+      "fix": null
+    },
+    "log_returns": {
+      "signature": "log_returns(x, n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "log(x / x[n]).",
+      "leaky": false,
+      "fix": null
+    },
+    "momentum": {
+      "signature": "momentum(x, n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "x - x[n].",
+      "leaky": false,
+      "fix": null
+    },
+    "crosses_above": {
+      "signature": "crosses_above(a, b)",
+      "args": [
+        "a",
+        "b"
+      ],
+      "kinds": [
+        "series",
+        "series"
+      ],
+      "options": [],
+      "result": "bool",
+      "timing": "causal window",
+      "doc": "a > b now and a <= b one bar ago.",
+      "leaky": false,
+      "fix": null
+    },
+    "crosses_below": {
+      "signature": "crosses_below(a, b)",
+      "args": [
+        "a",
+        "b"
+      ],
+      "kinds": [
+        "series",
+        "series"
+      ],
+      "options": [],
+      "result": "bool",
+      "timing": "causal window",
+      "doc": "a < b now and a >= b one bar ago.",
+      "leaky": false,
+      "fix": null
+    },
+    "climbing": {
+      "signature": "climbing(x, n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [],
+      "result": "bool",
+      "timing": "causal window",
+      "doc": "x increased on each of the last n bars.",
+      "leaky": false,
+      "fix": null
+    },
+    "dropping": {
+      "signature": "dropping(x, n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [],
+      "result": "bool",
+      "timing": "causal window",
+      "doc": "x decreased on each of the last n bars.",
+      "leaky": false,
+      "fix": null
+    },
+    "cumsum": {
+      "signature": "cumsum(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "expanding window",
+      "doc": "Running sum from the first bar.",
+      "leaky": false,
+      "fix": null
+    },
+    "cummax": {
+      "signature": "cummax(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "expanding window",
+      "doc": "Running maximum.",
+      "leaky": false,
+      "fix": null
+    },
+    "cummin": {
+      "signature": "cummin(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "expanding window",
+      "doc": "Running minimum.",
+      "leaky": false,
+      "fix": null
+    },
+    "expanding_mean": {
+      "signature": "expanding_mean(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "expanding window",
+      "doc": "Mean of all bars up to t.",
+      "leaky": false,
+      "fix": null
+    },
+    "expanding_std": {
+      "signature": "expanding_std(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "expanding window",
+      "doc": "Std. dev. of all bars up to t.",
+      "leaky": false,
+      "fix": null
+    },
+    "expanding_zscore": {
+      "signature": "expanding_zscore(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "expanding window",
+      "doc": "(x - mean) / std using all bars up to t.",
+      "leaky": false,
+      "fix": null
+    },
+    "bars_since": {
+      "signature": "bars_since(c)",
+      "args": [
+        "c"
+      ],
+      "kinds": [
+        "bool series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "expanding window",
+      "doc": "Bars since cond was last true.",
+      "leaky": false,
+      "fix": null
+    },
+    "future": {
+      "signature": "future(x, k)",
+      "args": [
+        "x",
+        "k"
+      ],
+      "kinds": [
+        "series",
+        "bar count"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "reads ahead",
+      "doc": "x, k bars ahead.",
+      "leaky": true,
+      "fix": "use x[k] to look back, not ahead"
+    },
+    "lead": {
+      "signature": "lead(x, k)",
+      "args": [
+        "x",
+        "k"
+      ],
+      "kinds": [
+        "series",
+        "bar count"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "reads ahead",
+      "doc": "x, k bars ahead (same as future).",
+      "leaky": true,
+      "fix": "use x[k] to look back, not ahead"
+    },
+    "zscore": {
+      "signature": "zscore(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "full sample",
+      "doc": "(x - mean) / std over the whole dataset.",
+      "leaky": true,
+      "fix": "use rolling_zscore(x, n) or expanding_zscore(x)"
+    },
+    "mean": {
+      "signature": "mean(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "full sample",
+      "doc": "Mean over the whole dataset.",
+      "leaky": true,
+      "fix": "use sma(x, n) or expanding_mean(x)"
+    },
+    "std": {
+      "signature": "std(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "full sample",
+      "doc": "Std. dev. over the whole dataset.",
+      "leaky": true,
+      "fix": "use rolling_std(x, n) or expanding_std(x)"
+    },
+    "demean": {
+      "signature": "demean(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "full sample",
+      "doc": "x minus its full-sample mean.",
+      "leaky": true,
+      "fix": "use x - sma(x, n)"
+    },
+    "minmax": {
+      "signature": "minmax(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "full sample",
+      "doc": "Scale x to [0, 1] with the full-sample min and max.",
+      "leaky": true,
+      "fix": "use rolling_rank(x, n), or scale with rolling_min and rolling_max"
+    },
+    "quantile": {
+      "signature": "quantile(x, q)",
+      "args": [
+        "x",
+        "q"
+      ],
+      "kinds": [
+        "series",
+        "constant number"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "full sample",
+      "doc": "The q-quantile of x over the whole dataset.",
+      "leaky": true,
+      "fix": "use rolling_rank(x, n) and compare it with q"
+    },
+    "bfill": {
+      "signature": "bfill(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "back-fill",
+      "doc": "Fill gaps with the next valid value.",
+      "leaky": true,
+      "fix": "use ffill(x), which carries the last known value forward"
+    },
+    "interpolate": {
+      "signature": "interpolate(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "back-fill",
+      "doc": "Linear interpolation between the previous and next valid values.",
+      "leaky": true,
+      "fix": "use ffill(x)"
+    },
+    "rank": {
+      "signature": "rank(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "cross-section",
+      "doc": "Percentile rank across the universe, in [0, 1].",
+      "leaky": false,
+      "fix": null
+    },
+    "cs_zscore": {
+      "signature": "cs_zscore(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "cross-section",
+      "doc": "z-score across the universe.",
+      "leaky": false,
+      "fix": null
+    },
+    "cs_demean": {
+      "signature": "cs_demean(x)",
+      "args": [
+        "x"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "cross-section",
+      "doc": "x minus the universe mean.",
+      "leaky": false,
+      "fix": null
+    },
+    "top": {
+      "signature": "top(x, k)",
+      "args": [
+        "x",
+        "k"
+      ],
+      "kinds": [
+        "series",
+        "bar count"
+      ],
+      "options": [],
+      "result": "bool",
+      "timing": "cross-section",
+      "doc": "True for the k members with the largest x.",
+      "leaky": false,
+      "fix": null
+    },
+    "bottom": {
+      "signature": "bottom(x, k)",
+      "args": [
+        "x",
+        "k"
+      ],
+      "kinds": [
+        "series",
+        "bar count"
+      ],
+      "options": [],
+      "result": "bool",
+      "timing": "cross-section",
+      "doc": "True for the k members with the smallest x.",
+      "leaky": false,
+      "fix": null
+    },
+    "resample": {
+      "signature": "resample(x, period, how, align = ...)",
+      "args": [
+        "x",
+        "period",
+        "how"
+      ],
+      "kinds": [
+        "series",
+        "period",
+        "aggregation"
+      ],
+      "options": [
+        "align"
+      ],
+      "result": "number",
+      "timing": "resample",
+      "doc": "Aggregate x by week (\"W\") or month (\"M\"). align=\"end\" (default) gives each bar the last completed period; align=\"start\" labels a period with its own final value.",
+      "leaky": false,
+      "fix": "use align=\"end\" (the default), which only uses completed periods"
+    },
+    "equal_weight": {
+      "signature": "equal_weight(max_positions = n)",
+      "args": [],
+      "kinds": [],
+      "options": [
+        "max_positions"
+      ],
+      "result": "size",
+      "timing": "size",
+      "doc": "Equal money in each of up to n positions. Only in `size`.",
+      "leaky": false,
+      "fix": null
+    },
+    "inverse_vol": {
+      "signature": "inverse_vol(vol, max_positions = n)",
+      "args": [
+        "vol"
+      ],
+      "kinds": [
+        "series"
+      ],
+      "options": [
+        "max_positions"
+      ],
+      "result": "size",
+      "timing": "size",
+      "doc": "Weight each position by 1 / vol, up to n positions. `vol` is checked against the entry event.",
+      "leaky": false,
+      "fix": null
+    },
+    "if": {
+      "signature": "if(c, a, b)",
+      "args": [
+        "c",
+        "a",
+        "b"
+      ],
+      "kinds": [
+        "bool series",
+        "series",
+        "series"
+      ],
+      "options": [],
+      "result": "type of a",
+      "timing": "join of all three",
+      "doc": "a where c is true, b where it is false. Both branches count for timing.",
+      "leaky": false,
+      "fix": null
+    },
+    "known_at": {
+      "signature": "known_at(publication_column + lag)",
+      "args": [],
+      "kinds": [],
+      "options": [],
+      "result": "",
+      "timing": "",
+      "doc": "Which column says when a row was published, plus an optional lag in bars. A row published on day d is known after the close of d.",
+      "leaky": false,
+      "fix": null
+    }
+  },
+  "fields": {
+    "open": {
+      "doc": "Official opening price of bar t (set by the opening auction).",
+      "known": "open of t",
+      "leaky": false,
+      "fix": null
+    },
+    "high": {
+      "doc": "Highest traded price of bar t. Final only at the close.",
+      "known": "close of t",
+      "leaky": false,
+      "fix": null
+    },
+    "low": {
+      "doc": "Lowest traded price of bar t. Final only at the close.",
+      "known": "close of t",
+      "leaky": false,
+      "fix": null
+    },
+    "close": {
+      "doc": "Official closing price of bar t (unadjusted).",
+      "known": "close of t",
+      "leaky": false,
+      "fix": null
+    },
+    "volume": {
+      "doc": "Shares traded during bar t.",
+      "known": "close of t",
+      "leaky": false,
+      "fix": null
+    },
+    "vwap": {
+      "doc": "Volume-weighted average price of bar t.",
+      "known": "close of t",
+      "leaky": false,
+      "fix": null
+    },
+    "adj_close": {
+      "doc": "Back-adjusted close: past prices rescaled for every later split and dividend.",
+      "known": "the end of the data (never, in real time)",
+      "leaky": true,
+      "fix": "use `close`; NICK adjusts windows point-in-time, using only actions known at t"
+    }
+  },
+  "datasets": {
+    "fundamentals": {
+      "doc": "Quarterly results as first reported, one row per filing (restatements are new rows).",
+      "point_in_time": true,
+      "columns": {
+        "period_end": "event time",
+        "report_date": "publication time",
+        "eps": "value",
+        "revenue": "value",
+        "book_value": "value",
+        "net_income": "value"
+      }
+    },
+    "fundamentals_latest": {
+      "doc": "Quarterly results as they stand today, after all restatements.",
+      "point_in_time": false,
+      "columns": {
+        "period_end": "event time",
+        "report_date": "publication time",
+        "eps": "value",
+        "revenue": "value",
+        "book_value": "value",
+        "net_income": "value"
+      }
+    },
+    "esg": {
+      "doc": "ESG scores with the date each score was published.",
+      "point_in_time": true,
+      "columns": {
+        "period_end": "event time",
+        "publish_date": "publication time",
+        "score": "value",
+        "e_score": "value",
+        "s_score": "value",
+        "g_score": "value"
+      }
+    }
+  },
+  "universes": {
+    "NIFTY50": {
+      "doc": "Current NIFTY 50 constituents (historical membership not loaded yet).",
+      "point_in_time": false
+    },
+    "NIFTY50_PIT": {
+      "doc": "NIFTY 50 with historical membership, as of each bar.",
+      "point_in_time": true
+    }
+  },
+  "annotations": {
+    "const": "compile time",
+    "pre_open": "pre-open of t",
+    "open": "open of t",
+    "session": "session of t",
+    "close": "close of t",
+    "post_close": "post-close of t"
+  },
+  "allow": [
+    "adjusted_prices",
+    "restatements",
+    "survivorship"
+  ],
+  "periods": [
+    "M",
+    "W"
+  ],
+  "hows": [
+    "first",
+    "last",
+    "max",
+    "mean",
+    "min",
+    "sum"
+  ]
+}

@@ -1,0 +1,88 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("fs");
+const path = require("path");
+const lib = require("../src/lib");
+
+const CORPUS = path.join(__dirname, "..", "..", "..", "corpus");
+const c01 = fs.readFileSync(path.join(CORPUS, "clean/c01_sma_cross.nick"), "utf8");
+
+test("outline of c01", () => {
+  const names = lib.symbols(c01).map((s) => `${s.kind}:${s.name}`);
+  assert.deepStrictEqual(names, [
+    "module:sma_cross",
+    "enum:NIFTY50_PIT",
+    "constant:fast",
+    "constant:slow",
+    "function:fast_ma",
+    "function:slow_ma",
+    "function:vol",
+    "event:entry long at next_open",
+    "event:exit at next_open",
+    "property:size inverse_vol(vol, max_positions = 10)",
+    "property:cost 0.1%",
+  ]);
+  const fast = lib.symbols(c01).find((s) => s.name === "fast_ma");
+  assert.deepStrictEqual(fast.selection.start, { line: 6, character: 7 });
+  assert.strictEqual(fast.detail, "signal @close");
+});
+
+test("comments and strings never start a statement", () => {
+  const src = '# entry long when signal\nstrategy x # data here\nuniverse NIFTY50_PIT\nsignal w = resample(close, "W", "last")\n';
+  assert.deepStrictEqual(lib.statements(src).map((s) => s.keyword), ["strategy", "universe", "signal"]);
+});
+
+test("multi-line rules", () => {
+  const src = "strategy x\nentry long\n  when close > open\n  execute at next_close\n";
+  const r = lib.symbols(src).find((s) => s.kind === "event");
+  assert.strictEqual(r.name, "entry long at next_close");
+  assert.strictEqual(r.detail, "close > open");
+  assert.strictEqual(r.range.end.line, 3);
+});
+
+test("hover", () => {
+  assert.match(lib.hover("sma", c01), /sma\(x, n, center = \.\.\.\)/);
+  assert.match(lib.hover("zscore", c01), /Always a look-ahead error/);
+  assert.match(lib.hover("close", c01), /Known at the \*\*close of t\*\*/);
+  assert.match(lib.hover("next_open", c01, "entry long when x execute at "), /open of t\+1/);
+  assert.match(lib.hover("@close", c01), /close of t/);
+  assert.match(lib.hover("fast_ma", c01), /signal fast_ma @close = sma\(close, fast\)/);
+  assert.match(lib.hover("NIFTY50_PIT", c01), /point-in-time/);
+  assert.match(lib.hover("magnitude", c01), /Absolute value/);
+  assert.strictEqual(lib.hover("abs", c01), null);
+});
+
+test("definitions", () => {
+  const d = lib.definitions(c01);
+  assert.deepStrictEqual(Object.keys(d).sort(), ["fast", "fast_ma", "slow", "slow_ma", "vol"]);
+});
+
+test("diagnostics from nk check --format json", () => {
+  const json = JSON.stringify([
+    {
+      file: "x.nick",
+      ok: false,
+      diagnostics: [
+        { code: "NICK-E001", severity: "error", message: "too late", line: 6, col: 17, end_line: 6, end_col: 18,
+          label: "", notes: ["n1"], help: "execute at next_open" },
+        { code: "NICK-W002", severity: "warning", message: "unused", line: 0, col: 0, end_line: 0, end_col: 0,
+          label: "", notes: [], help: null },
+      ],
+    },
+  ]);
+  const [e, w] = lib.diagnostics(json);
+  assert.deepStrictEqual(e.range, { start: { line: 5, character: 16 }, end: { line: 5, character: 17 } });
+  assert.strictEqual(e.message, "too late\nnote: n1\nhelp: execute at next_open");
+  assert.strictEqual(w.severity, "warning");
+  assert.deepStrictEqual(w.range.start, { line: 0, character: 0 });
+});
+
+test("completions offer safe built-ins only", () => {
+  const labels = lib.completions(c01).map((c) => c.label);
+  assert.ok(labels.includes("sma") && labels.includes("fast_ma") && labels.includes("next_open"));
+  assert.ok(!labels.includes("zscore") && !labels.includes("adj_close"));
+  const sma = lib.completions(c01).find((c) => c.label === "sma");
+  assert.strictEqual(sma.insert, "sma(${1:x}, ${2:n})");
+});

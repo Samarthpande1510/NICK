@@ -1,0 +1,74 @@
+{
+  "name": "nick-lang",
+  "displayName": "NICK",
+  "description": "NICK strategy language: colours, outline, hover help and look-ahead errors from nk check.",
+  "version": "0.1.0",
+  "publisher": "samarth",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/Samarthpande1510/NICK" },
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages", "Linters", "Snippets"],
+  "main": "./src/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "nick",
+        "aliases": ["NICK", "nick"],
+        "extensions": [".nick"],
+        "configuration": "./language-configuration.json",
+        "icon": { "light": "./icons/nick.svg", "dark": "./icons/nick.svg" }
+      }
+    ],
+    "grammars": [
+      { "language": "nick", "scopeName": "source.nick", "path": "./syntaxes/nick.tmLanguage.json" }
+    ],
+    "snippets": [{ "language": "nick", "path": "./snippets/nick.json" }],
+    "configuration": {
+      "title": "NICK",
+      "properties": {
+        "nick.command": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the nk command. Empty means .venv/bin/nk in the workspace, then nk on PATH."
+        },
+        "nick.checkOnType": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run nk check while you type, not only on save."
+        }
+      }
+    },
+    "commands": [
+      { "command": "nick.explain", "title": "NICK: Explain timing of this strategy" }
+    ],
+    "configurationDefaults": {
+      "editor.tokenColorCustomizations": {
+        "textMateRules": [
+          { "scope": "keyword.control.statement.nick", "settings": { "foreground": "#C586C0", "fontStyle": "bold" } },
+          { "scope": "keyword.control.rule.nick", "settings": { "foreground": "#C586C0", "fontStyle": "" } },
+          { "scope": ["keyword.operator.logical.nick", "constant.language.boolean.nick"], "settings": { "foreground": "#569CD6" } },
+          { "scope": "constant.language.event.nick", "settings": { "foreground": "#FF9E3D", "fontStyle": "bold" } },
+          { "scope": "variable.language.field.nick", "settings": { "foreground": "#9CDCFE" } },
+          { "scope": "support.function.builtin.nick", "settings": { "foreground": "#DCDCAA" } },
+          { "scope": ["support.function.builtin.leaky.nick", "variable.language.field.leaky.nick"], "settings": { "foreground": "#F44747", "fontStyle": "underline" } },
+          { "scope": ["entity.name.function.signal.nick", "entity.name.variable.param.nick", "entity.name.variable.data.nick", "entity.name.type.strategy.nick"], "settings": { "foreground": "#73D18C" } },
+          { "scope": "storage.type.annotation.nick", "settings": { "foreground": "#4EC9B0", "fontStyle": "italic" } },
+          { "scope": ["support.class.universe.nick", "support.class.dataset.nick", "support.class.dataset.column.nick", "support.class.assumption.nick"], "settings": { "foreground": "#4FC1FF" } },
+          { "scope": "variable.parameter.option.nick", "settings": { "foreground": "#A0A0A0", "fontStyle": "italic" } },
+          { "scope": "constant.numeric.nick", "settings": { "foreground": "#B5CEA8" } },
+          { "scope": "string.quoted.double.nick", "settings": { "foreground": "#CE9178" } },
+          { "scope": "storage.type.nick", "settings": { "foreground": "#4EC9B0" } },
+          { "scope": ["comment.line.number-sign.nick", "comment.line.double-slash.nick"], "settings": { "foreground": "#7F848E", "fontStyle": "italic" } }
+        ]
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.1.0"
+  }
+}
