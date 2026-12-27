@@ -1,0 +1,36 @@
+---
+title: Functions that see the future
+description: The ten functions NICK knows only so it can stop you, and what to use instead.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+These functions look at days that haven’t happened yet. Other tools have them too, and often don’t warn you. NICK knows their names so it can recognise the mistake and suggest something honest.
+
+In VS Code they’re red and underlined.
+
+| Function | What it does | Use this instead |
+| --- | --- | --- |
+| `future(x, k)` | the value `k` days **ahead** | `x[k]`, which looks back |
+| `lead(x, k)` | the same as `future` | `x[k]` |
+| `mean(x)` | average of the whole history | `sma(x, n)` or `expanding_mean(x)` |
+| `std(x)` | jumpiness over the whole history | `rolling_std(x, n)` or `expanding_std(x)` |
+| `zscore(x)` | how unusual, against the whole history | `rolling_zscore(x, n)` or `expanding_zscore(x)` |
+| `demean(x)` | distance from the whole-history average | `x - sma(x, n)` |
+| `minmax(x)` | place between the lowest and highest ever | `rolling_rank(x, n)` |
+| `quantile(x, q)` | a level that `q` of all days stay below | `rolling_rank(x, n)`, compared with `q` |
+| `bfill(x)` | fills a gap with the next value | `ffill(x)` |
+| `interpolate(x)` | draws a line across a gap | `ffill(x)` |
+
+## Why “the whole history” is cheating
+
+It’s easy to see that `future` cheats. `mean` is sneakier.
+
+<Numbers id="zscore" />
+
+`mean(close)` is 103.5 on day 1, although the price was only 100. It already includes days 5 and 6. If you’d bought on day 1 because the price was “below average”, you’d have used an average nobody could have worked out yet.
+
+`sma` only uses days that have already happened.
+
+## Can I ever use them?
+
+Yes, if you step back far enough. `future(close, 1)[1]` looks one day ahead and then one day back, so it’s simply today’s close, and NICK accepts it. It counts the days, and doesn’t just ban the word.

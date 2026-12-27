@@ -1,0 +1,52 @@
+---
+title: Averages
+description: sma, ema and wma, three ways to smooth out a jumpy price.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+Prices wobble every day. An average smooths the wobble so you can see the direction. It’s called a **moving average** because it moves along with the days.
+
+A small number of days follows the price closely. A large number is calmer, and slower to notice a change.
+
+## `sma`: simple average
+
+`sma(x, n)` adds up the last `n` days and divides by `n`. Every day counts the same.
+
+<Numbers id="sma" />
+
+```nick
+signal trend = sma(close, 50)
+entry long when close > trend execute_at price(next_open)
+```
+
+It isn’t only for prices. `sma(volume, 20)` is the usual daily volume.
+
+## `ema`: average that favours recent days
+
+`ema(x, n)` moves part of the way towards today’s price each day, so recent days count more. It never fully forgets old ones. It gives an answer from the first day, but give it about `n` days to settle.
+
+<Numbers id="ema" />
+
+```nick
+signal quick = ema(close, 12)
+signal slow = ema(close, 26)
+entry long when crosses_above(quick, slow) execute_at price(next_open)
+```
+
+## `wma`: weighted average
+
+`wma(x, n)` uses exactly the last `n` days, but today counts `n` times, yesterday `n - 1` times, and so on.
+
+<Numbers id="wma" />
+
+## Which one?
+
+Here the price jumps from 100 to 130 on day 5. See how fast each one catches up:
+
+<Numbers id="averages" />
+
+`ema` and `wma` move faster at first. `sma` is slower, but reaches 130 exactly after 4 days. If you’re not sure, use `sma`, because it’s the easiest to check by hand.
+
+## `center = true`
+
+`sma`, `wma` and the `rolling_` functions accept `center = true`, which puts today in the middle of the window. Half of the window is then in the future, so NICK stops you with [E004](../../errors/e004/). Leave it out.

@@ -1,0 +1,71 @@
+---
+title: Highs, lows and swings
+description: The rolling functions, for the highest, the lowest and the jumpiest.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+Functions that start with `rolling_` look at the last `n` days, including today. Each morning the window rolls forward by one day.
+
+## `rolling_max`: highest
+
+`rolling_max(x, n)` is the highest value of the last `n` days.
+
+<Numbers id="rolling_max" />
+
+Its most famous use is a **breakout**: buy when the price beats its recent high. Look closely at the `[1]`:
+
+```nick
+entry long when close > rolling_max(close[1], 20) execute_at price(next_open)
+```
+
+Without `[1]`, today’s price would be part of the high it’s trying to beat, and nothing can be higher than itself. With `[1]`, you compare today with the 20 days before it.
+
+## `rolling_min`: lowest
+
+`rolling_min(x, n)` is the lowest value of the last `n` days.
+
+<Numbers id="rolling_min" />
+
+```nick
+entry long when close > rolling_max(close[1], 50) execute_at price(next_open)
+exit when close < rolling_min(close[1], 20) execute_at price(next_open)
+```
+
+## `rolling_std`: how jumpy
+
+`rolling_std(x, n)` is the **standard deviation**, a measure of how far values usually are from their average. Small means calm, and large means jumpy.
+
+<Numbers id="rolling_std" />
+
+On days 1 to 4 the price barely moves, so the number is small. Then come 110 and 95, and it shoots up.
+
+Use it on daily changes, not on prices, to compare stocks fairly:
+
+```nick
+signal jumpiness = rolling_std(returns(close, 1), 20)
+```
+
+## `rolling_zscore`: how unusual
+
+`rolling_zscore(x, n)` says how far today is from the average of the last `n` days, counted in standard deviations. Around 0 is normal. Below -2 or above 2 is unusual.
+
+<Numbers id="rolling_zscore" />
+
+On day 5 the price drops to 90, and the score says it’s unusually low.
+
+```nick
+signal oddness = rolling_zscore(close, 20)
+entry long when oddness < -2 execute_at price(next_open)
+```
+
+## `rolling_rank`: place in its own history
+
+`rolling_rank(x, n)` is the share of the last `n` days that were at or below today. `1` means today is the highest, and `0.25` with 4 days means it’s the lowest.
+
+<Numbers id="rolling_rank" />
+
+## `rolling_sum`: total
+
+`rolling_sum(x, n)` adds up the last `n` days.
+
+<Numbers id="rolling_sum" />

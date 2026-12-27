@@ -1,0 +1,31 @@
+---
+title: Missing values
+description: What to do when a stock has no price on some days.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+Sometimes there’s no number. The stock didn’t trade that day, or there aren’t enough days yet for an average. NICK shows a gap as `–`, and doesn’t make up a value unless you ask.
+
+<Numbers id="ffill" />
+
+## `ffill`: carry the last one forward
+
+`ffill(x)` uses the most recent value you knew. The name is short for *forward fill*.
+
+```nick
+signal price_known = ffill(close)
+```
+
+## `if_missing`: use something else
+
+`if_missing(x, y)` gives `x`, or `y` if `x` is missing.
+
+```nick
+signal change = if_missing(returns(close, 20), 0)
+```
+
+Choose the replacement with care. A made-up 0 for a price would look like a 100% crash.
+
+## Don’t fill from the future
+
+`bfill` and `interpolate` fill a gap with the **next** price, which you couldn’t have known. NICK stops you with [E010](../../errors/e010/).
