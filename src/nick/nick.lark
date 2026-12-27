@@ -11,7 +11,11 @@ start: block*
 universe_def: "universe" NAME "{" NAME "}"
 strategy: "strategy" NAME "on" NAME "{" decl* "}"
 
-?decl: constant | allow | data | signal | rule | holding | allocate | cost
+?decl: constant | allow | data | signal | rule | holding | allocate | cost | on_conflict | add_up_to | best
+?on_conflict: "on" "conflict" "exit" -> conflict_exit
+            | "on" "conflict" "entry" -> conflict_entry
+add_up_to: "add" "up" "to" expr "times"
+best: "best" "by" expr
 holding: "rule_when_holding" [holding_names] "{" exit* "}"
 holding_names: "(" NAME ("," NAME)* ")"
 constant: TYPE NAME "=" expr

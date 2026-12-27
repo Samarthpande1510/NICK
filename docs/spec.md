@@ -51,7 +51,10 @@ Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast 
 file      := (universe | strategy)*
 universe  := "universe" NAME "{" NAME "}"
 strategy  := "strategy" NAME "on" NAME "{" decl* "}"
-decl      := constant | allow | data | signal | rule | holding | allocate | cost
+decl      := constant | allow | data | signal | rule | holding | allocate | cost | conflict | add | best
+conflict  := "on" "conflict" ("exit" | "entry")
+add       := "add" "up" "to" expr "times"
+best      := "best" "by" expr
 holding   := "rule_when_holding" ["(" NAME ("," NAME)* ")"] "{" exit_rule* "}"
 constant  := ("int" | "float" | "bool") NAME "=" expr
 allow     := "allow" NAME
@@ -81,6 +84,8 @@ arg       := expr | NAME "=" expr
 Comparisons do not chain; use `between(x, low, high)`. Binary operators are left-associative except `**`, which is right-associative and binds tighter than unary minus (`-2 ** 2` is `-(2 ** 2)`). `x[k]` is `x` lagged by `k` bars. `if(c, a, b)` is the conditional.
 
 **Position values.** `entry_price` (the price the entry filled at), `bars_held` (bars since the fill) and `pnl` (profit as a fraction of the entry price) exist only in `exit` rules. Using one in a signal or an entry rule is error E100. They are known from the entry's fill event; `pnl` also needs the bar's close. `rule_when_holding { ... }` groups exit rules that use them. Its optional list, such as `rule_when_holding (entry_price, bars_held)`, is checked: a value used but not listed is error E105, and one listed but not used is warning W002.
+
+**Trade rules.** If an entry and an exit fire for the same stock on the same day, the backtest still runs to the end and then reports every such day as an error, unless `on conflict exit` or `on conflict entry` says which wins. An entry for a stock already held is ignored unless `add up to N times` allows that many extra buys. When more stocks qualify than `allocate n stocks` allows, `best by <formula>` takes the n with the highest value; without it the choice is by symbol and the results say so. The `best by` formula is checked against the earliest entry event.
 
 Costs are charged on the traded value and add up. `cost 0.1%` is one total; named parts such as `cost brokerage 0.03%`, `cost stt 0.1% on sell` and `cost slippage 5 bps` let you set each piece, on both sides or only on buys or sells. The same part twice on the same side is error E104.
 

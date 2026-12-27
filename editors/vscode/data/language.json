@@ -12,7 +12,9 @@
     "exit",
     "rule_when_holding",
     "allocate",
-    "cost"
+    "cost",
+    "best",
+    "add"
   ],
   "functions": {
     "magnitude": {

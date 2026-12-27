@@ -27,9 +27,11 @@ STATEMENTS = [
     "rule_when_holding",
     "allocate",
     "cost",
+    "best",
+    "add",
 ]
 TYPES = ["int", "float", "bool"]
-RULE_WORDS = ["when", "execute_at", "long", "short", "stocks", "by", "equally"]
+RULE_WORDS = ["when", "execute_at", "conflict", "up", "to", "times", "long", "short", "stocks", "by", "equally"]
 EVENTS = ["next_open", "next_close", "open", "close"]
 LEAKY = {Timing.LEAD, Timing.FULL_SAMPLE, Timing.BACKFILL}
 STATEMENT_START = r"(?=\}|\b(?:" + "|".join(STATEMENTS) + r")\b)"

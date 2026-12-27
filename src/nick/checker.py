@@ -304,6 +304,18 @@ class _Checker:
             seen_costs.update((c.name, s) for s in cost_sides)
         for z in self.s.of_type(A.Size)[1:]:
             self.err(Code.E104, "allocate is declared twice", z.span)
+        twice: list[tuple[str, list[A.Span]]] = [
+            ("on conflict", [d.span for d in self.s.of_type(A.OnConflict)]),
+            ("add up to", [d.span for d in self.s.of_type(A.AddUpTo)]),
+            ("best by", [d.span for d in self.s.of_type(A.Best)]),
+        ]
+        for what, spans in twice:
+            for sp in spans[1:]:
+                self.err(Code.E104, f"`{what}` is declared twice", sp)
+        for a in self.s.of_type(A.AddUpTo):
+            v = self.const_value(a.times)
+            if not isinstance(v, float) or not v.is_integer() or v < 1:
+                self.err(Code.E103, "`add up to` needs a whole number of at least 1", a.times.span)
 
     def declare_data(self, d: A.Data) -> None:
         self.data[d.name] = (d, ALWAYS, Reason(f"`{d.name}` (declaration has an error)", d.span))
@@ -929,6 +941,12 @@ class _Checker:
             self.decide(stamp, reason, r.event, r.cond, f"{r.action.replace('_', ' ')} rule", lead)
         for z in self.s.of_type(A.Size):
             self.check_size(z, infos)
+        for b in self.s.of_type(A.Best):
+            t = self.timed(b.expr)
+            self.expect(t, Ty.NUM, b.expr.span, "a ranking")
+            entry_events = [r.event for r in infos if r.rule.action.startswith("enter")]
+            for ev in sorted(set(entry_events), key=lambda x: x.stamp)[:1]:
+                self.decide(t.stamp, t.reason, ev, b.expr, "ranking")
         self.check_holding_lists()
         return infos
 
@@ -1063,6 +1081,8 @@ class _Checker:
         for z in self.s.of_type(A.Size):
             if z.weight is not None:
                 self._collect_names(z.weight, used)
+        for b in self.s.of_type(A.Best):
+            self._collect_names(b.expr, used)
         frontier = list(used)
         while frontier:
             n = frontier.pop()

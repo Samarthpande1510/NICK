@@ -196,6 +196,18 @@ class _ToAst(Transformer[Token, A.Program]):
     def allocate_equally(self, meta: Any, c: list[Any]) -> A.Decl:
         return A.Size(c[0], None, _span_meta(meta))
 
+    def conflict_exit(self, meta: Any, c: list[Any]) -> A.Decl:
+        return A.OnConflict("exit", _span_meta(meta))
+
+    def conflict_entry(self, meta: Any, c: list[Any]) -> A.Decl:
+        return A.OnConflict("entry", _span_meta(meta))
+
+    def add_up_to(self, meta: Any, c: list[Any]) -> A.Decl:
+        return A.AddUpTo(c[0], _span_meta(meta))
+
+    def best(self, meta: Any, c: list[Any]) -> A.Decl:
+        return A.Best(c[0], _span_meta(meta))
+
     def cost(self, meta: Any, c: list[Token | None]) -> A.Decl:
         name, num, unit, side = c
         v = float(str(num))

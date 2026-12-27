@@ -168,7 +168,25 @@ class Allow:
     span: Span = field(default=NOSPAN, compare=False)
 
 
-Decl = Param | Signal | Data | Universe | Rule | Size | Cost | Allow
+@dataclass(frozen=True, slots=True)
+class OnConflict:
+    winner: str
+    span: Span = field(default=NOSPAN, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class AddUpTo:
+    times: Expr
+    span: Span = field(default=NOSPAN, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class Best:
+    expr: Expr
+    span: Span = field(default=NOSPAN, compare=False)
+
+
+Decl = Param | Signal | Data | Universe | Rule | Size | Cost | Allow | OnConflict | AddUpTo | Best
 
 
 @dataclass(frozen=True, slots=True)
