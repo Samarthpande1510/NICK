@@ -1,5 +1,5 @@
 [project]
-name = "nick-lang"
+name = "Nick"
 version = "0.1.0.dev0"
 description = "NICK (No Information from Coming Knowledge): a trading-strategy language whose compiler rejects look-ahead bias, implementing the availability types of Fonseca (2026)."
 readme = "README.md"
@@ -7,7 +7,8 @@ authors = [
     { name = "Samarth", email = "samarthpande68@gmail.com" }
 ]
 requires-python = ">=3.12"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "lark>=1.2",
     "numpy>=1.26",

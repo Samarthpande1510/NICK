@@ -48,13 +48,15 @@ error[NICK-E001]: enter long rule uses a value that is not known until close of 
 | back-filling gaps | `bfill(volume)`, `interpolate(close)` | E010 |
 | start-labelled resampling | `resample(close, "W", "last", align = "start")` | E011 |
 
-It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](corpus) for 30 leaky and 22 clean strategies, and [`docs/spec.md`](docs/spec.md) for the full language.
+It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](https://github.com/Samarthpande1510/NICK/tree/main/corpus) for 30 leaky and 22 clean strategies, and [`docs/spec.md`](https://github.com/Samarthpande1510/NICK/blob/main/docs/spec.md) for the full language.
 
 ## Install
 
 ```
-uv tool install --python 3.12 ".[data]"   # puts `nk` on your PATH
+uv tool install --python 3.12 "nick[data]"   # puts `nk` on your PATH
 ```
+
+From a clone of this repo, use `".[data]"` instead of `"nick[data]"`.
 
 For development, `uv sync --python 3.12 --extra data` and prefix commands with `uv run`.
 
