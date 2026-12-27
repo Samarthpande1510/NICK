@@ -9,6 +9,7 @@ const KEYWORDS = {
   strategy: "A strategy block: `strategy name on universe { ... }`. A file may hold several.",
   universe: "A named set of stocks: `universe banks { NIFTY50_PIT }`. Strategies trade it with `on`.",
   rule_when_holding: "Exit rules that only run while you own the stock: `rule_when_holding (entry_price, bars_held) { exit ... }`. The list is optional; if given, NICK checks it.",
+  exit_when_leaving_universe: "Sell a stock once it is no longer in the universe: `exit_when_leaving_universe execute_at price(<event>)`. Without this line a held stock stays until another exit fires.",
   best: "`best by <formula>`: when more stocks qualify than `allocate` allows, take the ones with the highest value.",
   add: "`add up to N times`: buy more of a stock you already own when its entry fires again, at most N extra times.",
   conflict: "`on conflict exit` or `on conflict entry`: which rule wins when an entry and an exit fire for the same stock on the same day.",
@@ -181,6 +182,11 @@ function flatSymbols(text) {
         const cond = (b.match(/when\s+([\s\S]*?)\s+execute_at\b/) || [])[1] || "";
         const name = side ? `${st.keyword} ${side} at ${ev}` : `exit at ${ev}`;
         out.push(sym(name, "event", oneLine(cond), 0, st.keyword.length));
+        break;
+      }
+      case "exit_when_leaving_universe": {
+        const ev = (b.match(/execute_at\s+price\s*\(\s*(\w+)/) || [])[1] || "?";
+        out.push(sym(`exit on leaving at ${ev}`, "event", "", 0, st.keyword.length));
         break;
       }
       case "allocate":

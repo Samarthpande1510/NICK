@@ -59,9 +59,9 @@ def test_costs_are_charged_on_both_sides():
     p = panel([10, 10, 20, 20], [10, 10, 20, 20])
     r = run(TRIP + "cost 1%", p)
     assert r.ok
-    bought = 1000 / 1.01
-    assert r.costs_paid == pytest.approx(bought * 0.01 + bought * 2 * 0.01)
-    assert r.equity[-1] == pytest.approx(1000 / 1.01 * 2 * 0.99, rel=1e-6)
+    assert r.trades[0].shares == 99
+    assert r.costs_paid == pytest.approx(990 * 0.01 + 1980 * 0.01)
+    assert r.equity[-1] == pytest.approx(1000 - 990 * 1.01 + 1980 * 0.99)
 
 
 def test_cost_parts_by_side():
@@ -69,13 +69,82 @@ def test_cost_parts_by_side():
     sell = run(TRIP + "cost stt 1% on sell", p)
     buy = run(TRIP + "cost x 1% on buy", p)
     assert sell.costs_paid == pytest.approx(20)
-    assert buy.costs_paid == pytest.approx(1000 / 1.01 * 0.01)
+    assert buy.costs_paid == pytest.approx(9.9)
 
 
 def test_split_keeps_equity_continuous():
     p = panel([10, 10, 5, 5], [10, 10, 5, 5], actions=[Action(0, 2, 2.0)])
     r = run("entry long when close > 0 execute_at price(next_open)", p)
     assert r.equity[-1] == pytest.approx(1000)
+
+
+def test_only_whole_shares_are_bought():
+    p = panel([30, 30, 30], [30, 30, 33])
+    r = run("entry long when close > 0 execute_at price(next_open)", p)
+    assert r.trades[0].shares == 33
+    assert r.equity[-1] == pytest.approx(10 + 33 * 33)
+
+
+def test_a_share_too_expensive_is_skipped():
+    p = panel([600] * 3, [600] * 3)
+    r = run("entry long when close > 0 execute_at price(next_open)", p, n=2)
+    assert not r.trades and r.equity[-1] == 1000
+    assert any("less than one share" in n for n in r.notes)
+
+
+def test_dividends_are_paid_in_cash():
+    p = panel([10, 10, 9, 9], [10, 10, 9, 9], actions=[Action(0, 2, 10 / 9, 1.0)])
+    b = Backtest(strat("entry long when close > 0 execute_at price(next_open)"), p, capital=1000)
+    r = b.run()
+    assert b.pos[0].shares == 100 and b.cash == pytest.approx(100)
+    assert r.equity.tolist() == pytest.approx([1000] * 4)
+
+
+def test_a_leftover_part_of_a_share_after_a_split_is_paid_in_cash():
+    p = panel([30, 30, 20, 20], [30, 30, 20, 20], actions=[Action(0, 2, 1.5)])
+    b = Backtest(strat("entry long when close > 0 execute_at price(next_open)"), p, capital=1000)
+    r = b.run()
+    assert b.pos[0].shares == 49 and b.cash == pytest.approx(20)
+    assert r.equity.tolist() == pytest.approx([1000] * 4)
+
+
+def test_a_short_pays_the_dividend():
+    p = panel([10, 10, 9, 9], [10, 10, 9, 9], actions=[Action(0, 2, 10 / 9, 1.0)])
+    r = run("entry short when close > 0 execute_at price(next_open)", p)
+    assert r.equity.tolist() == pytest.approx([1000] * 4)
+
+
+NAN = float("nan")
+
+
+def test_a_sale_waits_for_the_next_price():
+    p = panel([10, 10, 10, NAN, NAN, 8, 9], [10, 10, 20, NAN, NAN, 8, 9])
+    body = (
+        "entry long when close < 15 and close > 9.5 execute_at price(next_open)\n"
+        "exit when close >= 15 execute_at price(next_open)"
+    )
+    r = run(body, p)
+    t = r.trades[0]
+    assert (t.exit_date, t.exit_price) == (p.dates[5], 8)
+    assert any("waited" in n and "S0 2024-01-04" in n for n in r.notes)
+
+
+def test_a_buy_without_a_price_is_dropped():
+    p = panel([10, 10, NAN, 10, 10], [10, 20, NAN, 10, 10])
+    r = run("entry long when close > 15 execute_at price(next_open)", p)
+    assert not r.trades
+    assert any("1 buy(s) dropped" in n for n in r.notes)
+
+
+def test_leaving_the_universe_sells():
+    p = panel([10] * 6, [10] * 6)
+    p.member[3:] = False
+    body = "entry long when close > 0 execute_at price(next_open)\n"
+    assert run(body, p).trades[0].exit_date is None
+    r = run(body + "exit_when_leaving_universe execute_at price(next_open)", p)
+    assert r.ok and [t.exit_date for t in r.trades] == [p.dates[4]]
+    r = run(body + "exit_when_leaving_universe execute_at price(open)", p)
+    assert r.trades[0].exit_date == p.dates[3]
 
 
 def test_same_day_entry_and_exit_is_a_conflict():

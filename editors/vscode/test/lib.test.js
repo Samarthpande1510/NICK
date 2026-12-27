@@ -125,3 +125,14 @@ test("a rule_when_holding block stays inside its strategy in the outline", () =>
   assert.ok(a.children.some((c) => c.name.startsWith("allocate") || c.detail !== undefined));
   assert.ok(syms.some((s) => s.name === "b"));
 });
+
+test("exit_when_leaving_universe is its own statement", () => {
+  const src = "universe u { NIFTY50_PIT }\nstrategy a on u {\n  entry long when close > 1 execute_at price(next_open)\n  exit_when_leaving_universe execute_at price(open)\n  allocate 5 stocks equally\n}\n";
+  assert.ok(lib.statements(src).some((s) => s.keyword === "exit_when_leaving_universe"));
+  assert.ok(lib.allSymbols(src).some((s) => s.name === "exit on leaving at open"));
+});
+
+test("snippets use the current syntax", () => {
+  const all = JSON.stringify(require("../snippets/nick.json"));
+  assert.ok(!/execute_at (?!price\()/.test(all));
+});

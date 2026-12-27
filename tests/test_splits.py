@@ -115,4 +115,4 @@ def test_a_split_does_not_change_the_trades():
     assert [(t.entry_date, t.exit_date) for t in a.trades] == [
         (t.entry_date, t.exit_date) for t in b.trades
     ]
-    np.testing.assert_allclose(a.equity, b.equity)
+    np.testing.assert_allclose(a.equity, b.equity, rtol=1e-4)

@@ -291,6 +291,20 @@ class _Checker:
                         severity=Severity.WARNING,
                     )
                 )
+        leaving = [r for r in rules if r.on_leaving]
+        for r in leaving[1:]:
+            self.err(Code.E104, f"`{A.LEFT_UNIVERSE}` is declared twice", r.span)
+        info = self.env.universes.get(universes[0].name) if universes else None
+        if leaving and info is not None and not info.point_in_time:
+            self.diags.add(
+                Diagnostic(
+                    Code.W002,
+                    f"`{A.LEFT_UNIVERSE}` never fires: `{info.name}` uses today's members for every date",
+                    leaving[0].span,
+                    help="use a point-in-time universe such as NIFTY50_PIT",
+                    severity=Severity.WARNING,
+                )
+            )
         costs = self.s.of_type(A.Cost)
         for c in costs:
             if not (0 <= c.fraction < 1):
@@ -687,6 +701,9 @@ class _Checker:
             return Timed(Ty.NUM, stamp, Reason(f"`{i}`", e.span, None, reason))
         if i in POSITION_VALUES:
             return self.timed_position(e)
+        if i == A.LEFT_UNIVERSE:
+            stamp, reason = self.membership
+            return Timed(Ty.BOOL, stamp, Reason(f"`{i}`", e.span, None, reason))
         f = self.env.fields.get(i)
         if f is not None:
             if f.stamp.is_never:
@@ -938,7 +955,7 @@ class _Checker:
                 stamp, reason = mstamp, mreason
             lead = t.lead if stamp == t.stamp else 0
             infos.append(RuleInfo(r, stamp, r.event))
-            self.decide(stamp, reason, r.event, r.cond, f"{r.action.replace('_', ' ')} rule", lead)
+            self.decide(stamp, reason, r.event, r.cond, f"{r.title} rule", lead)
         for z in self.s.of_type(A.Size):
             self.check_size(z, infos)
         for b in self.s.of_type(A.Best):

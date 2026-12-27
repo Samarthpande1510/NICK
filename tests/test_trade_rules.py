@@ -3,7 +3,7 @@ import pytest
 from nick import ast as A
 from nick.checker import check
 from nick.diagnostics import Code
-from nick.parser import parse_one
+from nick.parser import ParseError, parse_one
 
 BASE = (
     "signal s = close > sma(close, 20)\n"
@@ -65,3 +65,37 @@ def test_best_by_must_be_a_number():
 
 def test_names_still_usable_as_signals():
     assert not codes("signal add = close\nsignal best = add\nbest by best")
+
+
+LEAVING = "exit_when_leaving_universe execute_at price({})"
+
+
+def leaving(lines, base="NIFTY50_PIT", extra=""):
+    src = (
+        f"universe u {{ {base} }}\nstrategy t on u {{\n{extra}\n"
+        "entry long when close > 1 execute_at price(next_open)\n"
+        f"{lines}\nallocate 5 stocks equally\n}}\n"
+    )
+    return parse_one(src)
+
+
+@pytest.mark.parametrize("event", ["open", "close", "next_open", "next_close"])
+def test_leaving_universe_is_accepted(event):
+    r = check(leaving(LEAVING.format(event)))
+    assert r.ok and not r.diagnostics
+
+
+def test_leaving_universe_needs_a_time():
+    with pytest.raises(ParseError) as e:
+        leaving("exit_when_leaving_universe")
+    assert "execute_at price(next_open)" in e.value.diagnostic.help
+
+
+def test_leaving_universe_twice():
+    two = LEAVING.format("open") + "\n" + LEAVING.format("close")
+    assert [d.code for d in check(leaving(two)).errors] == [Code.E104]
+
+
+def test_leaving_todays_list_never_fires():
+    s = leaving(LEAVING.format("open"), "NIFTY50", "allow survivorship")
+    assert Code.W002 in [d.code for d in check(s).diagnostics]

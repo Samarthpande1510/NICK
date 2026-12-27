@@ -25,6 +25,7 @@ STATEMENTS = [
     "entry",
     "exit",
     "rule_when_holding",
+    "exit_when_leaving_universe",
     "allocate",
     "cost",
     "best",

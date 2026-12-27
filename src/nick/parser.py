@@ -178,6 +178,11 @@ class _ToAst(Transformer[Token, A.Program]):
         action = f"exit_{side}" if side is not None else "exit"
         return A.Rule(action, cond, ex.event, ex.span, _span_meta(meta))
 
+    def leaving(self, meta: Any, c: list[Any]) -> A.Decl:
+        ex, span = c[0], _span_meta(meta)
+        word = A.Span(span.line, span.col, span.line, span.col + len(A.LEFT_UNIVERSE))
+        return A.Rule("exit", A.Name(A.LEFT_UNIVERSE, word), ex.event, ex.span, span)
+
     def holding_names(self, meta: Any, c: list[Token]) -> tuple[str, ...]:
         return tuple(str(x) for x in c)
 
@@ -347,6 +352,16 @@ def parse(source: str) -> A.Program:
                     _span_tok(tok),
                     "here",
                     help="write `execute_at price(next_open)` (one word, joined by _)",
+                )
+            ) from None
+        elif set(e.expected or ()) == {"EXECUTE_AT"}:
+            raise ParseError(
+                Diagnostic(
+                    Code.E106,
+                    f"`{A.LEFT_UNIVERSE}` needs a trade time before `{tok}`",
+                    _span_tok(tok),
+                    "here",
+                    help=f"write `{A.LEFT_UNIVERSE} execute_at price(next_open)`",
                 )
             ) from None
         else:

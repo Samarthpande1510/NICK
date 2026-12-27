@@ -131,9 +131,9 @@ def cmd_explain(args: argparse.Namespace) -> int:
         print("\nrules")
         for info in res.rules:
             ok = "ok " if info.stamp.known_strictly_before(info.event.stamp) else "LEAK"
-            what = info.rule.action.replace("_", " ")
+            what = info.rule.title
             print(
-                f"  [{ok}] {what:<11} uses data known at {info.stamp}, trades at {info.event.stamp}"
+                f"  [{ok}] {what:<15} uses data known at {info.stamp}, trades at {info.event.stamp}"
             )
             print(f"         {A.pretty(info.rule.cond)}")
         if res.assumptions:
@@ -202,7 +202,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"  period       {out.dates[0]} to {out.dates[-1]} ({len(out.dates)} trading days)")
         print(f"  capital      {_money(args.capital)}")
         for info in res.rules:
-            what = info.rule.action.replace("_", " ")
+            what = info.rule.title
             print(
                 f"  timing       {what}: data known at {info.stamp}, trades at {info.event.stamp}"
             )
@@ -281,7 +281,7 @@ def _save(out: object, folder: Path) -> None:
                 "entry_price": t.entry_price,
                 "exit_date": t.exit_date,
                 "exit_price": t.exit_price,
-                "shares": t.shares,
+                "shares": int(t.shares),
                 "return": t.pnl,
             }
             for t in out.trades
@@ -293,7 +293,7 @@ def _save(out: object, folder: Path) -> None:
             "entry_price": pl.Float64,
             "exit_date": pl.Date,
             "exit_price": pl.Float64,
-            "shares": pl.Float64,
+            "shares": pl.Int64,
             "return": pl.Float64,
         },
     ).write_csv(folder / "trades.csv")

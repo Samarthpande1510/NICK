@@ -48,7 +48,7 @@ error[NICK-E001]: enter long rule uses a value that is not known until close of 
 | back-filling gaps | `bfill(volume)`, `interpolate(close)` | E010 |
 | start-labelled resampling | `resample(close, "W", "last", align = "start")` | E011 |
 
-It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](corpus) for 30 leaky and 21 clean strategies, and [`docs/spec.md`](docs/spec.md) for the full language.
+It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](corpus) for 30 leaky and 22 clean strategies, and [`docs/spec.md`](docs/spec.md) for the full language.
 
 ## Install
 
@@ -80,7 +80,10 @@ no longer trade (HDFC Ltd, Satyam, Ranbaxy, ...) have no Yahoo prices and are li
 `nk run` checks the file, then backtests each strategy on the downloaded data. It prints the data used, the period,
 when each rule trades, the costs and any assumptions, then the results (return, return per year, volatility, Sharpe,
 largest drop, trades, costs paid), and saves `equity.csv` and `trades.csv` under `results/<strategy>/`. Trades fill at
-the raw price of the chosen moment; splits and dividends adjust held shares on their ex-date. If an entry and an exit
+the raw price of the chosen moment, in whole shares only; the money that doesn't buy a full share stays in cash. Splits
+change the number of shares on their ex-date and dividends are paid in cash. A sale with no price that day waits for the
+next price; a buy with no price is dropped. The notes in the report count both. A stock that leaves the index is kept
+until an exit rule fires, or sold at once with `exit_when_leaving_universe execute_at price(next_open)`. If an entry and an exit
 fire for the same stock on the same day, the run lists every such day as an error unless `on conflict exit` or
 `on conflict entry` says which wins.
 

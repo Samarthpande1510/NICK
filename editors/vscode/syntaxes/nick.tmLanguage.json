@@ -160,7 +160,7 @@
           "name": "entity.name.variable.data.nick"
         }
       },
-      "end": "(?=\\}|\\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding|allocate|cost|best|add)\\b)",
+      "end": "(?=\\}|\\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding|exit_when_leaving_universe|allocate|cost|best|add)\\b)",
       "patterns": [
         {
           "include": "#comment"
@@ -256,7 +256,7 @@
           "name": "storage.type.nick"
         },
         {
-          "match": "\\b(rule_when_holding|allocate|strategy|universe|signal|allow|entry|float|best|bool|cost|data|exit|add|int|on)\\b",
+          "match": "\\b(exit_when_leaving_universe|rule_when_holding|allocate|strategy|universe|signal|allow|entry|float|best|bool|cost|data|exit|add|int|on)\\b",
           "name": "keyword.control.statement.nick"
         },
         {

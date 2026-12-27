@@ -135,6 +135,9 @@ class Universe:
     span: Span = field(default=NOSPAN, compare=False)
 
 
+LEFT_UNIVERSE = "exit_when_leaving_universe"
+
+
 @dataclass(frozen=True, slots=True)
 class Rule:
     action: str
@@ -145,6 +148,14 @@ class Rule:
     in_holding: bool = False
     holding: tuple[str, ...] | None = None
     holding_span: Span = field(default=NOSPAN, compare=False)
+
+    @property
+    def on_leaving(self) -> bool:
+        return isinstance(self.cond, Name) and self.cond.ident == LEFT_UNIVERSE
+
+    @property
+    def title(self) -> str:
+        return "exit on leaving" if self.on_leaving else self.action.replace("_", " ")
 
 
 @dataclass(frozen=True, slots=True)

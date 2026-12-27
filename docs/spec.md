@@ -42,7 +42,7 @@ Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast 
 - Comments start with `#` or `//` and run to the end of the line.
 - Whitespace, including newlines, is not significant. Every statement starts with a keyword, so a long expression may span several lines.
 - A file holds `universe` blocks and `strategy` blocks, in any number. Each strategy names the universe it trades with `on`; a strategy without a declared universe does not compile.
-- Names: `[A-Za-z_][A-Za-z0-9_]*`, excluding the reserved words `strategy universe on int float bool allow data signal entry exit when execute_at rule_when_holding allocate stocks by equally cost and or not true false known_at long short`.
+- Names: `[A-Za-z_][A-Za-z0-9_]*`, excluding the reserved words `strategy universe on int float bool allow data signal entry exit when execute_at rule_when_holding exit_when_leaving_universe allocate stocks by equally cost and or not true false known_at long short`.
 - Numbers: `20`, `0.5`, `1e-3`. Strings: `"W"` (used only for options).
 
 ## 3. Grammar
@@ -51,10 +51,11 @@ Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast 
 file      := (universe | strategy)*
 universe  := "universe" NAME "{" NAME "}"
 strategy  := "strategy" NAME "on" NAME "{" decl* "}"
-decl      := constant | allow | data | signal | rule | holding | allocate | cost | conflict | add | best
+decl      := constant | allow | data | signal | rule | leaving | holding | allocate | cost | conflict | add | best
 conflict  := "on" "conflict" ("exit" | "entry")
 add       := "add" "up" "to" expr "times"
 best      := "best" "by" expr
+leaving   := "exit_when_leaving_universe" "execute_at" "price" "(" EVENT ")"
 holding   := "rule_when_holding" ["(" NAME ("," NAME)* ")"] "{" exit_rule* "}"
 constant  := ("int" | "float" | "bool") NAME "=" expr
 allow     := "allow" NAME
@@ -86,6 +87,10 @@ Comparisons do not chain; use `between(x, low, high)`. Binary operators are left
 **Position values.** `entry_price` (the price the entry filled at), `bars_held` (bars since the fill) and `pnl` (profit as a fraction of the entry price) exist only in `exit` rules. Using one in a signal or an entry rule is error E100. They are known from the entry's fill event; `pnl` also needs the bar's close. `rule_when_holding { ... }` groups exit rules that use them. Its optional list, such as `rule_when_holding (entry_price, bars_held)`, is checked: a value used but not listed is error E105, and one listed but not used is warning W002.
 
 **Trade rules.** If an entry and an exit fire for the same stock on the same day, the backtest still runs to the end and then reports every such day as an error, unless `on conflict exit` or `on conflict entry` says which wins. An entry for a stock already held is ignored unless `add up to N times` allows that many extra buys. When more stocks qualify than `allocate n stocks` allows, `best by <formula>` takes the n with the highest value; without it the choice is by symbol and the results say so. The `best by` formula is checked against the earliest entry event.
+
+**Leaving the universe.** `exit_when_leaving_universe execute_at price(<event>)` sells a held stock once it is no longer a member. It needs a trade time like every rule, may appear once (E104), and uses membership, known at the pre-open. Without it, a stock that leaves is kept until another exit fires. On a universe that is today's list it can never fire, which is warning W002.
+
+**Fills.** Only whole shares are bought: the money is divided by the price and rounded down, and the rest stays in cash. A split changes the number of shares on its ex-date; a leftover part of a share, and every dividend, is paid in cash. If a stock has no price at the fill, a sale waits for the next bar's price at the same moment, and a buy is dropped. The report counts buys that couldn't afford one share, dropped buys and sales that waited.
 
 Costs are charged on the traded value and add up. `cost 0.1%` is one total; named parts such as `cost brokerage 0.03%`, `cost stt 0.1% on sell` and `cost slippage 5 bps` let you set each piece, on both sides or only on buys or sells. The same part twice on the same side is error E104.
 
@@ -231,7 +236,7 @@ The claim NICK makes is: if `nk check` accepts a strategy, it is look-ahead free
 
 This is tested, not proved, in milestone 1:
 
-- `tests/test_corpus.py`: 30 leaky and 20 clean strategies. The checker gives the expected verdict on all 50, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
+- `tests/test_corpus.py`: 30 leaky and 22 clean strategies. The checker gives the expected verdict on all 52, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
 - `tests/test_soundness.py`: Hypothesis generates random strategies from the whole language. Whenever the checker accepts one, the oracle perturbs all not-yet-known data and the decisions must not change.
 
 A machine-checked proof is future work.

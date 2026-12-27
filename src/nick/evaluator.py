@@ -227,6 +227,8 @@ class Evaluator:
             return self.p.fields["close"][t] / self._adj_factor[t]
         if i in self.p.fields:
             return self._raw(i, t) * self._scale(NAMES.get(i, PLAIN), t)
+        if i == A.LEFT_UNIVERSE:
+            return 1.0 - self.member(t)
         if i in ("entry_price", "bars_held", "pnl"):
             if self.position is not None:
                 v = self.position.get(t, {}).get(i, self._full(math.nan))

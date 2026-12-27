@@ -119,9 +119,11 @@ class Backtest:
         self.sell_cost = sum(c.fraction for c in strategy.of_type(A.Cost) if c.side != "buy")
         self.rules = strategy.of_type(A.Rule)
         self.ratio = np.ones((self.T, self.S))
+        self.split = np.ones((self.T, self.S))
         for a in panel.actions:
             if 0 <= a.ex_bar < self.T:
                 self.ratio[a.ex_bar, a.symbol] *= a.ratio
+                self.split[a.ex_bar, a.symbol] *= a.ratio if a.split is None else a.split
         self.cash = capital
         self.pos: dict[int, Position] = {}
         self.trades: list[Trade] = []
@@ -129,7 +131,9 @@ class Backtest:
         self.conflicts: list[Conflict] = []
         self.costs_paid = 0.0
         self.picked_by_name = 0
-        self.no_price = 0
+        self.missed_buys = 0
+        self.too_small = 0
+        self.waited: dict[tuple[int, int], date] = {}
         self.pending: dict[tuple[int, str], list[tuple[str, int, int, int]]] = {}
 
     def price(self, bar: int, phase: str) -> FloatArr:
@@ -208,12 +212,17 @@ class Backtest:
             return
         px = self.price(bar, phase)
         seen: set[tuple[int, int]] = set()
-        for kind, j, side, _ in orders:
+        for kind, j, side, t in orders:
             if kind != "exit" or (j, side) in seen:
                 continue
             seen.add((j, side))
             ps = self.pos.get(j)
-            if ps is None or (side != 0 and ps.side != side) or math.isnan(px[j]):
+            if ps is None or (side != 0 and ps.side != side):
+                continue
+            if math.isnan(px[j]):
+                self.waited.setdefault((j, ps.entry_bar), self.p.dates[bar])
+                if bar < self.last:
+                    self.pending.setdefault((bar + 1, phase), []).append((kind, j, side, t))
                 continue
             self._close(j, bar, px[j])
         new: list[tuple[int, int, int]] = []
@@ -222,7 +231,9 @@ class Backtest:
                 continue
             new.append((j, side, t))
         adds = [n for n in new if n[0] in self.pos]
-        fresh = [n for n in new if n[0] not in self.pos and not math.isnan(px[n[0]])]
+        fresh = [n for n in new if n[0] not in self.pos]
+        self.missed_buys += sum(1 for n in fresh if math.isnan(px[n[0]]))
+        fresh = [n for n in fresh if not math.isnan(px[n[0]])]
         free = self.slots - len(self.pos)
         if len(fresh) > free:
             fresh = self._pick(fresh, max(free, 0))
@@ -231,7 +242,6 @@ class Backtest:
         for j, side, t in adds:
             ps = self.pos[j]
             if ps.side == side and ps.adds < self.max_adds and not math.isnan(px[j]):
-                ps.adds += 1
                 self._buy(
                     j, side, bar, px[j], self._amount(equity, j, t, held + [n[0] for n in fresh])
                 )
@@ -267,17 +277,27 @@ class Backtest:
         share = max(float(np.nan_to_num(w[j])), 0.0) / total
         return equity * share * len(group) / self.slots
 
+    def _whole(self, amount: float, px: float) -> float:
+        if amount <= 0 or px <= 0:
+            return 0.0
+        shares = float(math.floor(amount / px + 1e-9))
+        if shares == 0:
+            self.too_small += 1
+        return shares
+
     def _buy(self, j: int, side: int, bar: int, px: float, amount: float) -> None:
         cost_rate = self.buy_cost if side > 0 else self.sell_cost
         if side > 0:
             amount = min(amount, self.cash / (1 + cost_rate))
-        if amount <= 0 or px <= 0:
+        shares = self._whole(amount, px)
+        if shares == 0:
             return
-        shares = amount / px
+        amount = shares * px
         fee = amount * cost_rate
         self.cash -= side * amount + fee
         self.costs_paid += fee
         ps = self.pos[j]
+        ps.adds += 1
         total = ps.shares + shares
         ps.entry_price = (ps.entry_price * ps.shares + px * shares) / total
         ps.shares = total
@@ -288,9 +308,10 @@ class Backtest:
         cost_rate = self.buy_cost if side > 0 else self.sell_cost
         if side > 0:
             amount = min(amount, self.cash / (1 + cost_rate))
-        if amount <= 0 or px <= 0:
+        shares = self._whole(amount, px)
+        if shares == 0:
             return
-        shares = amount / px
+        amount = shares * px
         fee = amount * cost_rate
         self.cash -= side * amount + fee
         self.costs_paid += fee
@@ -323,10 +344,16 @@ class Backtest:
 
     def corporate_actions(self, bar: int) -> None:
         for j, ps in self.pos.items():
-            r = self.ratio[bar, j]
-            if r != 1.0:
-                ps.shares *= r
-                ps.entry_price /= r
+            r, s = self.ratio[bar, j], self.split[bar, j]
+            if r == 1.0:
+                continue
+            before = self._last_price(bar - 1, j)
+            dividend = before * (1 - s / r)
+            self.cash += ps.side * ps.shares * dividend
+            shares = ps.shares * s
+            ps.shares = float(math.floor(shares + 1e-9))
+            self.cash += ps.side * max(shares - ps.shares, 0.0) * (before - dividend) / s
+            ps.entry_price /= r
 
     def run(self) -> Result:
         self.ev.position = {}
@@ -348,6 +375,19 @@ class Backtest:
             notes.append(
                 f"on {self.picked_by_name} day(s) more stocks qualified than free slots and there "
                 "is no `best by`, so stocks were picked by name"
+            )
+        if self.too_small:
+            notes.append(
+                f"{self.too_small} buy(s) skipped: the money for the stock was less than one share"
+            )
+        if self.missed_buys:
+            notes.append(f"{self.missed_buys} buy(s) dropped: the stock had no price that day")
+        if self.waited:
+            first = [f"{self.p.symbols[j]} {d}" for (j, _), d in list(self.waited.items())[:5]]
+            notes.append(
+                f"{len(self.waited)} sale(s) had no price on the day and waited for the next one: "
+                + ", ".join(first)
+                + (", ..." if len(self.waited) > 5 else "")
             )
         stuck = [
             self.p.symbols[j] for j in self.pos if math.isnan(self.p.fields["close"][self.last, j])

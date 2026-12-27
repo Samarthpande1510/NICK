@@ -11,7 +11,7 @@ start: block*
 universe_def: "universe" NAME "{" NAME "}"
 strategy: "strategy" NAME "on" NAME "{" decl* "}"
 
-?decl: constant | allow | data | signal | rule | holding | allocate | cost | on_conflict | add_up_to | best
+?decl: constant | allow | data | signal | rule | leaving | holding | allocate | cost | on_conflict | add_up_to | best
 ?on_conflict: "on" "conflict" "exit" -> conflict_exit
             | "on" "conflict" "entry" -> conflict_entry
 add_up_to: "add" "up" "to" expr "times"
@@ -29,6 +29,7 @@ annotation: "@" NAME ["[" INT "]"]
 rule: entry | exit
 entry: "entry" SIDE "when" expr execute
 exit: "exit" [SIDE] "when" expr execute
+leaving: "exit_when_leaving_universe" execute
 SIDE: "long" | "short"
 execute: "execute_at" "price" "(" EVENT ")"
 EVENT: "next_open" | "next_close" | "open" | "close"
@@ -68,7 +69,7 @@ arguments: argument ("," argument)*
 ?argument: expr
          | NAME "=" expr -> kwarg
 
-NAME: /(?!(strategy|universe|on|int|float|bool|allow|data|signal|entry|exit|when|execute_at|rule_when_holding|allocate|stocks|by|equally|cost|and|or|not|true|false|known_at|long|short)\b)[A-Za-z_][A-Za-z0-9_]*/
+NAME: /(?!(strategy|universe|on|int|float|bool|allow|data|signal|entry|exit|when|execute_at|rule_when_holding|exit_when_leaving_universe|allocate|stocks|by|equally|cost|and|or|not|true|false|known_at|long|short)\b)[A-Za-z_][A-Za-z0-9_]*/
 NUMBER: /\d+(\.\d+)?([eE][+-]?\d+)?/
 INT: /\d+/
 STRING: /"[^"\n]*"/
