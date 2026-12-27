@@ -789,7 +789,7 @@ class _Checker:
                 Code.E103,
                 "a lag must be a whole number known at compile time",
                 e.k.span,
-                help="use a literal or a parameter",
+                help="use a plain number or an `int` constant",
             )
             return t
         k = int(kv)
@@ -860,7 +860,7 @@ class _Checker:
                         Code.E103,
                         f"the {kind.value} of `{b.name}` must be a whole number known at compile time",
                         a.span,
-                        help="use a literal or a parameter",
+                        help="use a plain number or an `int` constant",
                     )
                 elif cv < lo:
                     self.expr_err(
