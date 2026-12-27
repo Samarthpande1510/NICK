@@ -8,6 +8,7 @@ const NAME = "[A-Za-z_][A-Za-z0-9_]*";
 const KEYWORDS = {
   strategy: "A strategy block: `strategy name on universe { ... }`. A file may hold several.",
   universe: "A named set of stocks: `universe banks { NIFTY50_PIT }`. Strategies trade it with `on`.",
+  rule_when_holding: "Exit rules that only run while you own the stock: `rule_when_holding (entry_price, bars_held) { exit ... }`. The list is optional; if given, NICK checks it.",
   on: "`strategy name on universe`: which declared universe the strategy trades.",
   int: "A whole-number constant: `int fast = 20`.",
   float: "A decimal constant: `float threshold = 1.5`.",
@@ -82,7 +83,11 @@ function blocks(text) {
   const out = [];
   for (const m of clean.matchAll(new RegExp(`\\bstrategy\\s+(${NAME})`, "g"))) {
     const open = clean.indexOf("{", m.index);
-    const close = open >= 0 ? clean.indexOf("}", open) : -1;
+    let close = -1;
+    for (let i = open, depth = 0; open >= 0 && i < clean.length; i++) {
+      if (clean[i] === "{") depth++;
+      else if (clean[i] === "}" && --depth === 0) { close = i; break; }
+    }
     out.push({ name: m[1], start: m.index, end: close >= 0 ? close + 1 : clean.length });
   }
   return out;

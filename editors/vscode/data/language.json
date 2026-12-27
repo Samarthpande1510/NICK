@@ -10,6 +10,7 @@
     "signal",
     "entry",
     "exit",
+    "rule_when_holding",
     "allocate",
     "cost"
   ],
@@ -964,6 +965,24 @@
       "known": "the end of the data (never, in real time)",
       "leaky": true,
       "fix": "use `close`; NICK adjusts windows point-in-time, using only actions known at t"
+    },
+    "entry_price": {
+      "doc": "The price your entry filled at. Only in `exit` rules.",
+      "known": "once the entry fills",
+      "leaky": false,
+      "fix": null
+    },
+    "bars_held": {
+      "doc": "The number of bars since your entry filled. Only in `exit` rules.",
+      "known": "once the entry fills",
+      "leaky": false,
+      "fix": null
+    },
+    "pnl": {
+      "doc": "Your profit so far, as a fraction of the entry price. Only in `exit` rules.",
+      "known": "once the entry fills",
+      "leaky": false,
+      "fix": null
     }
   },
   "datasets": {

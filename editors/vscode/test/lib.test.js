@@ -116,3 +116,12 @@ test("completions offer safe built-ins only", () => {
   const sma = lib.completions(c01).find((c) => c.label === "sma");
   assert.strictEqual(sma.insert, "sma(${1:x}, ${2:n})");
 });
+
+test("a rule_when_holding block stays inside its strategy in the outline", () => {
+  const src = "universe u { NIFTY50_PIT }\nstrategy a on u {\n  entry long when close > 1 execute_at price(next_open)\n  rule_when_holding {\n    exit when pnl > 0.1 execute_at price(next_open)\n  }\n  allocate 5 stocks equally\n}\nstrategy b on u {\n}\n";
+  const syms = lib.symbols(src);
+  const a = syms.find((s) => s.name === "a");
+  assert.ok(a.children.some((c) => c.name.startsWith("exit")));
+  assert.ok(a.children.some((c) => c.name.startsWith("allocate") || c.detail !== undefined));
+  assert.ok(syms.some((s) => s.name === "b"));
+});

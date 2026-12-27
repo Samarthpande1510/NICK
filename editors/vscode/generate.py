@@ -9,7 +9,7 @@ from pathlib import Path
 from nick.avail import ANNOTATION_NAMES
 from nick.builtins import BUILTINS, HOWS, PERIOD_MAX_BARS, STRATEGY_FUNCTIONS, Arg, Builtin, Timing
 from nick.catalog import DATASETS, MARKET_FIELDS, Environment
-from nick.checker import ALLOWABLE
+from nick.checker import ALLOWABLE, POSITION_VALUES
 
 HERE = Path(__file__).resolve().parent
 
@@ -24,6 +24,7 @@ STATEMENTS = [
     "signal",
     "entry",
     "exit",
+    "rule_when_holding",
     "allocate",
     "cost",
 ]
@@ -73,7 +74,7 @@ def grammar() -> dict[str, object]:
         + sorted(STRATEGY_FUNCTIONS)
         + ["if"]
     )
-    fields = [n for n, f in MARKET_FIELDS.items() if not f.stamp.is_never]
+    fields = [n for n, f in MARKET_FIELDS.items() if not f.stamp.is_never] + list(POSITION_VALUES)
     leaky_fields = [n for n, f in MARKET_FIELDS.items() if f.stamp.is_never]
     expr = [
         {"include": "#comment"},
@@ -329,6 +330,13 @@ def hover_data() -> dict[str, object]:
         n: {"doc": f.doc, "known": str(f.stamp), "leaky": f.stamp.is_never, "fix": f.fix}
         for n, f in MARKET_FIELDS.items()
     }
+    for n, doc in POSITION_VALUES.items():
+        fields[n] = {
+            "doc": doc[0].upper() + doc[1:] + ". Only in `exit` rules.",
+            "known": "once the entry fills",
+            "leaky": False,
+            "fix": None,
+        }
     datasets = {
         n: {
             "doc": d.doc,

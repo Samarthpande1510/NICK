@@ -42,7 +42,7 @@ Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast 
 - Comments start with `#` or `//` and run to the end of the line.
 - Whitespace, including newlines, is not significant. Every statement starts with a keyword, so a long expression may span several lines.
 - A file holds `universe` blocks and `strategy` blocks, in any number. Each strategy names the universe it trades with `on`; a strategy without a declared universe does not compile.
-- Names: `[A-Za-z_][A-Za-z0-9_]*`, excluding the reserved words `strategy universe on int float bool allow data signal entry exit when execute_at allocate stocks by equally cost and or not true false known_at long short`.
+- Names: `[A-Za-z_][A-Za-z0-9_]*`, excluding the reserved words `strategy universe on int float bool allow data signal entry exit when execute_at rule_when_holding allocate stocks by equally cost and or not true false known_at long short`.
 - Numbers: `20`, `0.5`, `1e-3`. Strings: `"W"` (used only for options).
 
 ## 3. Grammar
@@ -51,7 +51,8 @@ Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast 
 file      := (universe | strategy)*
 universe  := "universe" NAME "{" NAME "}"
 strategy  := "strategy" NAME "on" NAME "{" decl* "}"
-decl      := constant | allow | data | signal | rule | allocate | cost
+decl      := constant | allow | data | signal | rule | holding | allocate | cost
+holding   := "rule_when_holding" ["(" NAME ("," NAME)* ")"] "{" exit_rule* "}"
 constant  := ("int" | "float" | "bool") NAME "=" expr
 allow     := "allow" NAME
 data      := "data" NAME "=" NAME "." NAME ["known_at" "(" NAME ["+" INT] ")"]
@@ -78,6 +79,8 @@ arg       := expr | NAME "=" expr
 ```
 
 Comparisons do not chain; use `between(x, low, high)`. Binary operators are left-associative except `**`, which is right-associative and binds tighter than unary minus (`-2 ** 2` is `-(2 ** 2)`). `x[k]` is `x` lagged by `k` bars. `if(c, a, b)` is the conditional.
+
+**Position values.** `entry_price` (the price the entry filled at), `bars_held` (bars since the fill) and `pnl` (profit as a fraction of the entry price) exist only in `exit` rules. Using one in a signal or an entry rule is error E100. They are known from the entry's fill event; `pnl` also needs the bar's close. `rule_when_holding { ... }` groups exit rules that use them. Its optional list, such as `rule_when_holding (entry_price, bars_held)`, is checked: a value used but not listed is error E105, and one listed but not used is warning W002.
 
 Costs are charged on the traded value and add up. `cost 0.1%` is one total; named parts such as `cost brokerage 0.03%`, `cost stt 0.1% on sell` and `cost slippage 5 bps` let you set each piece, on both sides or only on buys or sells. The same part twice on the same side is error E104.
 

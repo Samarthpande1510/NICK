@@ -142,6 +142,9 @@ class Rule:
     event: ExecEvent
     event_span: Span = field(default=NOSPAN, compare=False)
     span: Span = field(default=NOSPAN, compare=False)
+    in_holding: bool = False
+    holding: tuple[str, ...] | None = None
+    holding_span: Span = field(default=NOSPAN, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -265,3 +268,10 @@ def pretty(e: Expr, parent_prec: int = 0) -> str:
         case Cond(cond=c, then=a, other=b):
             return f"if({pretty(c)}, {pretty(a)}, {pretty(b)})"
     raise TypeError(e)
+
+
+def walk(e: Expr) -> list[Expr]:
+    out = [e]
+    for c in children(e):
+        out.extend(walk(c))
+    return out

@@ -11,7 +11,9 @@ start: block*
 universe_def: "universe" NAME "{" NAME "}"
 strategy: "strategy" NAME "on" NAME "{" decl* "}"
 
-?decl: constant | allow | data | signal | rule | allocate | cost
+?decl: constant | allow | data | signal | rule | holding | allocate | cost
+holding: "rule_when_holding" [holding_names] "{" exit* "}"
+holding_names: "(" NAME ("," NAME)* ")"
 constant: TYPE NAME "=" expr
 TYPE: /(int|float|bool)\b/
 allow: "allow" NAME
@@ -62,7 +64,7 @@ arguments: argument ("," argument)*
 ?argument: expr
          | NAME "=" expr -> kwarg
 
-NAME: /(?!(strategy|universe|on|int|float|bool|allow|data|signal|entry|exit|when|execute_at|allocate|stocks|by|equally|cost|and|or|not|true|false|known_at|long|short)\b)[A-Za-z_][A-Za-z0-9_]*/
+NAME: /(?!(strategy|universe|on|int|float|bool|allow|data|signal|entry|exit|when|execute_at|rule_when_holding|allocate|stocks|by|equally|cost|and|or|not|true|false|known_at|long|short)\b)[A-Za-z_][A-Za-z0-9_]*/
 NUMBER: /\d+(\.\d+)?([eE][+-]?\d+)?/
 INT: /\d+/
 STRING: /"[^"\n]*"/

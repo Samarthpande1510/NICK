@@ -27,6 +27,12 @@ ALLOWABLE = {
 
 _INF_SHIFT = 10**6
 
+POSITION_VALUES = {
+    "entry_price": "the price your entry filled at",
+    "bars_held": "the number of bars since your entry filled",
+    "pnl": "your profit so far, as a fraction of the entry price",
+}
+
 _CAUSE = {
     Code.E002: "a value from the future",
     Code.E003: "a statistic over the whole sample, including future bars",
@@ -158,6 +164,8 @@ class _Checker:
         self.stamps: dict[str, Timed] = {}
         self.assumptions: list[str] = []
         self._report = False
+        self._rule: A.Rule | None = None
+        self._used_position: set[str] = set()
 
     def err(
         self,
@@ -190,7 +198,7 @@ class _Checker:
             if name in seen:
                 self.err(Code.E104, f"`{name}` is defined twice", span, "redefined here")
                 return False
-            if name in self.env.fields or name in BUILTINS:
+            if name in self.env.fields or name in BUILTINS or name in POSITION_VALUES:
                 self.err(
                     Code.E104,
                     f"`{name}` is a built-in name and cannot be redefined",
@@ -665,6 +673,8 @@ class _Checker:
         if i in self.data:
             _, stamp, reason = self.data[i]
             return Timed(Ty.NUM, stamp, Reason(f"`{i}`", e.span, None, reason))
+        if i in POSITION_VALUES:
+            return self.timed_position(e)
         f = self.env.fields.get(i)
         if f is not None:
             if f.stamp.is_never:
@@ -686,6 +696,37 @@ class _Checker:
             Code.E100, f"unknown name `{i}`", e.span, help=self._suggest(i, self._names_in_scope())
         )
         return Timed(Ty.NUM, ALWAYS, Reason(f"`{i}` (unknown)", e.span))
+
+    def timed_position(self, e: A.Name) -> Timed:
+        i = e.ident
+        r = self._rule
+        if r is None or not r.action.startswith("exit"):
+            where = "an entry rule" if r is not None else "a signal"
+            self.expr_err(
+                Code.E100,
+                f"`{i}` doesn't exist in {where}: it is {POSITION_VALUES[i]}, "
+                "which only exists once you own the stock",
+                e.span,
+                help="use it in an `exit` rule or inside `rule_when_holding { }`",
+            )
+            return Timed(Ty.NUM, ALWAYS, Reason(f"`{i}` (misplaced)", e.span))
+        if self._report:
+            self._used_position.add(i)
+            if r.holding is not None and i not in r.holding:
+                self.err(
+                    Code.E105,
+                    f"`{i}` is used but not listed in `rule_when_holding (...)`",
+                    e.span,
+                    help=f"add `{i}` to the list after `rule_when_holding`",
+                )
+        fills = [x.event for x in self.s.of_type(A.Rule) if x.action.startswith("enter")]
+        stamp = max((Avail.at(0, ev.stamp.phase) for ev in fills), default=ALWAYS)
+        text = f"`{i}` is known once the entry fills"
+        if i == "pnl":
+            close = Avail.at(0, Phase.CLOSE)
+            if close > stamp:
+                stamp, text = close, "`pnl` uses the close of each bar"
+        return Timed(Ty.NUM, stamp, Reason(f"{text} ({stamp})", e.span))
 
     def timed_lag(self, e: A.Lag) -> Timed:
         t = self.timed(e.expr)
@@ -879,7 +920,9 @@ class _Checker:
         infos: list[RuleInfo] = []
         mstamp, mreason = self.membership
         for r in self.s.of_type(A.Rule):
+            self._rule = r
             t = self.timed(r.cond)
+            self._rule = None
             self.expect(t, Ty.BOOL, r.cond.span, "a rule's condition")
             stamp, reason = t.stamp, t.reason
             if mstamp > stamp:
@@ -889,7 +932,37 @@ class _Checker:
             self.decide(stamp, reason, r.event, r.cond, f"{r.action.replace('_', ' ')} rule", lead)
         for z in self.s.of_type(A.Size):
             self.check_size(z, infos)
+        self.check_holding_lists()
         return infos
+
+    def check_holding_lists(self) -> None:
+        seen: set[A.Span] = set()
+        for r in self.s.of_type(A.Rule):
+            if r.holding is None or r.holding_span in seen:
+                continue
+            seen.add(r.holding_span)
+            block = [x for x in self.s.of_type(A.Rule) if x.holding_span == r.holding_span]
+            used: set[str] = set()
+            for x in block:
+                used |= {n.ident for n in A.walk(x.cond) if isinstance(n, A.Name)}
+            for name in r.holding:
+                if name not in POSITION_VALUES:
+                    self.err(
+                        Code.E100,
+                        f"`{name}` is not a position value",
+                        r.holding_span,
+                        help="the list may hold " + ", ".join(POSITION_VALUES),
+                    )
+                elif name not in used:
+                    self.diags.add(
+                        Diagnostic(
+                            Code.W002,
+                            f"`{name}` is listed in `rule_when_holding` but never used",
+                            r.holding_span,
+                            help=f"remove `{name}` from the list",
+                            severity=Severity.WARNING,
+                        )
+                    )
 
     def decide(
         self,

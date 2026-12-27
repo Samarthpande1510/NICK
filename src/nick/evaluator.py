@@ -167,6 +167,10 @@ class Evaluator:
             return self.p.fields["close"][t] / self._adj_factor[t]
         if i in self.p.fields:
             return self.p.fields[i][t].astype(np.float64)
+        if i in ("entry_price", "bars_held", "pnl"):
+            raise EvalError(
+                f"`{i}` depends on open positions; only the backtest engine tracks them"
+            )
         raise EvalError(f"unknown name {i}")
 
     def _adjustment_factors(self) -> FloatArr:

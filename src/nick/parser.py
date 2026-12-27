@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from functools import cache
 from importlib.resources import files
 from typing import Any
@@ -176,6 +177,14 @@ class _ToAst(Transformer[Token, A.Program]):
         side, cond, ex = c[0], c[1], c[2]
         action = f"exit_{side}" if side is not None else "exit"
         return A.Rule(action, cond, ex.event, ex.span, _span_meta(meta))
+
+    def holding_names(self, meta: Any, c: list[Token]) -> tuple[str, ...]:
+        return tuple(str(x) for x in c)
+
+    def holding(self, meta: Any, c: list[Any]) -> list[A.Decl]:
+        names, rules = c[0], c[1:]
+        span = _span_meta(meta)
+        return [replace(r, in_holding=True, holding=names, holding_span=span) for r in rules]
 
     def rule(self, meta: Any, c: list[Any]) -> A.Decl:
         r: A.Decl = c[0]

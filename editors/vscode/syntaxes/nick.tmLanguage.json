@@ -157,7 +157,7 @@
           "name": "entity.name.variable.data.nick"
         }
       },
-      "end": "(?=\\}|\\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|allocate|cost)\\b)",
+      "end": "(?=\\}|\\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding|allocate|cost)\\b)",
       "patterns": [
         {
           "include": "#comment"
@@ -242,7 +242,7 @@
           "name": "storage.type.nick"
         },
         {
-          "match": "\\b(allocate|strategy|universe|signal|allow|entry|float|bool|cost|data|exit|int|on)\\b",
+          "match": "\\b(rule_when_holding|allocate|strategy|universe|signal|allow|entry|float|bool|cost|data|exit|int|on)\\b",
           "name": "keyword.control.statement.nick"
         },
         {
@@ -282,7 +282,7 @@
           "name": "variable.language.field.leaky.nick"
         },
         {
-          "match": "\\b(volume|close|high|open|vwap|low)\\b",
+          "match": "\\b(entry_price|bars_held|volume|close|high|open|vwap|low|pnl)\\b",
           "name": "variable.language.field.nick"
         }
       ]
