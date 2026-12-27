@@ -147,3 +147,5 @@ history much less.
   Backtrader fills an order at the close only when another day follows. Its strategies also start before every
   indicator is ready, as NICK's do.
 - **27 December 2026.** Test 5 added, after tests 1 to 4 and before running any of it.
+- **27 December 2026, test 5.** The script was tried on made-up prices first, with no change to the plan. After the run, one
+  comparison was added that was not planned: buying every index member and holding it.

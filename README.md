@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="editors/vscode/icons/nick.svg" alt="NICK" width="72">
+<img src="docs/assets/eye.jpg" alt="An eye with a star reflected in it" width="100%">
+<br><br>
+<img src="docs/assets/logo.png" alt="The NICK logo, a black swan and a white swan on a disc" width="190">
 
 # NICK
 
@@ -39,6 +41,15 @@ This is called **look-ahead bias**. In NICK it's a compile error. ([The script](
 | In VS Code, as you type | `nk explain`: when is everything known? |
 | :---: | :---: |
 | <img src="docs/assets/vscode.png" alt="A look-ahead error underlined in VS Code"> | <img src="docs/assets/explain.png" alt="nk explain lists when each signal is known and when each rule trades"> |
+
+<div align="center">
+<br>
+<img src="docs/assets/city.jpg" alt="Someone walking between towers at night towards a star" width="100%">
+<br><br>
+
+**Every trade walks into a day you can't see yet. NICK makes sure your backtest does too.**
+
+</div>
 
 ## ✨ Why NICK?
 
@@ -144,6 +155,9 @@ code --install-extension nick.vsix
 | 4,106 random strategies that NICK accepted, attacked by changing the future | **0 leaks found** |
 | 9 strategies, also written for vectorbt and Backtrader | **the same trades in all three** |
 
+**On real NIFTY 50 prices**, a breakout strategy that loses 1.2% a year "makes" 65.9% a year if you forget one shift. We
+tried the same mistake in 8 strategies: 5 looked better than they are, and 3 looked worse.
+
 On those same 25 mistakes, vectorbt gave no warning. It doesn't promise to, so you wouldn't know.
 
 [All results and their limits](benchmarks/README.md) · [The proof](docs/soundness.md)
@@ -167,9 +181,9 @@ the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus)
 
 - [x] Language, checker, backtester
 - [x] NIFTY 50 history with prices from the exchange
+- [x] How much look-ahead changes results on real data
 - [ ] `pip install`
 - [ ] VS Code Marketplace
-- [ ] How much does look-ahead inflate results on real data?
 - [ ] More markets
 
 ## 🤝 Contributing

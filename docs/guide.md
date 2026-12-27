@@ -132,7 +132,7 @@ Prices come from NSE's daily files, and splits and dividends from Yahoo Finance.
 
 ## Status
 
-Done: language, type checker, reference evaluator, leak oracle, data loader, backtest engine, prices from NSE's own files. Next: packaging, and measuring leaks on real data.
+Done: language, type checker, reference evaluator, leak oracle, data loader, backtest engine, prices from NSE's own files. Next: packaging.
 
 ## References
 
