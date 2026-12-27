@@ -16,15 +16,15 @@ const KEYWORDS = {
     LANG.allow.join(", ") + ".",
   data: "Outside data: `data eps = fundamentals.eps known_at(report_date + 1)`.",
   signal: "A named series. May use its own past (`s[1]`), never its present or future.",
-  entry: "Open a position: `entry long|short when <condition> execute_at <event>`.",
-  exit: "Close a position: `exit [long|short] when <condition> execute_at <event>`. Plain `exit` closes both.",
+  entry: "Open a position: `entry long|short when <condition> execute_at price(<event>)`.",
+  exit: "Close a position: `exit [long|short] when <condition> execute_at price(<event>)`. Plain `exit` closes both.",
   allocate: "How the money is split: `allocate 10 stocks equally` or `allocate 10 stocks by inverse_volatility(volatility)`.",
   stocks: "`allocate n stocks ...`: hold at most n stocks at a time.",
   by: "`allocate n stocks by inverse_volatility(volatility)`: calmer stocks get more money.",
   equally: "`allocate n stocks equally`: the same money in each stock.",
   cost: "Cost per trade: `cost 0.1%` or `cost 10 bps`.",
   when: "Starts the condition of a rule.",
-  execute_at: "`execute_at <event>`: when the rule trades. The condition may use only values known strictly before it.",
+  execute_at: "`execute_at price(<event>)`: when the rule trades. The condition may use only values known strictly before it.",
   long: "Buy, expecting the price to rise.",
   short: "Sell short, expecting the price to fall.",
 };
@@ -169,7 +169,7 @@ function flatSymbols(text) {
       case "entry":
       case "exit": {
         const side = (b.match(/^(?:entry|exit)\s+(long|short)/) || [])[1] || null;
-        const ev = (b.match(/execute_at\s+(\w+)/) || [])[1] || "?";
+        const ev = (b.match(/execute_at\s+price\s*\(\s*(\w+)/) || [])[1] || "?";
         const cond = (b.match(/when\s+([\s\S]*?)\s+execute_at\b/) || [])[1] || "";
         const name = side ? `${st.keyword} ${side} at ${ev}` : `exit at ${ev}`;
         out.push(sym(name, "event", oneLine(cond), 0, st.keyword.length));
@@ -207,8 +207,8 @@ function hover(word, text, before = "") {
       "NICK checks the claim (error E005 if it is too early). `@close[1]` means one bar earlier.",
     ]);
   }
-  if (/execute_at\s*$/.test(before) && EVENTS[word]) {
-    return md([`**execute_at ${word}**: trades at ${EVENTS[word]}`,
+  if (/execute_at\s+price\s*\(\s*$/.test(before) && EVENTS[word]) {
+    return md([`**execute_at price(${word})**: trades at ${EVENTS[word]}`,
       "The condition may use only values known strictly before this moment."]);
   }
   const f = LANG.functions[word];
@@ -293,7 +293,7 @@ function completions(text) {
   for (const name of Object.keys(LANG.universes)) {
     items.push({ label: name, kind: "field", detail: "catalog universe", doc: LANG.universes[name].doc, insert: name });
   }
-  for (const k of [...LANG.statements, "on", "when", "execute_at", "next_open", "next_close"]) {
+  for (const k of [...LANG.statements, "on", "when", "execute_at", "price", "next_open", "next_close"]) {
     items.push({ label: k, kind: "keyword", detail: "", doc: KEYWORDS[k] || EVENTS[k] || "", insert: k });
   }
   return items;

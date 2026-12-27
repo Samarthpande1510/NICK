@@ -3,7 +3,7 @@
 universe nifty { NIFTY50_PIT }
 
 strategy open_at_open on nifty {
-    entry long when open > close[1] * 1.01 execute_at open
+    entry long when open > close[1] * 1.01 execute_at price(open)
     allocate 10 stocks equally
     cost 0.1%
 }

@@ -3,7 +3,7 @@
 universe nifty { NIFTY50_PIT }
 
 strategy future_then_lag on nifty {
-    entry long when future(close, 1)[1] > sma(close, 20) execute_at next_open
+    entry long when future(close, 1)[1] > sma(close, 20) execute_at price(next_open)
     allocate 10 stocks equally
     cost 0.1%
 }

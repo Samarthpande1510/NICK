@@ -260,6 +260,7 @@ _READABLE = {
     "PLUS": "+",
     "MINUS": "-",
     "EXECUTE_AT": "`execute_at ...`",
+    "PRICE": "`price(...)` with an execution event: open, close, next_open or next_close",
     "WHEN": "`when`",
     "LBRACE": "{",
     "RBRACE": "}",
@@ -309,6 +310,18 @@ def parse(source: str) -> A.Program:
             lines = source.splitlines() or [""]
             span = A.Span(len(lines), len(lines[-1]) + 1, len(lines), len(lines[-1]) + 2)
             msg = "unexpected end of file"
+        elif str(tok) in ("next_open", "next_close", "open", "close") and "PRICE" in (
+            e.expected or ()
+        ):
+            raise ParseError(
+                Diagnostic(
+                    Code.E106,
+                    "a trade time is now written `price(...)`",
+                    _span_tok(tok),
+                    "here",
+                    help=f"write `execute_at price({tok})`",
+                )
+            ) from None
         elif str(tok) == "execute":
             raise ParseError(
                 Diagnostic(
@@ -316,7 +329,7 @@ def parse(source: str) -> A.Program:
                     "`execute at` is now written `execute_at`",
                     _span_tok(tok),
                     "here",
-                    help="write `execute_at next_open` (one word, joined by _)",
+                    help="write `execute_at price(next_open)` (one word, joined by _)",
                 )
             ) from None
         else:

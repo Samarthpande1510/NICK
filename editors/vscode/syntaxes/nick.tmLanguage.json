@@ -222,12 +222,15 @@
       }
     },
     "execute": {
-      "match": "\\b(execute_at)\\s+(next_close|next_open|close|open)\\b",
+      "match": "\\b(execute_at)\\s+(price)\\s*\\(\\s*(next_close|next_open|close|open)\\b",
       "captures": {
         "1": {
           "name": "keyword.control.rule.nick"
         },
         "2": {
+          "name": "keyword.control.rule.nick"
+        },
+        "3": {
           "name": "constant.language.event.nick"
         }
       }

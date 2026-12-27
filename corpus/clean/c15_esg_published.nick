@@ -4,7 +4,7 @@ universe nifty { NIFTY50_PIT }
 
 strategy esg_published on nifty {
     data esg = esg.score known_at(publish_date + 1)
-    entry long when rank(esg) > 0.7 and close > sma(close, 50) execute_at next_open
+    entry long when rank(esg) > 0.7 and close > sma(close, 50) execute_at price(next_open)
     allocate 10 stocks equally
     cost 0.1%
 }

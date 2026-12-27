@@ -17,8 +17,8 @@ strategy sma_cross on nifty {
     signal slow_ma    @close = sma(close, slow)
     signal volatility @close = rolling_std(returns(close, 1), 20)
 
-    entry long when crosses_above(fast_ma, slow_ma) execute_at next_open
-    exit       when crosses_below(fast_ma, slow_ma) execute_at next_open
+    entry long when crosses_above(fast_ma, slow_ma) execute_at price(next_open)
+    exit       when crosses_below(fast_ma, slow_ma) execute_at price(next_open)
 
     allocate 10 stocks by inverse_volatility(volatility)
     cost 0.1%
@@ -58,7 +58,7 @@ data      := "data" NAME "=" NAME "." NAME ["known_at" "(" NAME ["+" INT] ")"]
 signal    := "signal" NAME ["@" EVENTNAME ["[" INT "]"]] "=" expr
 rule      := "entry" ("long" | "short") "when" expr execute
            | "exit" ["long" | "short"] "when" expr execute
-execute   := "execute_at" ("open" | "close" | "next_open" | "next_close")
+execute   := "execute_at" "price" "(" ("open" | "close" | "next_open" | "next_close") ")"
 allocate  := "allocate" expr "stocks" ("by" expr | "equally")
 cost      := "cost" [NAME] NUMBER ("%" | "bps") ["on" ("buy" | "sell")]
 

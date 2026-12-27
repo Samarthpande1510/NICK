@@ -4,8 +4,8 @@ universe nifty { NIFTY50_PIT }
 
 strategy same_bar_close on nifty {
     signal s = close > sma(close, 20)
-    entry long when s execute_at close
-    exit when not s execute_at close
+    entry long when s execute_at price(close)
+    exit when not s execute_at price(close)
     allocate 10 stocks equally
     cost 0.1%
 }

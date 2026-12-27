@@ -4,7 +4,7 @@ universe nifty { NIFTY50_PIT }
 
 strategy centered_then_lagged on nifty {
     signal trend = sma(close, 21, center = true)[10]
-    entry long when close > trend execute_at next_open
+    entry long when close > trend execute_at price(next_open)
     allocate 10 stocks equally
     cost 0.1%
 }

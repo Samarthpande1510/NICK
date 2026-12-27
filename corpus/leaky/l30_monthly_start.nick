@@ -2,7 +2,7 @@
 universe nifty { NIFTY50_PIT }
 
 strategy monthly_start on nifty {
-    entry long when resample(volume, "M", "sum", align = "start") > sma(volume, 60) * 20 execute_at next_open
+    entry long when resample(volume, "M", "sum", align = "start") > sma(volume, 60) * 20 execute_at price(next_open)
     allocate 10 stocks equally
     cost 0.1%
 }

@@ -202,10 +202,11 @@ def grammar() -> dict[str, object]:
                 },
             },
             "execute": {
-                "match": r"\b(execute_at)\s+(" + words(EVENTS) + r")\b",
+                "match": r"\b(execute_at)\s+(price)\s*\(\s*(" + words(EVENTS) + r")\b",
                 "captures": {
                     "1": {"name": "keyword.control.rule.nick"},
-                    "2": {"name": "constant.language.event.nick"},
+                    "2": {"name": "keyword.control.rule.nick"},
+                    "3": {"name": "constant.language.event.nick"},
                 },
             },
             "keyword": {

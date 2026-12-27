@@ -3,7 +3,7 @@ universe nifty { NIFTY50_PIT }
 
 strategy future_function on nifty {
     signal tomorrow_up = future(close, 1) > close
-    entry long when tomorrow_up execute_at next_open
+    entry long when tomorrow_up execute_at price(next_open)
     allocate 10 stocks equally
     cost 0.1%
 }

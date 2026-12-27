@@ -54,7 +54,7 @@ test("c01 colours every kind of word", async () => {
 });
 
 test("events after execute_at are events, not fields", async () => {
-  const t = await tokenize("entry long when open > close[1] execute_at close\nexit when x execute_at open");
+  const t = await tokenize("entry long when open > close[1] execute_at price(close)\nexit when x execute_at price(open)");
   const last = t.filter((x) => x.text === "close").pop();
   assert.ok(last.scopes.join(" ").includes("constant.language.event.nick"));
   assert.ok(t.find((x) => x.text === "open").scopes.join(" ").includes("variable.language.field.nick"));
@@ -62,7 +62,7 @@ test("events after execute_at are events, not fields", async () => {
 });
 
 test("leaky built-ins and adj_close are marked", async () => {
-  const t = await tokenize("entry long when zscore(close) > future(close, 1) and adj_close > bfill(volume) execute_at next_open");
+  const t = await tokenize("entry long when zscore(close) > future(close, 1) and adj_close > bfill(volume) execute_at price(next_open)");
   for (const w of ["zscore", "future", "bfill"]) {
     assert.ok(scopeOf(t, w).includes("support.function.builtin.leaky.nick"), w);
   }

@@ -946,7 +946,7 @@ class _Checker:
     def _fix_for(self, code: Code, root: Reason, event: ExecEvent, stamp: Avail) -> str | None:
         if code is Code.E001:
             later = [e.keyword for e in ExecEvent if stamp < e.stamp]
-            alt = f"execute_at {later[0]}" if later else None
+            alt = f"execute_at price({later[0]})" if later else None
             return (
                 f"{alt}, or lag the signal by one bar with [1]"
                 if alt

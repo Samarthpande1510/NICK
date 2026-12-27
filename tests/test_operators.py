@@ -10,8 +10,8 @@ from nick.parser import parse_one
 
 PRE = "universe u { NIFTY50_PIT }\nstrategy t on u {\n"
 RULES = (
-    "entry long when s > 0 execute_at next_open\n"
-    "exit when s < 0 execute_at next_open\n"
+    "entry long when s > 0 execute_at price(next_open)\n"
+    "exit when s < 0 execute_at price(next_open)\n"
     "allocate 2 stocks equally\n}\n"
 )
 
