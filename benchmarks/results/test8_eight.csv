@@ -1,0 +1,9 @@
+strategy,nick_seconds,weir_seconds
+sma_cross,0.5365,1.0027
+zscore,0.7095,1.0371
+top_momentum,0.6002,1.1266
+rsi,0.6024,1.0625
+breakout_10_days,0.8854,1.0768
+stop_loss,1.3843,1.0730
+short_the_high,0.6263,1.2152
+calm_stocks,1.0338,0.9971

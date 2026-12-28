@@ -1,0 +1,9 @@
+strategy,nick_trades,weir_trades,different,only_in_weir
+sma_cross,135,135,0,0
+zscore,169,169,0,0
+top_momentum,89,89,0,0
+rsi,55,55,0,0
+breakout_10_days,186,186,0,0
+stop_loss,325,325,0,0
+short_the_high,138,138,0,0
+calm_stocks,372,372,0,0

@@ -116,6 +116,52 @@ chosen by `best by momentum(close, 20)[1]`.
 result worse. What we expect: mistakes that read the next days' prices inflate results a lot, and averages over the whole
 history much less.
 
+## Test 6: do the other languages that refuse look-ahead catch the same mistakes?
+
+Written on 28 December 2026 and committed before sigc or weir was built or run here. Already known at this point: both
+projects' documentation and parts of their source were read, because their syntax had to be learned. So we have an idea
+of the answers, and the rules below are there to keep us from bending the comparison.
+
+**Tools.** The newest commit of each on 28 December 2026, built from source, default settings:
+
+- [sigc](https://github.com/esploro-group/sigc) b707ae6d5c84de748bdfb0375c470b7ff10d19f7
+- [weir](https://github.com/Dodaflop1/weir) 78b0142bf783d36b3f7116a8399e024eb252a15d (0.9.0; PyPI has 0.8.1)
+
+**Part A, the 25 outside mistakes of test 1.** Each one is written in both languages, with the mistake and fixed, starting
+from the pandas version and not from the NICK version.
+
+1. We write it the way that language's own documentation does it. If there are several ways, we use the one that gives
+   the tool the best chance. If the language lets you say what a data column is (adjusted, restated, when it was
+   published), the version with the mistake says it truthfully.
+2. If there is no word for the operation, we try the obvious names once and keep the error. "Unknown function" is not a catch.
+3. Each one gets exactly one of these results:
+   - **caught**: refused before running, with an error about look-ahead or about when data is known. If the message is
+     about something else, it doesn't count.
+   - **warned**: it runs, and a warning names this mistake.
+   - **can't happen**: the language has the feature, but only in its safe form, so the mistake has no way in. This is a
+     good result, and is not counted as a miss.
+   - **can't be written**: the language doesn't have the feature. Counted separately, neither for nor against it.
+   - **missed**: it runs without a word.
+   - **missed, in the data**: it runs without a word, and the mistake is inside a file that the language has no way to
+     describe. Listed apart from the other misses.
+4. A **missed** result needs evidence: the tool is run twice, with prices that differ only after some day, and something
+   it decided on or before that day changes. When the mistake is the price the trade fills at, the evidence is the fill.
+   Without evidence it is reported as "not shown".
+5. The fixed version must be accepted. If it is refused, that is a wrong rejection and is listed by name.
+
+**Part B, what NICK can't do.** The 10 mistakes that can't be written in NICK and the 3 that NICK doesn't see, tried in
+both languages with the same results as above. This is where the others can do better than NICK.
+
+**Part C, their examples in NICK.** Every example of look-ahead in the two repositories' own documentation of their
+errors: sigc's `examples/leaky`, and weir's pages for W0101 to W0107, W0213, W0214, W0220, W0901 and W0907. Each is written in
+NICK and gets the same results. This is a test on examples that we didn't choose.
+
+**Pass:** none, this is a measurement. Every result is listed, and so is everything another tool does better.
+
+**Limits.** The same author wrote NICK and these versions, and knows NICK much better than the other two. Both projects
+change every week, so the results only hold for these commits. Before the paper is sent anywhere, their authors should be
+asked to check their column.
+
 ## Test 7: does our data rebuild a real index?
 
 Written on 28 December 2026, before our data was compared with any value of this index. Already seen: the index's own levels
@@ -160,6 +206,34 @@ With dividends: the gap to the factsheet's 5-year return is at most 0.25 points 
 **Where the gap comes from.** Every day that differs by more than 0.05 points is listed with its cause, or as unexplained. If
 the cause is an error in our data, the result before the fix is the main one, and the result after it is given next to it.
 
+## Test 8: NICK against weir, head to head
+
+Written on 28 December 2026 and committed before any of it was run. Known already: the results of test 6, both languages'
+documentation, and NICK's own speed in test 4. The aim is to find where each tool is better. Whatever comes out is reported, also
+where NICK loses. weir is the same commit as in test 6, with its Rust engine. NICK is the commit that this plan is in.
+
+**A. When a trade may happen.** 6 kinds of data (today's open, high, low, close and volume, and yesterday's close), 4 moments to
+trade (today's open, today's close, the next open, the next close), entry and exit: 48 combinations. The right answer follows from
+the calendar: a trade is fine when its data is known strictly before it. For each tool we count the honest ones that can be written and
+are accepted without a warning, the honest ones that can't, and the cheating ones that are accepted, warned about, refused or impossible to
+write. NICK was designed around these moments, so this part suits it, and the write-up must say so.
+
+**B. Random rules.** 5,000 random rules from a new generator, fixed seed 2028, made only from things both languages have: prices,
+volume, shifts back and forward, arithmetic, comparisons, and/or/not, trailing and centred windows, running and whole-history statistics,
+and back-fill. All trade at the next open. In weir every input is declared as a plain ratio, so its checks on units, which NICK doesn't have, can't
+count against it. The truth comes from a third program that uses neither tool: it computes the rule in numpy, changes everything after
+a day, and sees whether that day's answer changes. For each tool: leaking rules that it accepts, and rules it refuses although
+no leak was found. Finding no leak is not proof that there is none, so the second number is an upper limit. An error that is not about look-ahead is counted apart.
+
+**C. The same trades.** The 8 strategies of test 3 that trade at the next open, with room for all 10 stocks, so that
+choosing stocks can't matter. We compare stock, side, days and prices. Share counts are not compared, because weir gives each stock
+its own money. The three that need something else in weir are written with its own features.
+
+**D. Speed.** One core, median of 7 runs, prices already in memory. Checking: 10, 100 and 1,000 signals that build on each other. Backtesting: two
+averages crossing, 10, 50, 200 and 500 stocks over 1, 5 and 15 years.
+
+**Pass:** none, this is a measurement. "NICK is better" may only be said of a part where these numbers show it.
+
 ## Limits we already know
 
 - The same person chose the examples and wrote the NICK versions. A second reader should check the labels before the
@@ -203,6 +277,17 @@ the cause is an error in our data, the result before the fix is the main one, an
   money lines go in an `assume` block. The strategies here were rewritten with `best by 1` (every stock ties, so the
   choice is by name, as before) and `cash earns 0%`. Tests 1 and 3 were run again and every number is the same. For test
   5, 13 of the runs were repeated with the old and the new version and gave the same final value to the last digit.
+- **28 December 2026.** Test 6 added, before building or running sigc or weir.
+- **28 December 2026, test 6, while writing the versions.** Three things the rules left open. "Can't happen" means that the
+  attempts are refused and the fixed version can be written. A version that takes several attempts is caught if one of them gets a look-ahead
+  error. For the 3 mistakes that NICK doesn't see, there is no evidence to look for, because they are made before the strategy is written.
+- **28 December 2026, test 6, after the first run.** `filled_at_the_signal_close` in sigc first came out as "not shown". Our
+  own copy of its calculation left the first 19 days empty, but sigc averages the days there are. With that corrected the two agree to
+  the last digit, and the result is "missed". Two attempts were also reworded: one for weir had the word
+  "lookahead" in it, so the script took the reply for a look-ahead error, and one gave an unrelated warning about weights.
+- **28 December 2026, test 6.** Two checks were added that were not planned: every fixed version is run again with all later prices
+  changed, and the 4 mistakes in the data are given to weir without saying what the data is.
+- **28 December 2026.** Test 8 added, before running any of it. (Test 7 is the check against an NSE index.)
 - **28 December 2026.** Test 7 added, before any comparison. It was called test 6 in that commit (a284d1f), but another test
   already had that number.
 - **28 December 2026, test 7, after the first run.** It passed. Two more runs were added to find where the gap comes from:
@@ -215,3 +300,16 @@ the cause is an error in our data, the result before the fix is the main one, an
   changed, and its SHA-256 is now d0f7efdd92d8b1fbf8febe4edb9cfd2c2909cbcc57b244d281c2625d9a35d463. Test 5 is run again with
   the same script and settings and both results are reported. The ones before this change stay in
   `results/test5_real_old_dates.csv`. This is now the frozen dataset for the paper.
+- **28 December 2026, test 8, random rules, after trying 200 and 400 of them.** The third program first compared only the
+  final yes or no, so a rule whose two sides are far apart hid its leak. It now compares the numbers on both sides of every comparison.
+  Its market also had no missing prices, so a back-fill never had anything to fill; now 5% are missing. It
+  makes 12 tries for each rule. The rules themselves did not change.
+- **28 December 2026, test 8, same trades.** Our weir versions that track a position by hand could buy again on the day of a sale,
+  which gave 20 differences. That was our mistake, not weir's, and is fixed.
+- **28 December 2026, test 8, speed.** In the planned run NICK's backtests were up to 17 times slower than weir's, and about 2 times
+  slower on the largest markets. NICK's engine was then made faster and the test was run again, so the newer numbers are for a later commit than the
+  plan says. Both are kept (`test8_speed_before.csv`). `tests/test_bulk.py` checks that the fast way gives exactly the
+  reference evaluator's numbers. Before the change was kept, about 1,000 random strategies and all clean corpus files were backtested with the old
+  and the new engine, and every trade and every day's value was identical. Test 3 was run again too, with no difference.
+- **28 December 2026, test 8, speed.** The plan times one strategy. Because the engine was changed while looking at
+  that strategy, all 8 strategies of part C were timed as well, on 200 stocks over 15 years (median of 5).

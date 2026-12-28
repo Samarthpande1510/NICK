@@ -1,4 +1,4 @@
-"""Slow reference evaluator. Ground truth for the oracle and the engine."""
+"""Reference evaluator, day by day. Ground truth for the oracle and the engine."""
 
 from __future__ import annotations
 
@@ -11,11 +11,21 @@ import numpy as np
 
 from nick import ast as A
 from nick.builtins import PERIOD_MAX_BARS
+from nick.bulk import Bulk
 from nick.catalog import Environment, Role
 from nick.panel import Filing, FloatArr, Panel, month_id, week_id
 from nick.units import NAMES, PLAIN, Unit, Units
 
 Vec = FloatArr
+
+POINTWISE: dict[str, Callable[[Vec], Vec]] = {
+    "magnitude": np.abs,
+    "inverse_volatility": lambda v: np.where(v > 0, 1.0 / np.where(v > 0, v, 1.0), math.nan),
+    "log": lambda v: np.log(np.where(v > 0, v, math.nan)),
+    "exp": np.exp,
+    "sqrt": lambda v: np.sqrt(np.where(v >= 0, v, math.nan)),
+    "sign": np.sign,
+}
 
 
 @dataclass
@@ -29,7 +39,15 @@ class EvalError(Exception):
 
 
 class Evaluator:
-    def __init__(self, strategy: A.Strategy, panel: Panel, env: Environment | None = None) -> None:
+    """`fast` works out what it can for all days at once. The numbers are the same."""
+
+    def __init__(
+        self,
+        strategy: A.Strategy,
+        panel: Panel,
+        env: Environment | None = None,
+        fast: bool = False,
+    ) -> None:
         self.s = strategy
         self.p = panel
         self.env = env or Environment()
@@ -54,6 +72,7 @@ class Evaluator:
         self._data_cache: dict[str, FloatArr] = {}
         self._series: dict[tuple[object, ...], list[Vec]] = {}
         self.position: dict[int, dict[str, Vec]] | None = None
+        self._bulk = Bulk(self) if fast else None
 
     def _const(self, e: A.Expr) -> float:
         match e:
@@ -128,11 +147,15 @@ class Evaluator:
     def _in_todays_shares(self, e: A.Expr, t: int, today: int, unit: Unit) -> Vec:
         if isinstance(e, A.Name) and e.ident in self.p.fields:
             return self._raw(e.ident, t) * (self._scale(unit, t) / self._scale(unit, today))
-        self._today = None
-        try:
-            v = self._at_bar(e, t)
-        finally:
-            self._today = today
+        table = self._bulk.table(e) if self._bulk is not None else None
+        if table is not None:
+            v = table[t]
+        else:
+            self._today = None
+            try:
+                v = self._at_bar(e, t)
+            finally:
+                self._today = today
         return v if unit == PLAIN else v / self._scale(unit, today)
 
     def _scale(self, unit: Unit, t: int) -> Vec:
@@ -317,19 +340,9 @@ class Evaluator:
                 return -(n - 1 - h), h
             return -(n - 1), 0
 
-        pointwise1: dict[str, Callable[[Vec], Vec]] = {
-            "magnitude": np.abs,
-            "inverse_volatility": lambda v: np.where(
-                v > 0, 1.0 / np.where(v > 0, v, 1.0), math.nan
-            ),
-            "log": lambda v: np.log(np.where(v > 0, v, math.nan)),
-            "exp": np.exp,
-            "sqrt": lambda v: np.sqrt(np.where(v >= 0, v, math.nan)),
-            "sign": np.sign,
-        }
         with np.errstate(all="ignore"):
-            if fn in pointwise1:
-                return pointwise1[fn](self._at_bar(args[0], t))
+            if fn in POINTWISE:
+                return POINTWISE[fn](self._at_bar(args[0], t))
             if fn in ("min", "max"):
                 a, b = self._at_bar(args[0], t), self._at_bar(args[1], t)
                 return np.minimum(a, b) if fn == "min" else np.maximum(a, b)

@@ -1,0 +1,15 @@
+name,result,said,evidence,fixed,fixed_leaks,note
+sigc future_return,caught,look-ahead: E002 enter long rule depends on a value from the future,,accepted,,
+sigc lead_peek,caught,look-ahead: E002 enter long rule depends on a value from the future,,accepted,,
+weir W0101 negative lag,caught,look-ahead: E002 enter long rule depends on a value from the future,,accepted,,
+weir W0102 whole-sample mean,caught,"look-ahead: E003 enter long rule depends on a statistic over the whole sample, including future bars",,accepted,,
+weir W0103 back-fill,caught,look-ahead: E010 enter long rule depends on a gap filled from a later value,,accepted,,
+weir W0104 centred window,caught,look-ahead: E004 enter long rule depends on a centered window that reads future bars,,accepted,,
+weir W0105 next row's date,can't be written,E100 unknown function `day`; E100 unknown name `date`,,,,no dates in the language
+weir W0106 exit at the close it reads,caught,look-ahead: E001 exit rule uses a value that is not known until close of t,,accepted,,
+weir W0107 will_delist,can't be written,E100 unknown function `will_delist`,,,,no such function
+weir W0213 unfinished day in an average,can't happen,"E106 aggregation must be one of first, last, max, mean, min, sum",,accepted,,"written with weeks, because NICK has no intraday prices; a week is visible only once it has closed"
+weir W0214 fixed level on adjusted prices,caught,look-ahead: E006 enter long rule depends on data that is not point-in-time,,accepted,,
+weir W0220 restated earnings,caught,look-ahead: E006 enter long rule depends on data that is not point-in-time,,accepted,,
+weir W0901 today's members,caught,"look-ahead: E008 universe `NIFTY50` is today's member list, which is not known in the past",,accepted,,
+weir W0907 filled at the close it reads,caught,look-ahead: E001 enter long rule uses a value that is not known until close of t,,accepted,,

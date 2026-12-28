@@ -97,7 +97,7 @@ Both pass marks are met: under 0.1 seconds for a corpus file, and under 10 secon
 
 This is one simple strategy with 10 slots, so it is not a general ranking of the tools. Loading data is not included, and
 neither is vectorbt's first run, in which it compiles itself. The Backtrader version works out share counts in Python on
-every day, which is part of its time.
+every day, which is part of its time. NICK's engine has been made faster since, see test 8. This table was not made again.
 
 ## Test 5: how much does look-ahead change results on real prices?
 
@@ -184,6 +184,66 @@ Then test 7 found wrong dates in the member list. 16 were wrong, by 1 to 31 days
 the real ones. **The tables show this third run.** Again no difference moved by more than 0.4 points and no strategy switched
 sides. Group mean of all rows went back to no clear difference. The second results are in `results/test5_real_old_dates.csv`.
 
+## Test 6: the other languages that refuse look-ahead
+
+[sigc](https://github.com/esploro-group/sigc) and [weir](https://github.com/Dodaflop1/weir) also refuse look-ahead when a
+strategy is compiled. Both were built from their newest commit on 28 December 2026. The rules were committed before either
+was run. The code of every version is in [outside/rivals.py](outside/rivals.py).
+
+**The 25 published mistakes of test 1**
+
+| | NICK | weir | sigc |
+| --- | --- | --- | --- |
+| caught: refused, with an error about look-ahead | 25 | 19 | 7 |
+| warned | 0 | 1 | 0 |
+| can't happen: only the safe form exists | 0 | 5 | 7 |
+| can't be written: the feature is missing | 0 | 0 | 3 |
+| missed | 0 | 0 | 4 |
+| missed, in the data: the mistake is inside a file | 0 | 0 | 4 |
+| fixed versions refused | 0 of 25 | 0 of 25 | 0 of 22 |
+
+**weir let none of the 25 through without a word, so on this test it does as well as NICK.** The one that only gets a warning
+is a trade at the close that decided it. NICK's own column is not a fair win: the 25 were kept because they can be written in NICK.
+
+The 4 that sigc missed are all about the price a trade fills at. A sigc backtest holds a position from the very close its
+signal used, unless the signal is lagged by hand. Three of the 4 are trades at the open, which sigc has no word for. They were
+written by giving it the opening prices as the traded prices. If those three are counted as "can't be written", it missed 1.
+
+The 4 in the data are adjusted prices, quarter-end dates, restated results and today's index members. In sigc a file is just
+numbers. weir and NICK catch them only when they are told what the data is. With the same data described wrongly, weir
+accepted all 4 (for index members it warns only with 50 stocks or more over 3 years), and NICK can't see a wrongly described file either.
+
+**The 13 mistakes that NICK can't write (10) or can't see (3)**
+
+| | weir | sigc |
+| --- | --- | --- |
+| caught | 6 | 0 |
+| can't happen | 1 | 0 |
+| can't be written | 3 | 8 |
+| missed | 2 | 2 |
+| missed, in the data | 1 | 3 |
+
+**Their own examples in NICK.** Of the 14 look-ahead examples in the documentation of sigc and weir, NICK catches 11. One
+can't happen, and two can't be written: reading the next row's date, and asking whether a stock will be delisted.
+
+**What they do better than NICK**
+
+- weir catches 6 mistakes that NICK has no way to write: a regression or a pair ratio fitted on all the data, two-sided
+  filters, a limit order at a future price, revised economic figures, and dealings used before they were disclosed.
+- weir handles intraday prices, stops and limit orders, live trading, and events with their time of publication. NICK has only daily bars.
+- When you search for the best setting, both can report a Sharpe ratio corrected for the number of tries. weir also reports
+  the chance of overfitting. NICK has neither.
+
+**What only NICK does here**
+
+- You write the moment of each trade, open or close, and that moment is checked. A market order in weir is always
+  decided at the close and filled at the next open, so buying at today's close on what was known at the open can't be written in a weir strategy.
+- The history of the NIFTY 50's members is built in, and a strategy on today's list is refused.
+- There is a written proof for the checker. We found none in the documentation of the other two, which rely on tests.
+
+**Limits.** The same person wrote NICK and all these versions, and had read both projects' documentation before writing the
+rules. Both projects change every week. Their authors should be asked to check their column before the paper is sent anywhere.
+
 ## Test 7: does our data rebuild a real index?
 
 NSE publishes the NIFTY50 Equal Weight index: the NIFTY 50 stocks with the same money in each. We rebuilt it from our own
@@ -220,6 +280,92 @@ factsheet of 30 November 2026 (pass mark 0.25).
 All days are in `results/test7_big_days.csv`. The index values can't be shared, so only differences are in the repo. NSE's daily
 files start in 2017 for this index, so prices and dividends from 2010 to 2017 are not checked this way.
 
+## Test 8: NICK against weir, head to head
+
+weir is the closest language to NICK, so it got a longer comparison. The [plan](PROTOCOL.md) was committed before any of it was
+run. weir is version 0.9.0, commit 78b0142, with its fast Rust engine.
+
+| | NICK | weir | better |
+| --- | --- | --- | --- |
+| A. trade times that cheat: refused, or can't be written | 18 of 18 | 14 of 18, the other 4 only warn | NICK |
+| A. honest trade times accepted without a warning | 30 of 30 | 20 of 30 | NICK |
+| B. leaking random rules let through, of 2,961 | 0 | 0 | same |
+| B. random rules refused although no leak was found, of 2,039 | 247 | 499 | NICK |
+| C. the same trades, 8 strategies, 1,469 trades | all | all | same |
+| D. checking a strategy with 1,000 signals | 0.76 s | 4.95 s | NICK |
+| D. backtest, 500 stocks over 15 years | 1.05 s | 2.23 s | NICK |
+| D. backtest, 10 stocks over 15 years | 0.17 s | 0.05 s | weir |
+
+**A. When a trade may happen.** 6 kinds of data, 4 moments to trade, entry and exit: 48 combinations. NICK was designed around
+these moments, so this part suits it. In weir a market order is decided at the close and filled at the next open. Of the 30 honest combinations, 8
+get a warning and 2 can't be written. The 4 cheating ones that only warn are trades at a close that was used to decide them, and they still run.
+
+**B. Random rules.** 5,000 rules, 4,901 of them different. A third program changed the future and watched for a different
+answer. Neither language let a leak through. weir refused every rule that NICK refused, and 252 more. Most of those look forward and then back by at least as
+much, like `high[-1][3]`, which is only the past. weir refuses any look forward, which is simpler to explain, and few people would
+write such a rule. The 247 are an upper limit: a leak may be there without the third program finding it.
+
+**C. The same trades.** Stock, side, days and prices are the same for every closed trade. Share counts were not compared,
+because weir gives each stock its own money.
+
+**D. Speed.** Seconds on one core, two averages crossing, median of 7.
+
+| Stocks | Years | NICK before | NICK now | weir |
+| --- | --- | --- | --- | --- |
+| 10 | 1 | 0.051 | 0.011 | 0.027 |
+| 50 | 1 | 0.069 | 0.017 | 0.098 |
+| 200 | 1 | 0.123 | 0.033 | 0.364 |
+| 500 | 1 | 0.247 | 0.066 | 0.901 |
+| 10 | 5 | 0.267 | 0.058 | 0.036 |
+| 50 | 5 | 0.357 | 0.089 | 0.137 |
+| 200 | 5 | 0.656 | 0.172 | 0.589 |
+| 500 | 5 | 1.347 | 0.362 | 1.520 |
+| 10 | 15 | 0.829 | 0.170 | 0.051 |
+| 50 | 15 | 1.101 | 0.260 | 0.260 |
+| 200 | 15 | 2.136 | 0.533 | 0.957 |
+| 500 | 15 | 4.016 | 1.049 | 2.231 |
+
+**In the planned run NICK lost on the long backtests.** It worked out every average again on every day. Now it does all days at once, with
+exactly the same numbers. The table was made after that change, so the planned result is the "before" column.
+
+The change was made while looking at this one strategy, so all 8 strategies were timed too, on 200 stocks over 15 years (not in
+the plan, median of 5):
+
+| | NICK before | NICK now | weir |
+| --- | --- | --- | --- |
+| two averages crossing | 2.02 | 0.54 | 1.00 |
+| z-score | 2.35 | 0.71 | 1.04 |
+| momentum ranking | 1.87 | 0.60 | 1.13 |
+| RSI | 1.79 | 0.60 | 1.06 |
+| breakout, out after 10 days | 1.68 | 0.89 | 1.08 |
+| stop loss and profit target | 2.57 | 1.38 | 1.07 |
+| shorting the high | 2.37 | 0.63 | 1.22 |
+| calm stocks | 4.14 | 1.03 | 1.00 |
+
+NICK is faster on 6, about equal on 1 and slower on 1, the one whose exits depend on the price you paid. Two runs of the
+same thing differed by up to 20%, and more for the shortest times. weir also works out more figures in each run, and it can run on live and intraday prices.
+
+**What NICK should improve**
+
+- Mistakes it has no way to write yet: a regression fitted on all the data, pair ratios, two-sided filters, revised
+  economic figures, and the dates on which dealings were disclosed. weir catches all of these.
+- Stop and limit orders, intraday prices and live trading. weir has all three.
+- A Sharpe ratio corrected for the number of settings tried, and the chance of overfitting.
+- A check on units, such as comparing a price with a volume, which weir refuses.
+- Speed with few stocks over many years, and for exits that depend on the price you paid.
+
+**What the paper can say**
+
+- NICK checks the exact moment of each trade. It got all 48 combinations right. weir has no way to write some of them, and only warns about others.
+- NICK refused about half as many leak-free random rules as weir, and neither let a leak through.
+- NICK checks strategies faster, 2 to 6 times here, and is faster in most daily backtests with 200 stocks or more.
+- NICK has the NIFTY 50's member history built in and a written proof. We found no proof in weir's documentation.
+
+It can't say that NICK is better at everything, that it catches more than weir, or that it was the first such language.
+
+**Limits.** The author of NICK planned this and wrote both versions. Random rules are not what people write. Speed was measured on one
+machine. weir's author should be asked to check the weir code before the paper is sent anywhere.
+
 ## What the tests changed in NICK
 
 Test 3 and the [soundness proof](../docs/soundness.md) found four bugs. One of them was a real hole in the checker: a week
@@ -227,6 +373,8 @@ with a Saturday session could be read early. 10,000 random strategies had not fo
 weekend sessions. All four are fixed, and each has a test.
 
 Writing test 5 showed one more: `on conflict` right after a `cost` line was a syntax error. That is fixed too.
+
+Test 8 showed that NICK's long backtests were slower than weir's. The engine is now about 2 to 5 times faster, with the same results.
 
 ## Limits
 
@@ -248,6 +396,22 @@ uv pip install --python /tmp/bench/bin/python -e . vectorbt==1.2.3 backtrader==1
 taskset -c 0 /tmp/bench/bin/python benchmarks/test4_speed.py    # about 20 minutes, Linux
 /tmp/bench/bin/python benchmarks/test5_real.py data/nifty50_paper_2026-12-28_dates     # about 10 minutes on 4 cores, needs `nk data nse` and pyarrow
 python benchmarks/test7_index.py data/nifty50_paper_2026-12-28 --index data/index_cache    # downloads 2,400 small files the first time
+```
+
+Test 6 runs other people's code, so do it without network access and away from your own files. Build weir and sigc's Python
+bindings (`crates/pysigc`) from the commits in PROTOCOL.md, in one environment with pandas:
+
+```
+python benchmarks/test6_rivals.py weir benchmarks/results
+python benchmarks/test6_rivals.py sigc benchmarks/results
+python benchmarks/test6_rivals.py nick benchmarks/results       # in NICK's own environment
+```
+
+Test 8 needs weir and NICK (`src` on `PYTHONPATH`, plus lark) in one environment, with the same care:
+
+```
+python benchmarks/test8_weir.py moments benchmarks/results      # also random and trades
+taskset -c 0 python benchmarks/test8_weir.py speed benchmarks/results    # also eight
 ```
 
 ## Reference
