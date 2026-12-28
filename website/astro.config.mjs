@@ -24,7 +24,8 @@ export default defineConfig({
       title: 'NICK',
       description: 'The trading language that won’t let you cheat.',
       logo: { src: './src/assets/logo.webp', alt: '' },
-      favicon: '/favicon.svg',
+      favicon: '/favicon.png',
+      routeMiddleware: './src/title.ts',
       head: [
         {
           tag: 'meta',

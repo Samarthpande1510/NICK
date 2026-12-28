@@ -251,7 +251,7 @@ The claim NICK makes is: if `nk check` accepts a strategy, it is look-ahead free
 
 The proof on paper is in [soundness.md](soundness.md). It is about the rules, so the code is tested as well:
 
-- `tests/test_corpus.py`: 30 leaky and 23 clean strategies. The checker gives the expected verdict on all 53, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
+- `tests/test_corpus.py`: 30 leaky and 26 clean strategies. The checker gives the expected verdict on all 56, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
 - `tests/test_soundness.py`: Hypothesis generates random strategies from the whole language. Whenever the checker accepts one, the oracle perturbs all not-yet-known data and the decisions must not change.
 - `tests/test_engine.py`: every clean strategy is backtested twice, with different data from some moment on. Cash and positions at that moment must be equal.
 - `benchmarks/`: 25 look-ahead mistakes published by other people, and the same trades compared with two other tools.
