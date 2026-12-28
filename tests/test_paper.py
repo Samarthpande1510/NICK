@@ -107,6 +107,11 @@ def test_every_plan_is_what_happens_next(market, tmp_path):
             assert s["differences"] == []
             traded += len(s["plan"]["buy"]) + len(s["plan"]["sell"])
     assert traded >= 10
+    t9.publish(tmp_path, tmp_path / "public")
+    orders = (tmp_path / "public" / "orders.csv").read_text().splitlines()
+    checks = (tmp_path / "public" / "checks.csv").read_text().splitlines()
+    assert len(orders) == len(checks) + 3
+    assert all(x.split(",")[4] == "yes" for x in checks[1:])
     logs = sorted((tmp_path / "log").glob("*.json"))
     assert len((tmp_path / "hashes.txt").read_text().splitlines()) == len(logs)
     with pytest.raises(FileExistsError):

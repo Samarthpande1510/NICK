@@ -247,8 +247,10 @@ exactly the trades that a backtest shows later.
 a little slippage. They were not tuned. Each starts with a pretend Rs 10 lakh, holds up to 10 NIFTY 50 stocks and trades at the next open.
 
 **Each evening.** `test9_paper.py` downloads the day's prices, NSE's list of dividends and splits, and NSE's list of index members. It
-runs each strategy up to that day and writes down the next day's orders. A record is never changed. Each one holds the SHA-256 of
-the one before, and the hashes are published, so a changed record would show.
+runs each strategy up to that day and writes down the next day's orders. A record is never changed, and each one holds the SHA-256 of
+the one before. The public part is committed the same evening to `benchmarks/paper/record/`: `checks.csv` (did the last orders
+happen, and what each strategy is worth) and `orders.csv` (what it will buy and sell next, and the record's SHA-256). The full record has NSE's
+prices in it, so it stays private.
 
 **Time.** The first evening is 31 December 2026, for orders at the next open. The last is 30 June 2027. Everything is reported, also if the test stops early.
 

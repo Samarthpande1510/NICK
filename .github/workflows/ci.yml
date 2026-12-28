@@ -2,6 +2,7 @@ name: ci
 on:
   push:
     branches: [main]
+    paths-ignore: ["benchmarks/paper/record/**"]
   pull_request:
 jobs:
   test:

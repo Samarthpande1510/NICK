@@ -357,6 +357,29 @@ def record(home: Path, market: Market, d: date, made: datetime) -> dict[str, Any
     return out
 
 
+def publish(home: Path, folder: Path) -> None:
+    """The public part of every record: stock names and our own results, no NSE prices."""
+    orders, checks = [], []
+    for f in sorted((home / "log").glob("*.json")):
+        r = json.loads(f.read_text())
+        sha = hashlib.sha256(f.read_bytes()).hexdigest()
+        for n, s in r["strategies"].items():
+            on_time = "yes" if r["on_time"] else "no"
+            sell, buy = " ".join(s["plan"]["sell"]), " ".join(s["plan"]["buy"])
+            orders.append([r["date"], r["made"], on_time, n, sell, buy, sha])
+            if r["before"]:
+                as_planned = "no" if s["differences"] else "yes"
+                why = "; ".join(s["differences"])
+                checks.append([r["date"], n, round(s["value"]), len(s["holds"]), as_planned, why])
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, head, rows in (
+        ("orders", ["evening", "written", "on_time", "strategy", "sell", "buy", "sha256"], orders),
+        ("checks", ["date", "strategy", "value", "stocks", "as_planned", "differences"], checks),
+    ):
+        with open(folder / f"{name}.csv", "w", newline="") as out:
+            csv.writer(out, lineterminator="\n").writerows([head, *rows])
+
+
 def show(r: dict[str, Any]) -> None:
     print(f"\n{r['date']}{'' if r['on_time'] else '  (late, so its plan does not count)'}")
     for n, s in r["strategies"].items():
@@ -374,6 +397,7 @@ def main() -> int:
     ap.add_argument("--home", type=Path, default=Path("data/paper_test"))
     ap.add_argument("--first", type=date.fromisoformat, default=FIRST, help="first evening")
     ap.add_argument("--until", type=date.fromisoformat, help="last evening, for a trial")
+    ap.add_argument("--public", type=Path, help="folder for the part that can be published")
     a = ap.parse_args()
     made = datetime.now(UTC).astimezone(IST)
     today = made.date()
@@ -389,6 +413,8 @@ def main() -> int:
         show(record(a.home, market, d, made))
     if not todo:
         print("nothing new: NSE hasn't put out a file since the last record")
+    if a.public:
+        publish(a.home, a.public)
     return 0
 
 

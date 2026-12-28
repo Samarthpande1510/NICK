@@ -2,6 +2,7 @@ name: docs
 on:
   push:
     branches: [main]
+    paths-ignore: ["benchmarks/paper/record/**"]
   workflow_dispatch:
 
 permissions:
