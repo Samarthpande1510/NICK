@@ -116,6 +116,52 @@ chosen by `best by momentum(close, 20)[1]`.
 result worse. What we expect: mistakes that read the next days' prices inflate results a lot, and averages over the whole
 history much less.
 
+## Test 6: do the other languages that refuse look-ahead catch the same mistakes?
+
+Written on 28 December 2026 and committed before sigc or weir was built or run here. Already known at this point: both
+projects' documentation and parts of their source were read, because their syntax had to be learned. So we have an idea
+of the answers, and the rules below are there to keep us from bending the comparison.
+
+**Tools.** The newest commit of each on 28 December 2026, built from source, default settings:
+
+- [sigc](https://github.com/esploro-group/sigc) b707ae6d5c84de748bdfb0375c470b7ff10d19f7
+- [weir](https://github.com/Dodaflop1/weir) 78b0142bf783d36b3f7116a8399e024eb252a15d (0.9.0; PyPI has 0.8.1)
+
+**Part A, the 25 outside mistakes of test 1.** Each one is written in both languages, with the mistake and fixed, starting
+from the pandas version and not from the NICK version.
+
+1. We write it the way that language's own documentation does it. If there are several ways, we use the one that gives
+   the tool the best chance. If the language lets you say what a data column is (adjusted, restated, when it was
+   published), the version with the mistake says it truthfully.
+2. If there is no word for the operation, we try the obvious names once and keep the error. "Unknown function" is not a catch.
+3. Each one gets exactly one of these results:
+   - **caught**: refused before running, with an error about look-ahead or about when data is known. If the message is
+     about something else, it doesn't count.
+   - **warned**: it runs, and a warning names this mistake.
+   - **can't happen**: the language has the feature, but only in its safe form, so the mistake has no way in. This is a
+     good result, and is not counted as a miss.
+   - **can't be written**: the language doesn't have the feature. Counted separately, neither for nor against it.
+   - **missed**: it runs without a word.
+   - **missed, in the data**: it runs without a word, and the mistake is inside a file that the language has no way to
+     describe. Listed apart from the other misses.
+4. A **missed** result needs evidence: the tool is run twice, with prices that differ only after some day, and something
+   it decided on or before that day changes. When the mistake is the price the trade fills at, the evidence is the fill.
+   Without evidence it is reported as "not shown".
+5. The fixed version must be accepted. If it is refused, that is a wrong rejection and is listed by name.
+
+**Part B, what NICK can't do.** The 10 mistakes that can't be written in NICK and the 3 that NICK doesn't see, tried in
+both languages with the same results as above. This is where the others can do better than NICK.
+
+**Part C, their examples in NICK.** Every example of look-ahead in the two repositories' own documentation of their
+errors: sigc's `examples/leaky`, and weir's pages for W0101 to W0107, W0213, W0214, W0220, W0901 and W0907. Each is written in
+NICK and gets the same results. This is a test on examples that we didn't choose.
+
+**Pass:** none, this is a measurement. Every result is listed, and so is everything another tool does better.
+
+**Limits.** The same author wrote NICK and these versions, and knows NICK much better than the other two. Both projects
+change every week, so the results only hold for these commits. Before the paper is sent anywhere, their authors should be
+asked to check their column.
+
 ## Limits we already know
 
 - The same person chose the examples and wrote the NICK versions. A second reader should check the labels before the
@@ -159,3 +205,4 @@ history much less.
   money lines go in an `assume` block. The strategies here were rewritten with `best by 1` (every stock ties, so the
   choice is by name, as before) and `cash earns 0%`. Tests 1 and 3 were run again and every number is the same. For test
   5, 13 of the runs were repeated with the old and the new version and gave the same final value to the last digit.
+- **28 December 2026.** Test 6 added, before building or running sigc or weir.
