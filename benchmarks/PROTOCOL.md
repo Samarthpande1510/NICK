@@ -313,3 +313,7 @@ averages crossing, 10, 50, 200 and 500 stocks over 1, 5 and 15 years.
   and the new engine, and every trade and every day's value was identical. Test 3 was run again too, with no difference.
 - **28 December 2026, test 8, speed.** The plan times one strategy. Because the engine was changed while looking at
   that strategy, all 8 strategies of part C were timed as well, on 200 stocks over 15 years (median of 5).
+- **28 December 2026.** Test 9 added, before running it: the 6 mistakes that weir caught in test 6 and NICK couldn't write. NICK got
+  the missing features with these 6 in mind, so this shows that they work. It is not an independent test, and it doesn't change test 6.
+  Each mistake has a leaky and an honest version in `corpus/`. It passes if every leaky one is caught by a timing error and
+  leaks according to the leak oracle, and every honest one is accepted with no leak found. The prices and figures are random.
