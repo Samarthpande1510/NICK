@@ -1,4 +1,4 @@
-"""The 6 mistakes that NICK couldn't write in test 6: python benchmarks/test9_six.py"""
+"""The 6 mistakes that NICK couldn't write in test 6: python benchmarks/test10_six.py"""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from nick.panel import random_panel
 from nick.parser import parse_one
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "benchmarks/results/test9_six.csv"
+OUT = ROOT / "benchmarks/results/test10_six.csv"
 SEEDS = 5
 
 # name in test 6: leaky file, honest file

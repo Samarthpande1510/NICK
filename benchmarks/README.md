@@ -348,7 +348,7 @@ same thing differed by up to 20%, and more for the shortest times. weir also wor
 **What NICK should improve**
 
 - Mistakes it has no way to write yet: a regression fitted on all the data, pair ratios, two-sided filters, revised
-  economic figures, and the dates on which dealings were disclosed. weir catches all of these. Test 9: NICK can write these now.
+  economic figures, and the dates on which dealings were disclosed. weir catches all of these. Test 10: NICK can write these now.
 - Stop and limit orders, intraday prices and live trading. weir has all three.
 - A Sharpe ratio corrected for the number of settings tried, and the chance of overfitting.
 - A check on units, such as comparing a price with a volume, which weir refuses.
@@ -419,7 +419,7 @@ taskset -c 0 python benchmarks/test8_weir.py speed benchmarks/results    # also 
 Fonseca (2026). *Look-Ahead-Freedom as Temporal Non-Interference*. arXiv:2607.04958. The availability types that NICK's
 checker implements are from this paper.
 
-## Test 9: the 6 mistakes NICK couldn't write
+## Test 10: the 6 mistakes NICK couldn't write
 
 In test 6 weir caught 6 mistakes that NICK had no way to write. NICK can write them now. Tests 1 to 8 are from before this change.
 
