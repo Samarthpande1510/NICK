@@ -1,0 +1,13 @@
+run,period,gap_points
+as planned,"total, 1 years",0.03
+as planned,"total, 5 years",-0.02
+as planned,"price, 1 years",0.06
+as planned,"price, 5 years",0.01
+dates fixed,"total, 1 years",0.03
+dates fixed,"total, 5 years",-0.06
+dates fixed,"price, 1 years",0.06
+dates fixed,"price, 5 years",-0.02
+"dates fixed, real calendar","total, 1 years",0.03
+"dates fixed, real calendar","total, 5 years",-0.06
+"dates fixed, real calendar","price, 1 years",0.06
+"dates fixed, real calendar","price, 5 years",-0.02
