@@ -40,6 +40,7 @@ strategy sma_cross on nifty {
 nk check sma_cross.nick      # look for look-ahead
 nk explain sma_cross.nick    # when each value is known and each rule trades
 nk run sma_cross.nick        # backtest on made-up sample prices
+nk fmt sma_cross.nick        # tidy the layout
 nk data download             # get real NIFTY 50 prices
 ```
 
