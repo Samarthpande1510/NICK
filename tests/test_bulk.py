@@ -3,13 +3,13 @@
 import numpy as np
 import pytest
 from hypothesis import given, settings
-from test_soundness import WEEKENDS, strategies
 
 from nick import ast as A
 from nick.catalog import Environment
 from nick.evaluator import EvalError, Evaluator
 from nick.panel import random_panel
 from nick.parser import parse_one
+from test_soundness import WEEKENDS, strategies
 
 PANEL = random_panel(np.random.default_rng(9), T=60, S=5, gaps=0.08)
 
