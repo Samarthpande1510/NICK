@@ -236,20 +236,25 @@ def _market_source(chosen: str | None, *, quiet: bool = False) -> _Source:
             f"no data at {data}: run `nk data download` first, or try `--data sample`"
         )
     ds = nifty.load(data)
-    if not quiet:
-        if "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("dividends") != "as paid":
-            print(
-                "warning: old dividends are too small in this download, "
-                "run `nk data download` again"
-            )
-        elif "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("prices_from") != "nse":
-            print(
-                "note: prices are Yahoo's, which have mistakes; `nk data nse` takes them from NSE"
-            )
+    market_notes: list[str] = []
+    if "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("dividends") != "as paid":
+        msg = "warning: old dividends are too small in this download, run `nk data download` again"
+        if quiet:
+            market_notes.append(msg)
+        else:
+            print(msg)
+    elif "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("prices_from") != "nse":
+        msg = "note: prices are Yahoo's, which have mistakes; `nk data nse` takes them from NSE"
+        if quiet:
+            market_notes.append(msg)
+        else:
+            print(msg)
     if ds.meta.get("sample"):
-        return _Source(ds, nifty.to_panel(ds), "NICK's practice prices, all made up")
+        return _Source(
+            ds, nifty.to_panel(ds), "NICK's practice prices, all made up", notes=market_notes
+        )
     when = f", downloaded {str(ds.meta.get('downloaded_at', '?'))[:10]}"
-    return _Source(ds, nifty.to_panel(ds), str(data), when)
+    return _Source(ds, nifty.to_panel(ds), str(data), when, notes=market_notes)
 
 
 def _own_source(u: A.Universe, folder: Path) -> _Source:
@@ -383,7 +388,16 @@ def cmd_run_json(args: argparse.Namespace) -> int:
             code = 1
             continue
         m = out.metrics()
-        notes = list(source.notes) + list(out.notes)
+        notes = list(source.notes)
+        if args.data is not None and market is None:
+            notes.append("`--data` isn't used here, because the universe names its own files")
+        for d in s.of_type(A.Data):
+            if d.source not in panel.filings:
+                notes.append(
+                    f"`{d.name}` is empty: NICK has no numbers for {d.source} yet, "
+                    "it only checks their timing"
+                )
+        notes.extend(out.notes)
         known = _membership_known_until(source.ds)
         if known is not None and out.dates[-1] > known:
             notes.append(
@@ -419,6 +433,7 @@ def cmd_run_json(args: argparse.Namespace) -> int:
                 },
                 "capital": float(args.capital),
                 "results": results,
+                "assumptions": list(res.assumptions),
                 "notes": notes,
                 "saved": {
                     "equity": str(folder / "equity.csv"),

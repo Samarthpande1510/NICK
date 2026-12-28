@@ -307,3 +307,35 @@ def test_run_json(tmp_path, capsys):
     assert main(["run", str(f), "--data", str(tmp_path / "missing"), "--format", "json"]) == 2
     missing = json.loads(capsys.readouterr().out)
     assert missing["ok"] is False and "nk data download" in missing["error"]
+
+
+def test_run_json_warnings_and_assumptions(tmp_path, capsys):
+    import json
+
+    data = tmp_path / "data"
+    _dataset(data)
+    meta_path = data / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["source"] = "Yahoo Finance"
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+
+    out = tmp_path / "results"
+    f = tmp_path / "esg_surv.nick"
+    f.write_text(
+        "universe u { NIFTY50 }\n"
+        "strategy s on u {\n"
+        "    allow survivorship\n"
+        "    data esg = esg.score known_at(publish_date + 1)\n"
+        "    entry long when rank(esg) > 0.7 and close[1] > open[1] execute_at price(next_open)\n"
+        "    exit when close[1] < open[1] execute_at price(next_open)\n"
+        "    allocate 2 stocks equally best by volume[1]\n"
+        "    assume { cost 0% cash earns 0% }\n"
+        "}\n"
+    )
+    assert main(["run", str(f), "--data", str(data), "--out", str(out), "--format", "json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is True
+    strat = payload["strategies"][0]
+    assert any("old dividends" in n for n in strat["notes"]), strat["notes"]
+    assert any("`esg` is empty" in n for n in strat["notes"]), strat["notes"]
+    assert any("survivorship" in a for a in strat["assumptions"]), strat["assumptions"]
