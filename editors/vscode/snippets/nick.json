@@ -73,5 +73,14 @@
       "}"
     ],
     "description": "Fees, and what idle cash earns"
+  },
+  "Rules while holding": {
+    "prefix": "rule_when_holding",
+    "body": [
+      "rule_when_holding {",
+      "    exit when ${1:pnl < -0.1} execute_at price(${2|next_open,next_close,open,close|})",
+      "}"
+    ],
+    "description": "Exit rules that only run while you own the stock"
   }
 }

@@ -140,6 +140,7 @@ export default defineConfig({
             page('Cheat sheet', 'reference/cheat-sheet'),
             page('Ready-made strategies', 'reference/recipes'),
             page('Commands', 'reference/commands'),
+            page('Set up your editor', 'reference/editors'),
             page('Trading words', 'reference/words'),
             page('What NICK can’t do', 'reference/limits'),
             page('Where the idea comes from', 'reference/credits'),

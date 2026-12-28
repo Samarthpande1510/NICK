@@ -8,17 +8,22 @@ from importlib.resources import files
 from typing import Any
 
 from lark import Lark, Token, Transformer, Tree, v_args
-from lark.exceptions import UnexpectedCharacters, UnexpectedEOF, UnexpectedInput, UnexpectedToken
+from lark.exceptions import UnexpectedInput, UnexpectedToken, VisitError
 
 from nick import ast as A
 from nick.avail import ANNOTATION_NAMES, ExecEvent
-from nick.diagnostics import Code, Diagnostic
+from nick.diagnostics import Code, Diagnostic, Fix
+from nick.hints import Failure, bad_statement, closest, erase
 
 
 class ParseError(Exception):
-    def __init__(self, diagnostic: Diagnostic) -> None:
+    def __init__(
+        self, diagnostic: Diagnostic, at: int | None = None, block_open: bool = False
+    ) -> None:
         super().__init__(diagnostic.message)
         self.diagnostic = diagnostic
+        self.at = at
+        self.block_open = block_open
 
 
 @cache
@@ -182,7 +187,7 @@ class _ToAst(Transformer[Token, A.Program]):
             if base is None:
                 raise _BadAnnotation(tok)
             declared = base.shift(-lag)
-        return A.Signal(name, expr, declared, dspan, _span_meta(meta))
+        return A.Signal(name, expr, declared, dspan, _span_meta(meta), _span_tok(c[0]))
 
     def execute(self, meta: Any, c: list[Token]) -> _Execute:
         return _Execute(ExecEvent.from_keyword(str(c[0])), _span_tok(c[0]))
@@ -278,7 +283,14 @@ class _ToAst(Transformer[Token, A.Program]):
                 decls.extend(d)
             else:
                 decls.append(d)
-        return A.Strategy(str(c[0]), tuple(decls), _span_tok(c[0]), str(c[1]), _span_tok(c[1]))
+        return A.Strategy(
+            str(c[0]),
+            tuple(decls),
+            _span_tok(c[0]),
+            str(c[1]),
+            _span_tok(c[1]),
+            _span_meta(meta),
+        )
 
     def start(self, meta: Any, c: list[Any]) -> A.Program:
         unis = tuple(b for b in c if isinstance(b, A.UniverseDef))
@@ -288,13 +300,7 @@ class _ToAst(Transformer[Token, A.Program]):
             if isinstance(s, A.Strategy):
                 u = bases.get(s.on)
                 if u is not None:
-                    s = A.Strategy(
-                        s.name,
-                        (A.Universe(u.base, u.base_span, u.files), *s.decls),
-                        s.span,
-                        s.on,
-                        s.on_span,
-                    )
+                    s = replace(s, decls=(A.Universe(u.base, u.base_span, u.files), *s.decls))
                 strats.append(s)
         return A.Program(unis, tuple(strats))
 
@@ -324,43 +330,6 @@ class _BadAnnotation(Exception):
         self.tok = tok
 
 
-_READABLE = {
-    "OWN_FILE": "`prices(my_file.csv)`",
-    "FILE_NAME": "a file name",
-    "NAME": "a name",
-    "NUMBER": "a number",
-    "INT": "a whole number",
-    "STRING": "a string",
-    "EVENT": "an execution event (open, close, next_open, next_close)",
-    "SIDE": "long or short",
-    "PCT_UNIT": "% or bps",
-    "TYPE": "`int`, `float` or `bool`",
-    "CMP_OP": "a comparison",
-    "ADD_OP": "+ or -",
-    "MUL_OP": "* or /",
-    "LPAR": "(",
-    "RPAR": ")",
-    "LSQB": "[",
-    "RSQB": "]",
-    "COMMA": ",",
-    "EQUAL": "=",
-    "DOT": ".",
-    "COLON": ":",
-    "AT": "@",
-    "PLUS": "+",
-    "MINUS": "-",
-    "EXECUTE_AT": "`execute_at ...`",
-    "PRICE": "`price(...)` with an execution event: open, close, next_open or next_close",
-    "WHEN": "`when`",
-    "LBRACE": "{",
-    "RBRACE": "}",
-    "ON": "`on`",
-    "STOCKS": "`stocks`",
-    "BY": "`by`",
-    "EQUALLY": "`equally`",
-}
-
-
 def _assume_block(e: _OutsideAssume, source: str) -> str:
     """The block to write instead, made from the lines already in the file."""
     lines = source.splitlines()
@@ -373,39 +342,78 @@ def _assume_block(e: _OutsideAssume, source: str) -> str:
     return "\n".join(["assume {", *("    " + t for t in text), "}"])
 
 
-def _expected(e: UnexpectedInput) -> str:
-    exp = sorted(getattr(e, "expected", None) or getattr(e, "allowed", None) or [])
-    exp = sorted(exp, key=lambda x: (x not in _READABLE or len(x) <= 2, x))
-    words = []
-    for x in exp:
-        if x in _READABLE:
-            words.append(_READABLE[x])
-        elif x.isupper() and x.replace("_", "").isalpha():
-            words.append(f"`{x.lower()}`")
+def parse_tree(source: str) -> tuple[Tree[Token], list[Token]]:
+    """The raw parse tree and every token in it, in order."""
+    lark = _parser()
+    ip = lark.parse_interactive(source)
+    tokens: list[Token] = []
+    try:
+        for tok in ip.iter_parse():
+            tokens.append(tok)  # noqa: PERF402 (keeps what was read before an error)
+        tree: Tree[Token] = ip.feed_eof(tokens[-1] if tokens else None)  # type: ignore[no-untyped-call]
+        return tree, tokens
+    except UnexpectedInput as e:
+        bad = e.token if isinstance(e, UnexpectedToken) else None
+        if bad is not None and bad.type == "$END":
+            start = len(source)
+        elif bad is not None:
+            start = bad.start_pos or 0
         else:
-            words.append(x)
-    words = list(dict.fromkeys(words))
-    if not words:
-        return ""
-    if len(words) > 6:
-        return "expected " + ", ".join(words[:6]) + ", ..."
-    return "expected " + ", ".join(words)
+            start = e.pos_in_stream or 0
+        good = [t for t in tokens if t is not bad]
+        ip = lark.parse_interactive("")
+        for t in good:
+            ip.feed_token(t)
+        before = good[-1] if good else None
+        accepts = set(ip.accepts())  # type: ignore[no-untyped-call]
+        failure = Failure(source, lark, start, bad, before, accepts)
+        raise ParseError(failure.explain(), start, failure.block_open) from None
 
 
-def _own_file_help(e: UnexpectedToken) -> str | None:
-    """Hints for `universe name { prices(my.csv), members(who.csv) }`."""
-    want = set(e.expected or ())
-    before = e.token_history[-1] if e.token_history else None
-    if before is None:
-        return None
-    if before.type == "OWN_FILE":
-        return f"put the file name in brackets: `{before}(my_file.csv)`"
-    if before.type == "FILE_NAME" and want == {"RPAR"}:
-        return "a file name with a space or a bracket goes in double quotes"
-    if e.token.type == "LPAR" and want == {"RBRACE"}:
-        return "for your own files write `prices(my_file.csv)`"
-    if e.token.type == "OWN_FILE" and "COMMA" in want:
-        return "put a comma between the files"
+def _ast(source: str) -> A.Program:
+    tree, _ = parse_tree(source)
+    try:
+        return _ToAst().transform(tree)
+    except VisitError as e:
+        d = _explain_inner(e.orig_exc, source)
+        if d is None:
+            raise
+        raise ParseError(d) from None
+
+
+def _explain_inner(inner: Exception, source: str) -> Diagnostic | None:
+    if isinstance(inner, _Positional):
+        return Diagnostic(
+            Code.E101,
+            "positional argument after a keyword argument",
+            inner.expr.span,
+            help="put positional arguments first",
+        )
+    if isinstance(inner, _OutsideAssume):
+        return Diagnostic(
+            Code.E106,
+            "costs and cash now go inside an `assume` block",
+            inner.old[0].span,
+            "move this",
+            help="write this instead:\n" + _assume_block(inner, source),
+        )
+    if isinstance(inner, _TwoBlocks):
+        return Diagnostic(
+            Code.E104,
+            "`assume` is written twice",
+            inner.span,
+            help="put everything in one `assume` block",
+        )
+    if isinstance(inner, _BadAnnotation):
+        guess = closest(str(inner.tok), ANNOTATION_NAMES)
+        span = _span_tok(inner.tok)
+        return Diagnostic(
+            Code.E106,
+            f"unknown availability `@{inner.tok}`",
+            span,
+            help="use one of: " + ", ".join("@" + n for n in ANNOTATION_NAMES),
+            fix=Fix.replace(f"change to `@{guess}`", span, guess) if guess else None,
+        )
     return None
 
 
@@ -414,139 +422,27 @@ def parse_one(source: str) -> A.Strategy:
 
 
 def parse(source: str) -> A.Program:
-    try:
-        tree: Tree[Token] = _parser().parse(source)
-        return _ToAst().transform(tree)
-    except UnexpectedEOF as e:
-        lines = source.splitlines() or [""]
-        span = A.Span(len(lines), len(lines[-1]) + 1, len(lines), len(lines[-1]) + 2)
-        raise ParseError(
-            Diagnostic(Code.E106, "unexpected end of file", span, "here", help=_expected(e) or None)
-        ) from None
-    except UnexpectedToken as e:
-        tok = e.token
-        if tok.type == "$END":
-            lines = source.splitlines() or [""]
-            span = A.Span(len(lines), len(lines[-1]) + 1, len(lines), len(lines[-1]) + 2)
-            msg = "unexpected end of file"
-        elif str(tok) in ("next_open", "next_close", "open", "close") and "PRICE" in (
-            e.expected or ()
-        ):
-            raise ParseError(
-                Diagnostic(
-                    Code.E106,
-                    "a trade time is now written `price(...)`",
-                    _span_tok(tok),
-                    "here",
-                    help=f"write `execute_at price({tok})`",
-                )
-            ) from None
-        elif help_ := _own_file_help(e):
-            raise ParseError(
-                Diagnostic(Code.E106, f"unexpected `{tok}`", _span_tok(tok), "here", help=help_)
-            ) from None
-        elif tok.type == "FILE_NAME":
-            span = _span_tok(tok)
-            span = A.Span(span.line, span.col, span.line, span.col + 1)
-            msg = f"unexpected character `{str(tok)[0]}`"
-        elif str(tok) == "best":
-            raise ParseError(
-                Diagnostic(
-                    Code.E106,
-                    "`best by` is now the end of the `allocate` line",
-                    _span_tok(tok),
-                    "here",
-                    help="write `allocate 10 stocks equally best by <formula>`",
-                )
-            ) from None
-        elif str(tok) == "execute":
-            raise ParseError(
-                Diagnostic(
-                    Code.E106,
-                    "`execute at` is now written `execute_at`",
-                    _span_tok(tok),
-                    "here",
-                    help="write `execute_at price(next_open)` (one word, joined by _)",
-                )
-            ) from None
-        elif set(e.expected or ()) == {"EXECUTE_AT"}:
-            before = e.token_history[-1] if e.token_history else ""
-            leaving = str(before) == A.LEFT_UNIVERSE
-            what = f"`{A.LEFT_UNIVERSE}`" if leaving else "this rule"
-            line = A.LEFT_UNIVERSE if leaving else "... when <condition>"
-            raise ParseError(
-                Diagnostic(
-                    Code.E106,
-                    f"{what} needs a trade time before `{tok}`",
-                    _span_tok(tok),
-                    "here",
-                    help=f"write `{line} execute_at price(next_open)`",
-                )
-            ) from None
-        elif tok.type == "CMP_OP" and "NUMBER" not in (e.expected or ()):
-            raise ParseError(
-                Diagnostic(
-                    Code.E106,
-                    "comparisons can't be chained",
-                    _span_tok(tok),
-                    "here",
-                    help="use `between(x, low, high)`, or two comparisons joined by `and`",
-                )
-            ) from None
-        else:
-            span = _span_tok(tok)
-            msg = f"unexpected `{tok}`"
-        raise ParseError(
-            Diagnostic(Code.E106, msg, span, "here", help=_expected(e) or None)
-        ) from None
-    except UnexpectedCharacters as e:
-        span = A.Span(e.line, e.column, e.line, e.column + 1)
-        raise ParseError(
-            Diagnostic(
-                Code.E106,
-                f"unexpected character `{e.char}`",
-                span,
-                "here",
-                help=_expected(e) or None,
-            )
-        ) from None
-    except Exception as e:
-        inner = getattr(e, "orig_exc", e)
-        if isinstance(inner, _Positional):
-            raise ParseError(
-                Diagnostic(
-                    Code.E101,
-                    "positional argument after a keyword argument",
-                    inner.expr.span,
-                    help="put positional arguments first",
-                )
-            ) from None
-        if isinstance(inner, _OutsideAssume):
-            raise ParseError(
-                Diagnostic(
-                    Code.E106,
-                    "costs and cash now go inside an `assume` block",
-                    inner.old[0].span,
-                    "move this",
-                    help="write this instead:\n" + _assume_block(inner, source),
-                )
-            ) from None
-        if isinstance(inner, _TwoBlocks):
-            raise ParseError(
-                Diagnostic(
-                    Code.E104,
-                    "`assume` is written twice",
-                    inner.span,
-                    help="put everything in one `assume` block",
-                )
-            ) from None
-        if isinstance(inner, _BadAnnotation):
-            raise ParseError(
-                Diagnostic(
-                    Code.E106,
-                    f"unknown availability `@{inner.tok}`",
-                    _span_tok(inner.tok),
-                    help="use one of: " + ", ".join("@" + n for n in ANNOTATION_NAMES),
-                )
-            ) from None
-        raise
+    return _ast(source)
+
+
+MAX_ERRORS = 20
+
+
+def parse_all(source: str) -> tuple[A.Program | None, list[Diagnostic]]:
+    """Every syntax error in the file, and the program without the broken statements."""
+    found: list[Diagnostic] = []
+    text = source
+    while len(found) < MAX_ERRORS:
+        try:
+            return _ast(text), found
+        except ParseError as e:
+            if e.at is None:
+                found.append(e.diagnostic)
+                return None, found
+            if not found or e.diagnostic.span.line != found[-1].span.line:
+                found.append(e.diagnostic)
+            shorter = erase(text, *bad_statement(text, e.at))
+            if e.at >= len(text) or e.block_open or shorter == text:
+                return None, found
+            text = shorter
+    return None, found
