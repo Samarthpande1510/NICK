@@ -1,0 +1,16 @@
+universe nifty { NIFTY50_PIT }
+
+strategy trend on nifty {
+    signal fast = sma(close, 20)
+    signal slow = sma(close, 50)
+
+    entry long when crosses_above(fast, slow) execute_at price(next_open)
+    exit when crosses_below(fast, slow) execute_at price(next_open)
+
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.15%
+        cash earns 6%
+    }
+}

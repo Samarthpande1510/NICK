@@ -414,6 +414,12 @@ python benchmarks/test8_weir.py moments benchmarks/results      # also random an
 taskset -c 0 python benchmarks/test8_weir.py speed benchmarks/results    # also eight
 ```
 
+Test 9 follows three strategies live with pretend money. Run it each evening after about 6 pm in India; it catches up on days it missed:
+
+```
+python benchmarks/test9_paper.py --home data/paper_test
+```
+
 ## Reference
 
 Fonseca (2026). *Look-Ahead-Freedom as Temporal Non-Interference*. arXiv:2607.04958. The availability types that NICK's
