@@ -106,7 +106,7 @@ class Backtest:
     ) -> None:
         self.s = strategy
         self.p = panel
-        self.ev = Evaluator(strategy, panel, env)
+        self.ev = Evaluator(strategy, panel, env, fast=True)
         self.capital = capital
         self.T, self.S = panel.T, panel.S
         self.first = next(
@@ -143,6 +143,12 @@ class Backtest:
             if 0 <= a.ex_bar < self.T:
                 self.ratio[a.ex_bar, a.symbol] *= a.ratio
                 self.split[a.ex_bar, a.symbol] *= a.ratio if a.split is None else a.split
+        self.action_days = set(np.flatnonzero((self.ratio != 1.0).any(axis=1)).tolist())
+        self.uses_position = any(
+            isinstance(x, A.Name) and x.ident in ("entry_price", "bars_held", "pnl")
+            for e in self._formulas()
+            for x in A.walk(e)
+        )
         self.shares_index = np.cumprod(self.split, axis=0)
         self.endings: dict[int, list[Ending]] = {}
         for x in panel.endings:
@@ -166,8 +172,12 @@ class Backtest:
         self.waited: dict[tuple[int, int], date] = {}
         self.pending: dict[tuple[int, str], list[tuple[str, int, int, int]]] = {}
 
-    def price(self, bar: int, phase: str) -> FloatArr:
-        px: FloatArr = self.p.fields["open" if phase == "open" else "close"][bar]
+    def _formulas(self) -> list[A.Expr]:
+        out = [r.cond for r in self.rules] + [x.expr for x in self.s.of_type(A.Signal)]
+        return out + [e for e in (self.weight, self.best) if e is not None]
+
+    def price(self, bar: int, phase: str) -> list[float]:
+        px: list[float] = self.p.fields["open" if phase == "open" else "close"][bar].tolist()
         return px
 
     def equity(self, bar: int, phase: str) -> float:
@@ -200,41 +210,51 @@ class Backtest:
         rules = [r for r in self.rules if r.event.keyword in events]
         if not rules:
             return
-        self.position_values(t)
-        fires: list[tuple[A.Rule, BoolArr]] = []
+        if self.uses_position:
+            self.position_values(t)
+        rules.sort(key=lambda r: r.action.startswith("enter"))
+        fires: list[BoolArr] = []
         for r in rules:
-            c = np.nan_to_num(self.ev.value(r.cond, t)) > 0.5
+            c = self.ev.value(r.cond, t) > 0.5
             if r.action.startswith("enter"):
                 c = c & self.ev.member(t).astype(bool)
-            fires.append((r, c))
-        for j in range(self.S):
-            entries = [r for r, c in fires if c[j] and r.action.startswith("enter")]
-            exits = [r for r, c in fires if c[j] and r.action.startswith("exit")]
-            for e in entries:
-                side = e.action.removeprefix("enter_")
-                clash = [x for x in exits if x.action in ("exit", f"exit_{side}")]
-                if clash:
-                    if self.winner is None:
-                        self.conflicts.append(Conflict(self.p.dates[t], self.p.symbols[j]))
-                        entries = [x for x in entries if x is not e]
-                    elif self.winner == "exit":
-                        entries = [x for x in entries if x is not e]
-                    else:
-                        exits = [x for x in exits if x not in clash]
-            for r in exits:
-                self._queue(t, r.event, ("exit", j, _side_of(r.action)))
-            for r in entries:
-                self._queue(t, r.event, ("enter", j, _side_of(r.action)))
-        if t not in self._weights:
+            fires.append(c)
+        self._settle_conflicts(t, rules, fires)
+        orders = [self._orders_for(r.event, t) for r in rules]
+        kinds = [(r.action.split("_")[0], _side_of(r.action)) for r in rules]
+        entered = False
+        # stock by stock, each stock's exits before its entries
+        for j, i in np.argwhere(np.array(fires).T).tolist():
+            kind, side = kinds[i]
+            entered = entered or kind == "enter"
+            orders[i].append((kind, j, side, t))
+        if (entered or self.uses_position) and t not in self._weights:
             self._weights[t] = self.ev.value(self.weight, t) if self.weight is not None else None
             self._ranks[t] = self.ev.value(self.best, t) if self.best is not None else None
 
-    def _queue(self, t: int, ev: ExecEvent, order: tuple[str, int, int]) -> None:
+    def _settle_conflicts(self, t: int, rules: list[A.Rule], fires: list[BoolArr]) -> None:
+        clashes: list[tuple[int, int]] = []
+        for i, e in enumerate(rules):
+            if not e.action.startswith("enter"):
+                continue
+            leaves = ("exit", "exit_" + e.action.removeprefix("enter_"))
+            against = [k for k, x in enumerate(rules) if x.action in leaves]
+            if self.winner == "entry":
+                for k in against:
+                    fires[k] = fires[k] & ~fires[i]
+                continue
+            if against:
+                both = fires[i] & np.any([fires[k] for k in against], axis=0)
+                clashes += [(j, i) for j in np.flatnonzero(both).tolist()]
+                fires[i] = fires[i] & ~both
+        if self.winner is None:
+            for j, _ in sorted(clashes):
+                self.conflicts.append(Conflict(self.p.dates[t], self.p.symbols[j]))
+
+    def _orders_for(self, ev: ExecEvent, t: int) -> list[tuple[str, int, int, int]]:
         bar = t + 1 if ev.keyword.startswith("next") else t
         phase = "open" if ev.keyword.endswith("open") else "close"
-        if bar > self.last:
-            return
-        self.pending.setdefault((bar, phase), []).append((*order, t))
+        return self.pending.setdefault((bar, phase), []) if bar <= self.last else []
 
     def fill(self, bar: int, phase: str) -> None:
         orders = self.pending.pop((bar, phase), [])
@@ -258,11 +278,11 @@ class Backtest:
             if j in self.pos and bar < self.last:
                 rest = ("rest", j, side, ps.entry_bar)
                 self.pending.setdefault((bar + 1, phase), []).append(rest)
-        new: list[tuple[int, int, int]] = []
+        first: dict[int, tuple[int, int, int]] = {}
         for kind, j, side, t in orders:
-            if kind != "enter" or any(n[0] == j for n in new):
-                continue
-            new.append((j, side, t))
+            if kind == "enter":
+                first.setdefault(j, (j, side, t))
+        new = list(first.values())
         adds = [n for n in new if n[0] in self.pos]
         fresh = [n for n in new if n[0] not in self.pos]
         self.missed_buys += sum(1 for n in fresh if math.isnan(px[n[0]]))
@@ -506,6 +526,8 @@ class Backtest:
         return True
 
     def corporate_actions(self, bar: int) -> None:
+        if bar not in self.action_days:
+            return
         for j, ps in self.pos.items():
             r, s = self.ratio[bar, j], self.split[bar, j]
             if r == 1.0:
