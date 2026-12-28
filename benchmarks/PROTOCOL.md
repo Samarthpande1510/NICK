@@ -234,6 +234,44 @@ averages crossing, 10, 50, 200 and 500 stocks over 1, 5 and 15 years.
 
 **Pass:** none, this is a measurement. "NICK is better" may only be said of a part where these numbers show it.
 
+## Test 9: three strategies followed live, with pretend money
+
+Written on 28 December 2026, before the first recorded day. Known already: how the script behaves on past days from September to
+December 2026 (28 December included), which were used to test it, and the strategies' results on those days. The first trades are at the open of
+29 December, which nobody has seen yet. No order is ever sent to a broker.
+
+**Question.** A backtest is run after the fact. If NICK really uses only what was known, then orders written down the evening before must be
+exactly the trades that a backtest shows later.
+
+**Strategies.** `benchmarks/paper/`: `trend` (20-day average crossing the 50-day average), `breakout` (highest price in 50 days) and
+`dip` (a rising stock after a sharp fall). They are the playground's examples with the cost set to 0.15% per trade, for taxes, fees and
+a little slippage. They were not tuned. Each starts with a pretend Rs 10 lakh, holds up to 10 NIFTY 50 stocks and trades at the next open.
+
+**Each evening.** `test9_paper.py` downloads the day's prices, NSE's list of dividends and splits, and NSE's list of index members. It
+runs each strategy up to that day and writes down the next day's orders. A record is never changed, and each one holds the SHA-256 of
+the one before. The public part is committed the same evening to `benchmarks/paper/record/`: `checks.csv` (did the last orders
+happen, and what each strategy is worth) and `orders.csv` (what it will buy and sell next, and the record's SHA-256). The full record has NSE's
+prices in it, so it stays private.
+
+**Version.** Every evening uses the code and strategies of the commit that first set this start date, so later changes to NICK can't change
+the test.
+
+**Time.** The first evening is 28 December 2026, for orders at the next open. The last is 30 June 2027. Everything is reported, also if the test stops early.
+
+**What we count.**
+- Evenings on time: the record was made before 9:00 in India on the next trading day. Late ones are kept, but their orders don't count.
+- Orders that happened: the stocks to buy and sell in an on-time plan, against the trades that the next evening's run shows. Share counts are
+  not compared, because the opening price isn't known the evening before.
+- Changed history: any earlier trade or daily value that comes out different in a later run.
+
+**Pass:** at least 95% of evenings on time, every on-time order happened and no other trade did, and no changed history. Every
+exception is listed with its cause, and one with a good cause still counts as an exception.
+
+**Profit** is shown next to the NIFTY 50 and the NIFTY50 Equal Weight index (both without dividends), but it is not part of the pass. Six
+months are too short to say whether a strategy is good.
+
+**What this can't show.** Fills are at NSE's official opening price. A real order could get a worse price, and nothing here measures that.
+
 ## Limits we already know
 
 - The same person chose the examples and wrote the NICK versions. A second reader should check the labels before the
@@ -313,3 +351,4 @@ averages crossing, 10, 50, 200 and 500 stocks over 1, 5 and 15 years.
   and the new engine, and every trade and every day's value was identical. Test 3 was run again too, with no difference.
 - **28 December 2026, test 8, speed.** The plan times one strategy. Because the engine was changed while looking at
   that strategy, all 8 strategies of part C were timed as well, on 200 stocks over 15 years (median of 5).
+- **28 December 2026.** Test 9 added, before its first recorded day.
