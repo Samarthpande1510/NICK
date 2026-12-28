@@ -116,14 +116,14 @@ chosen by `best by momentum(close, 20)[1]`.
 result worse. What we expect: mistakes that read the next days' prices inflate results a lot, and averages over the whole
 history much less.
 
-## Test 6: does our data rebuild a real index?
+## Test 7: does our data rebuild a real index?
 
 Written on 28 December 2026, before our data was compared with any value of this index. Already seen: the index's own levels
 on a few days and the returns in its November 2026 factsheet.
 
 **The index.** NIFTY50 Equal Weight: the members of the NIFTY 50 with the same money in each. NSE has published it since April
 2017. It uses the same prices, dividends, splits and member list as our data, so a wrong one shows up as a gap. NICK can't
-rebalance stocks it already holds, so `test6_index.py` does the sums. This tests the data, not the language or the engine.
+rebalance stocks it already holds, so `test7_index.py` does the sums. This tests the data, not the language or the engine.
 
 **Data.** The same three files as test 5. The index's daily closes come from NSE's daily index files
 (`ind_close_all_ddmmyyyy.csv`), from the first one that has it in April 2017 to 24 December 2026. They are the price version.
@@ -203,4 +203,9 @@ the cause is an error in our data, the result before the fix is the main one, an
   money lines go in an `assume` block. The strategies here were rewritten with `best by 1` (every stock ties, so the
   choice is by name, as before) and `cash earns 0%`. Tests 1 and 3 were run again and every number is the same. For test
   5, 13 of the runs were repeated with the old and the new version and gave the same final value to the last digit.
-- **28 December 2026.** Test 6 added, before any comparison.
+- **28 December 2026.** Test 7 added, before any comparison. It was called test 6 in that commit (a284d1f), but another test
+  already had that number.
+- **28 December 2026, test 7, after the first run.** It passed. Two more runs were added to find where the gap comes from:
+  one with 8 dates in our member list corrected, and one that also leaves out the rebalance NSE put off in March 2020 and sets
+  weights with prices from 5 trading days before the change until 2020. The 5 days were picked by trying 1 to 6. The first run stays the main
+  result. The frozen dataset was not changed.

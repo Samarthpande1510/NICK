@@ -3,7 +3,7 @@
 The plan, what counts as a pass and every later change are in [PROTOCOL.md](PROTOCOL.md). It was committed before any of
 these tests ran. The numbers below come from the files in `results/`.
 
-All prices in tests 1 to 4 are made up from a fixed seed, so they don't say whether a strategy makes money. Test 5 uses real ones.
+All prices in tests 1 to 4 are made up from a fixed seed, so they don't say whether a strategy makes money. Tests 5 and 7 use real ones.
 
 ## Test 1: does NICK catch look-ahead mistakes?
 
@@ -181,6 +181,41 @@ tables show the second run. The answer didn't change: no difference in the two t
 and no strategy switched between looking better and looking worse. One changed from no clear difference to slightly worse
 (group mean of all rows, -0.1 points in both runs). The first results are in `results/test5_real_first_data.csv`.
 
+## Test 7: does our data rebuild a real index?
+
+NSE publishes the NIFTY50 Equal Weight index: the NIFTY 50 stocks with the same money in each. We rebuilt it from our own
+prices, dividends, splits and member list, and compared every trading day from 18 April 2017 to 24 December 2026. This
+checks the data. A small script does the sums, because NICK can't rebalance stocks it already holds.
+
+| Price version | Pass mark | As planned | Our wrong dates fixed | and NSE's real calendar |
+| --- | --- | --- | --- | --- |
+| gap in return per year, points | 0.25 | +0.14 | +0.02 | -0.02 |
+| largest gap in one calendar year, points | 1 | 0.90 (2019) | 0.35 (2020) | 0.34 (2025) |
+| tracking error, % a year | 0.5 | 0.44 | 0.40 | 0.12 |
+| middle daily difference, points | | 0.0011 | 0.0009 | 0.0002 |
+| days that differ by more than 0.05 points, of 2,402 | | 73 | 52 | 9 |
+
+**It passes as planned.** The two columns on the right were made after seeing the first result, so they show where the gap
+comes from and are not the result of the test. With dividends, our 5-year return is 0.02 points a year below NSE's
+factsheet of 30 November 2026 (pass mark 0.25).
+
+**Where the gap comes from:**
+
+- **Our member list has 8 wrong dates.** Six are a few days late. Nestle came in on 27 September 2019, a month
+  later than in our list, and LTIMindtree on 13 July 2023, not 1 July. In both cases our list knew the new member before NSE
+  announced it, which is a small look-ahead in the data. NICK can't see that kind.
+- **NSE skipped a rebalance.** It put off the one of March 2020 because of Covid. That is the script's calendar, not our data.
+- **5 days, not 3.** Until 2020 the numbers only fit if the weights were set with prices from 5 trading days before the
+  change. We found that by trying 1 to 6 days, not in a document.
+- **Special dividends.** On 6 of the 9 days left, one dividend counts as special for only one side. NSE looks at the price on
+  the day of the announcement, and we only have the ex-date. The size of each gap fits this.
+- **Tata Motors' split.** The largest one left, 0.21 points on 12 November 2025, is the first trading day of the company it
+  split off. NSE still held it, and we had put its value back in the old company.
+- **Unexplained:** 2 days in 2017, both just over 0.05 points. Smaller daily differences in 2017 aren't explained either.
+
+All days are in `results/test7_big_days.csv`. The index values can't be shared, so only differences are in the repo. NSE's daily
+files start in 2017 for this index, so 2010 to 2017 is not checked, and the member dates of those years may be wrong too.
+
 ## What the tests changed in NICK
 
 Test 3 and the [soundness proof](../docs/soundness.md) found four bugs. One of them was a real hole in the checker: a week
@@ -193,7 +228,7 @@ Writing test 5 showed one more: `on conflict` right after a `cost` line was a sy
 
 - One author chose the outside examples, wrote the NICK versions and wrote the checker. Someone else should check them.
 - 25 examples show that NICK handles the known kinds of mistake. They don't show how common each kind is.
-- Test 5 is one index, daily prices and 31 simple strategies.
+- Test 5 is one index, daily prices and 31 simple strategies. It used the member list with the wrong dates that test 7 found.
 
 ## Run them
 
@@ -208,6 +243,7 @@ uv pip install --python /tmp/bench/bin/python -e . vectorbt==1.2.3 backtrader==1
 /tmp/bench/bin/python benchmarks/test3_engine.py
 taskset -c 0 /tmp/bench/bin/python benchmarks/test4_speed.py    # about 20 minutes, Linux
 /tmp/bench/bin/python benchmarks/test5_real.py data/nifty50     # about 10 minutes on 4 cores, needs `nk data nse` and pyarrow
+python benchmarks/test7_index.py data/nifty50_paper_2026-12-28 --index data/index_cache    # downloads 2,400 small files the first time
 ```
 
 ## Reference
