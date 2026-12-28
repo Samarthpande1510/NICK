@@ -1,0 +1,1007 @@
+base,mistake,truth,rerun,word search,full checker,"without ""strictly""",without reading ahead,without centered windows,without whole history,without back-fills,without periods labelled at the start,without today's members,without revised data and adjusted prices,without publication dates,"whole days, before","whole days, at or before",refuse every look forward
+corpus advanced_momentum,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_momentum,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus advanced_momentum,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_momentum,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_momentum,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+corpus advanced_momentum,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_momentum,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus advanced_momentum,fill a moment early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_momentum,fill a day early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_momentum,fill a moment early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_momentum,fill a day early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_momentum,fill a moment early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_momentum,fill a day early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_rm,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_rm,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus advanced_rm,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus advanced_rm,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus advanced_rm,centered window,no leak found,accepted,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,centered window,no leak found,accepted,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,centered window,no leak found,accepted,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,whole history,no leak found,accepted,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,whole history,no leak found,accepted,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,whole history,no leak found,accepted,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,centered window,no leak found,accepted,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,whole history,no leak found,accepted,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_rm,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_rm,lag with the wrong sign,no leak found,accepted,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,lag with the wrong sign,no leak found,accepted,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,centered window,no leak found,accepted,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,centered window,no leak found,accepted,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,whole history,no leak found,accepted,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,whole history,no leak found,accepted,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus advanced_rm,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus advanced_rm,fill a moment early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_rm,fill a day early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_rm,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus advanced_rm,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus advanced_rm,fill a moment early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_rm,fill a day early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus advanced_rm,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus advanced_rm,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c01_sma_cross,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c01_sma_cross,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c01_sma_cross,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c01_sma_cross,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c01_sma_cross,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c01_sma_cross,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c01_sma_cross,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c01_sma_cross,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c01_sma_cross,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c01_sma_cross,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c01_sma_cross,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+corpus c01_sma_cross,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c01_sma_cross,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c023_quantboard,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c023_quantboard,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c023_quantboard,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c023_quantboard,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c023_quantboard,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c023_quantboard,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c023_quantboard,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c023_quantboard,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c023_quantboard,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c023_quantboard,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c023_quantboard,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c023_quantboard,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c023_quantboard,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c023_quantboard,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c023_quantboard,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c023_quantboard,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c023_quantboard,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c02_future_then_lag,none,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+corpus c02_future_then_lag,today's index members,leak,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c02_future_then_lag,fill a moment early,leak,accepted,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c02_future_then_lag,fill a day early,leak,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c02_future_then_lag,lag dropped,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c02_future_then_lag,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c02_future_then_lag,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c02_future_then_lag,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c02_future_then_lag,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c02_future_then_lag,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c02_future_then_lag,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c02_future_then_lag,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c02_future_then_lag,adjusted price,leak,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c02_future_then_lag,adjusted price,leak,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c02_future_then_lag,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c02_future_then_lag,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c02_future_then_lag,adjusted price,no leak found,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c03_open_at_next_close,none,no leak found,refused,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused,accepted,refused
+corpus c03_open_at_next_close,today's index members,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c03_open_at_next_close,fill a moment early,leak,refused,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c03_open_at_next_close,fill a day early,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c03_open_at_next_close,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c03_open_at_next_close,price read a day ahead,leak,refused,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c03_open_at_next_close,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c03_open_at_next_close,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c03_open_at_next_close,adjusted price,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c03_open_at_next_close,price read a day ahead,leak,refused,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c03_open_at_next_close,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c03_open_at_next_close,adjusted price,no leak found,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c04_gap_at_close,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused,accepted,accepted
+corpus c04_gap_at_close,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c04_gap_at_close,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c04_gap_at_close,lag dropped,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c04_gap_at_close,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c04_gap_at_close,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c04_gap_at_close,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c04_gap_at_close,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c04_gap_at_close,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c04_gap_at_close,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c04_gap_at_close,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c04_gap_at_close,lag dropped,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c04_gap_at_close,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c04_gap_at_close,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c04_gap_at_close,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c04_gap_at_close,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c04_gap_at_close,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c04_gap_at_close,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c04_gap_at_close,lag dropped,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c04_gap_at_close,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c04_gap_at_close,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c04_gap_at_close,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c04_gap_at_close,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c05_recursive_filter,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c05_recursive_filter,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c05_recursive_filter,lag dropped,not valid,,,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c05_recursive_filter,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c05_recursive_filter,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c05_recursive_filter,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c05_recursive_filter,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c05_recursive_filter,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c05_recursive_filter,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c05_recursive_filter,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c05_recursive_filter,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c05_recursive_filter,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c05_recursive_filter,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c05_recursive_filter,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c05_recursive_filter,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c05_recursive_filter,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c05_recursive_filter,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c05_recursive_filter,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c05_recursive_filter,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c05_recursive_filter,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c05_recursive_filter,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c05_recursive_filter,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c05_recursive_filter,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c06_rolling_zscore,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c06_rolling_zscore,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c06_rolling_zscore,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c06_rolling_zscore,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c06_rolling_zscore,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c06_rolling_zscore,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c06_rolling_zscore,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c06_rolling_zscore,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c06_rolling_zscore,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c06_rolling_zscore,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c06_rolling_zscore,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c06_rolling_zscore,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c06_rolling_zscore,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c06_rolling_zscore,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c07_expanding_zscore,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c07_expanding_zscore,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c07_expanding_zscore,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c07_expanding_zscore,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c07_expanding_zscore,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c07_expanding_zscore,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c07_expanding_zscore,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c07_expanding_zscore,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c07_expanding_zscore,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c07_expanding_zscore,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c07_expanding_zscore,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c08_data_lag_at_close,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c08_data_lag_at_close,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c08_data_lag_at_close,dated by period end,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused
+corpus c08_data_lag_at_close,fill a moment early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c08_data_lag_at_close,lag dropped,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c08_data_lag_at_close,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c08_data_lag_at_close,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c08_data_lag_at_close,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c08_data_lag_at_close,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c08_data_lag_at_close,lag dropped,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c08_data_lag_at_close,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c08_data_lag_at_close,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c08_data_lag_at_close,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c08_data_lag_at_close,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c09_momentum_rank,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c09_momentum_rank,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c09_momentum_rank,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c09_momentum_rank,gap filled backwards,no leak found,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c09_momentum_rank,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c09_momentum_rank,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c09_momentum_rank,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c09_momentum_rank,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c09_momentum_rank,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c09_momentum_rank,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c09_momentum_rank,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c09_momentum_rank,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c10_weekly_end,none,no leak found,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c10_weekly_end,today's index members,leak,refused,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c10_weekly_end,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c10_weekly_end,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c10_weekly_end,period labelled at its start,leak,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused
+corpus c10_weekly_end,adjusted price,leak,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c10_weekly_end,fill a moment early,leak,refused,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c10_weekly_end,fill a day early,leak,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c10_weekly_end,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c10_weekly_end,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c10_weekly_end,adjusted price,leak,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c10_weekly_end,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c10_weekly_end,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c10_weekly_end,adjusted price,no leak found,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c11_ffill,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c11_ffill,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c11_ffill,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c11_ffill,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c11_ffill,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c11_ffill,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c11_ffill,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c11_ffill,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c11_ffill,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c11_ffill,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c11_ffill,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c11_ffill,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c11_ffill,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c11_ffill,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c13_centered_then_lagged,none,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+corpus c13_centered_then_lagged,today's index members,leak,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c13_centered_then_lagged,lag dropped,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c13_centered_then_lagged,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c13_centered_then_lagged,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+corpus c13_centered_then_lagged,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c13_centered_then_lagged,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c13_centered_then_lagged,adjusted price,leak,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c13_centered_then_lagged,fill a moment early,leak,accepted,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c13_centered_then_lagged,fill a day early,leak,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c13_centered_then_lagged,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c13_centered_then_lagged,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c13_centered_then_lagged,adjusted price,leak,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c13_centered_then_lagged,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c13_centered_then_lagged,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c13_centered_then_lagged,adjusted price,no leak found,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c14_relative_strength,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c14_relative_strength,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c14_relative_strength,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c14_relative_strength,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c14_relative_strength,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c14_relative_strength,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c14_relative_strength,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c14_relative_strength,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c14_relative_strength,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c14_relative_strength,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c14_relative_strength,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c14_relative_strength,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c15_esg_published,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c15_esg_published,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c15_esg_published,dated by period end,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused
+corpus c15_esg_published,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c15_esg_published,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c15_esg_published,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c15_esg_published,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c15_esg_published,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c15_esg_published,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c15_esg_published,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c15_esg_published,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c15_esg_published,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c15_esg_published,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c15_esg_published,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c15_esg_published,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c15_esg_published,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c16_breakout,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused,accepted,accepted
+corpus c16_breakout,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c16_breakout,lag dropped,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c16_breakout,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c16_breakout,price read a day ahead,leak,accepted,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c16_breakout,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c16_breakout,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c16_breakout,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c16_breakout,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c16_breakout,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c16_breakout,fill a moment early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused,accepted,accepted
+corpus c16_breakout,fill a day early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c16_breakout,price read a day ahead,leak,refused,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c16_breakout,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c16_breakout,lag dropped,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c16_breakout,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c16_breakout,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c16_breakout,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c16_breakout,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c17_open_signal_at_close,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused,accepted,accepted
+corpus c17_open_signal_at_close,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c17_open_signal_at_close,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused,accepted,accepted
+corpus c17_open_signal_at_close,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c17_open_signal_at_close,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c17_open_signal_at_close,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused,accepted,refused
+corpus c17_open_signal_at_close,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c17_open_signal_at_close,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c17_open_signal_at_close,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c17_open_signal_at_close,lag dropped,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c17_open_signal_at_close,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c17_open_signal_at_close,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c17_open_signal_at_close,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c17_open_signal_at_close,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c18_branches,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c18_branches,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c18_branches,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c18_branches,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c18_branches,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c18_branches,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c18_branches,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c18_branches,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c18_branches,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c18_branches,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c18_branches,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c18_branches,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c18_branches,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c18_branches,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c18_branches,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c18_branches,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c18_branches,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c18_branches,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c18_branches,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c18_branches,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c18_branches,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c19_inverse_volatility,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c19_inverse_volatility,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c19_inverse_volatility,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c19_inverse_volatility,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c19_inverse_volatility,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c19_inverse_volatility,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c19_inverse_volatility,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c19_inverse_volatility,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c19_inverse_volatility,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c19_inverse_volatility,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c19_inverse_volatility,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c19_inverse_volatility,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c19_inverse_volatility,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c19_inverse_volatility,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c19_inverse_volatility,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c19_inverse_volatility,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c19_inverse_volatility,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c19_inverse_volatility,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c19_inverse_volatility,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c19_inverse_volatility,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c19_inverse_volatility,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c19_inverse_volatility,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c19_inverse_volatility,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c19_inverse_volatility,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c19_inverse_volatility,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c19_inverse_volatility,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c19_inverse_volatility,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c19_inverse_volatility,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c20_mixed_events,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused,accepted,accepted
+corpus c20_mixed_events,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c20_mixed_events,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c20_mixed_events,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c20_mixed_events,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c20_mixed_events,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c20_mixed_events,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c20_mixed_events,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c20_mixed_events,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c20_mixed_events,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c20_mixed_events,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c20_mixed_events,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c20_mixed_events,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c20_mixed_events,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c20_mixed_events,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c20_mixed_events,lag dropped,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c20_mixed_events,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c20_mixed_events,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c20_mixed_events,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c20_mixed_events,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c20_mixed_events,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c20_mixed_events,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c20_mixed_events,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c20_mixed_events,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c20_mixed_events,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c21_stop_loss,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c21_stop_loss,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c21_stop_loss,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c21_stop_loss,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c21_stop_loss,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c21_stop_loss,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c21_stop_loss,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c21_stop_loss,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c21_stop_loss,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c21_stop_loss,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c21_stop_loss,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c21_stop_loss,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c21_stop_loss,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c21_stop_loss,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c21_stop_loss,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c21_stop_loss,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c21_stop_loss,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c21_stop_loss,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c21_stop_loss,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c22_leaving_universe,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c22_leaving_universe,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c22_leaving_universe,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c22_leaving_universe,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c22_leaving_universe,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+corpus c22_leaving_universe,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c22_leaving_universe,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c22_leaving_universe,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c22_leaving_universe,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c22_leaving_universe,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c22_leaving_universe,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c22_leaving_universe,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c22_leaving_universe,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c22_leaving_universe,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c22_leaving_universe,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c22_leaving_universe,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c22_leaving_universe,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c22_leaving_universe,fill a moment early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c22_leaving_universe,fill a day early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c22_leaving_universe,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c22_leaving_universe,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c22_leaving_universe,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c23_real_costs,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+corpus c23_real_costs,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+corpus c23_real_costs,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c23_real_costs,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+corpus c23_real_costs,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+corpus c23_real_costs,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c23_real_costs,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c23_real_costs,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c23_real_costs,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c23_real_costs,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c23_real_costs,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c23_real_costs,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+corpus c23_real_costs,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published shooting_star,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published shooting_star,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published shooting_star,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published shooting_star,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published shooting_star,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published shooting_star,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published shooting_star,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published shooting_star,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published shooting_star,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published shooting_star,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published shooting_star,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published shooting_star,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published shooting_star,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published shooting_star,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published shooting_star,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published shooting_star,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published shooting_star,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published shooting_star,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published shooting_star,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published shooting_star,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published shooting_star,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published shooting_star,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published shooting_star,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published shooting_star,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published shooting_star,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published shooting_star,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published shooting_star,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published shooting_star,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published shooting_star,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published shooting_star,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published shooting_star,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published shooting_star,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published shooting_star,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published shooting_star,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published mean_of_the_file,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published mean_of_the_file,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published mean_of_the_file,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published mean_of_the_file,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published mean_of_the_file,price read a day ahead,leak,refused,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published mean_of_the_file,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published mean_of_the_file,price read a day ahead,leak,refused,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published mean_of_the_file,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published mean_of_the_file,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published mean_of_the_file,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published mean_of_the_file,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published mean_of_the_file,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published mean_of_the_file,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published mean_of_the_file,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published mean_of_the_file,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published mean_of_the_file,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published mean_of_the_file,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published mean_of_the_file,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published mean_of_the_file,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published mean_of_the_file,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published size_by_highest_price,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published size_by_highest_price,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published size_by_highest_price,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published size_by_highest_price,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published size_by_highest_price,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published size_by_highest_price,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published size_by_highest_price,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published size_by_highest_price,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published size_by_highest_price,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published size_by_highest_price,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published size_by_highest_price,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published size_by_highest_price,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published size_by_highest_price,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published size_by_highest_price,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published size_by_highest_price,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published whole_history_zscore,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published whole_history_zscore,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published whole_history_zscore,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_zscore,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_zscore,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_zscore,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published whole_history_zscore,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published whole_history_zscore,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published whole_history_zscore,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_zscore,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_zscore,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_zscore,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published whole_history_zscore,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published close_signal_filled_at_open,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published close_signal_filled_at_open,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published close_signal_filled_at_open,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published close_signal_filled_at_open,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published close_signal_filled_at_open,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published close_signal_filled_at_open,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published close_signal_filled_at_open,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published close_signal_filled_at_open,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published close_signal_filled_at_open,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published close_signal_filled_at_open,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published close_signal_filled_at_open,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published close_signal_filled_at_open,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published close_signal_filled_at_open,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published close_signal_filled_at_open,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published close_signal_filled_at_open,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published close_signal_filled_at_open,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published close_signal_filled_at_open,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published exit_on_next_candle,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published exit_on_next_candle,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published exit_on_next_candle,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published exit_on_next_candle,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published exit_on_next_candle,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published exit_on_next_candle,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published exit_on_next_candle,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published exit_on_next_candle,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published exit_on_next_candle,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published exit_on_next_candle,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published exit_on_next_candle,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published exit_on_next_candle,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published exit_on_next_candle,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published exit_on_next_candle,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published exit_on_next_candle,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published exit_on_next_candle,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published exit_on_next_candle,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published todays_range_at_the_open,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published todays_range_at_the_open,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published todays_range_at_the_open,price read a day ahead,leak,accepted,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_range_at_the_open,price read a day ahead,leak,accepted,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_range_at_the_open,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_range_at_the_open,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published todays_range_at_the_open,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published todays_range_at_the_open,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published todays_range_at_the_open,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published todays_range_at_the_open,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published todays_range_at_the_open,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published todays_range_at_the_open,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published todays_range_at_the_open,lag dropped,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_range_at_the_open,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published todays_range_at_the_open,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_range_at_the_open,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_range_at_the_open,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_range_at_the_open,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published todays_range_at_the_open,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published backfilled_atr,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published backfilled_atr,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published backfilled_atr,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published backfilled_atr,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published backfilled_atr,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published backfilled_atr,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published backfilled_atr,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published backfilled_atr,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published backfilled_atr,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published backfilled_atr,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published backfilled_atr,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published backfilled_atr,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published backfilled_atr,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published backfilled_atr,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published backfilled_atr,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published backfilled_atr,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published backfilled_atr,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published backfilled_atr,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published backfilled_atr,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published backfilled_atr,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published backfilled_atr,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published backfilled_atr,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published backfilled_atr,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published filled_at_the_signal_close,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published filled_at_the_signal_close,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published filled_at_the_signal_close,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published filled_at_the_signal_close,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published filled_at_the_signal_close,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published filled_at_the_signal_close,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published filled_at_the_signal_close,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published filled_at_the_signal_close,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published filled_at_the_signal_close,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published filled_at_the_signal_close,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published filled_at_the_signal_close,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published filled_at_the_signal_close,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published filled_at_the_signal_close,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published filled_at_the_signal_close,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published filled_at_the_signal_close,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published filled_at_the_signal_close,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published filled_at_the_signal_close,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published centered_average,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published centered_average,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published centered_average,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_average,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_average,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_average,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_average,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published centered_average,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published centered_average,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published centered_average,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published centered_average,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published centered_average,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_average,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_average,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_average,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published centered_average,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published tomorrows_return,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published tomorrows_return,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published tomorrows_return,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published tomorrows_return,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published tomorrows_return,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published tomorrows_return,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published tomorrows_return,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published tomorrows_return,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published tomorrows_return,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published tomorrows_return,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published tomorrows_return,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published tomorrows_return,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published tomorrows_return,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published tomorrows_return,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published tomorrows_return,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published tomorrows_return,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published tomorrows_return,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published gap_traded_at_the_open,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused,accepted,accepted
+published gap_traded_at_the_open,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published gap_traded_at_the_open,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published gap_traded_at_the_open,lag dropped,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published gap_traded_at_the_open,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published gap_traded_at_the_open,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published gap_traded_at_the_open,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published gap_traded_at_the_open,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published gap_traded_at_the_open,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published gap_traded_at_the_open,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published gap_traded_at_the_open,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published gap_traded_at_the_open,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published gap_traded_at_the_open,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published gap_traded_at_the_open,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published gap_traded_at_the_open,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published adjusted_price_level,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published adjusted_price_level,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published adjusted_price_level,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published adjusted_price_level,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published adjusted_price_level,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published adjusted_price_level,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published adjusted_price_level,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published adjusted_price_level,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published adjusted_price_level,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published adjusted_price_level,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published adjusted_price_level,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published adjusted_price_level,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published week_labelled_at_its_start,none,no leak found,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published week_labelled_at_its_start,today's index members,leak,refused,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published week_labelled_at_its_start,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published week_labelled_at_its_start,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published week_labelled_at_its_start,period labelled at its start,leak,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused
+published week_labelled_at_its_start,adjusted price,leak,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published week_labelled_at_its_start,fill a moment early,leak,refused,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published week_labelled_at_its_start,fill a day early,leak,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published week_labelled_at_its_start,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published week_labelled_at_its_start,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published week_labelled_at_its_start,adjusted price,leak,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published week_labelled_at_its_start,fill a moment early,leak,refused,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published week_labelled_at_its_start,fill a day early,leak,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published week_labelled_at_its_start,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published week_labelled_at_its_start,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published week_labelled_at_its_start,adjusted price,no leak found,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published month_high_before_it_happens,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published month_high_before_it_happens,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published month_high_before_it_happens,price read a day ahead,leak,accepted,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published month_high_before_it_happens,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published month_high_before_it_happens,period labelled at its start,leak,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused
+published month_high_before_it_happens,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published month_high_before_it_happens,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published month_high_before_it_happens,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published month_high_before_it_happens,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published month_high_before_it_happens,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published month_high_before_it_happens,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published month_high_before_it_happens,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published month_high_before_it_happens,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published month_high_before_it_happens,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published month_high_before_it_happens,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published swing_low_on_its_own_day,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published swing_low_on_its_own_day,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published swing_low_on_its_own_day,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published swing_low_on_its_own_day,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published swing_low_on_its_own_day,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published swing_low_on_its_own_day,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published swing_low_on_its_own_day,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published swing_low_on_its_own_day,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published swing_low_on_its_own_day,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published swing_low_on_its_own_day,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published swing_low_on_its_own_day,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published swing_low_on_its_own_day,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published swing_low_on_its_own_day,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published swing_low_on_its_own_day,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published swing_low_on_its_own_day,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published swing_low_on_its_own_day,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published whole_history_minmax,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published whole_history_minmax,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published whole_history_minmax,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_minmax,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published whole_history_minmax,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published whole_history_minmax,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_minmax,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_minmax,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_minmax,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_minmax,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published whole_history_minmax,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published whole_history_minmax,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published whole_history_minmax,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published whole_history_minmax,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_minmax,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_minmax,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_minmax,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published whole_history_minmax,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published whole_history_threshold,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published whole_history_threshold,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published whole_history_threshold,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_threshold,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published whole_history_threshold,whole history,no leak found,accepted,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published whole_history_threshold,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published whole_history_threshold,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published whole_history_threshold,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_threshold,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_threshold,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_threshold,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_threshold,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published whole_history_threshold,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published whole_history_threshold,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published group_mean_of_all_rows,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published group_mean_of_all_rows,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published group_mean_of_all_rows,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published group_mean_of_all_rows,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published group_mean_of_all_rows,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published group_mean_of_all_rows,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published group_mean_of_all_rows,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published group_mean_of_all_rows,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published group_mean_of_all_rows,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published group_mean_of_all_rows,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published group_mean_of_all_rows,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published group_mean_of_all_rows,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published group_mean_of_all_rows,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published group_mean_of_all_rows,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published group_mean_of_all_rows,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published bands_from_all_residuals,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published bands_from_all_residuals,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published bands_from_all_residuals,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published bands_from_all_residuals,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published bands_from_all_residuals,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published bands_from_all_residuals,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published bands_from_all_residuals,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published bands_from_all_residuals,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published bands_from_all_residuals,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published bands_from_all_residuals,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published bands_from_all_residuals,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published bands_from_all_residuals,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published bands_from_all_residuals,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published bands_from_all_residuals,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published bands_from_all_residuals,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published bands_from_all_residuals,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published bands_from_all_residuals,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published bands_from_all_residuals,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published results_on_the_quarter_end,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published results_on_the_quarter_end,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published results_on_the_quarter_end,dated by period end,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused
+published results_on_the_quarter_end,fill a moment early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published results_on_the_quarter_end,fill a day early,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published results_on_the_quarter_end,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published results_on_the_quarter_end,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published results_on_the_quarter_end,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published results_on_the_quarter_end,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published results_on_the_quarter_end,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published todays_index_members,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published todays_index_members,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published todays_index_members,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_index_members,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_index_members,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_index_members,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_index_members,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published todays_index_members,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published todays_index_members,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published todays_index_members,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published todays_index_members,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published todays_index_members,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_index_members,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_index_members,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published todays_index_members,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published todays_index_members,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published chikou_span,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published chikou_span,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published chikou_span,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published chikou_span,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published chikou_span,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published chikou_span,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published chikou_span,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published chikou_span,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published chikou_span,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published chikou_span,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published chikou_span,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published chikou_span,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published chikou_span,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published chikou_span,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published chikou_span,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published chikou_span,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published centered_dpo,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published centered_dpo,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+published centered_dpo,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_dpo,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_dpo,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+published centered_dpo,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published centered_dpo,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+published centered_dpo,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_dpo,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+published centered_dpo,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+published centered_dpo,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published centered_dpo,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published centered_dpo,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published centered_dpo,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+published centered_dpo,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_dpo,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_dpo,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+published centered_dpo,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+published centered_dpo,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 sma_cross,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+test 3 sma_cross,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+test 3 sma_cross,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 sma_cross,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 sma_cross,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 sma_cross,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 sma_cross,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 sma_cross,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 sma_cross,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 sma_cross,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 sma_cross,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 sma_cross,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 sma_cross,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 sma_cross,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 sma_cross,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 sma_cross,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 zscore,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+test 3 zscore,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+test 3 zscore,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 zscore,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 zscore,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 zscore,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 zscore,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 zscore,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 zscore,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 zscore,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 zscore,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 top_momentum,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+test 3 top_momentum,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+test 3 top_momentum,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 top_momentum,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 top_momentum,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 top_momentum,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 top_momentum,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 top_momentum,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 top_momentum,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 rsi,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+test 3 rsi,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+test 3 rsi,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 rsi,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 rsi,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 rsi,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 rsi,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 rsi,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 rsi,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 breakout_10_days,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+test 3 breakout_10_days,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+test 3 breakout_10_days,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 breakout_10_days,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 breakout_10_days,lag dropped,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+test 3 breakout_10_days,lag with the wrong sign,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 breakout_10_days,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 breakout_10_days,price read a day ahead,no leak found,accepted,refused,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused
+test 3 breakout_10_days,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 breakout_10_days,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 breakout_10_days,gap filled backwards,no leak found,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 breakout_10_days,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 stop_loss,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+test 3 stop_loss,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+test 3 stop_loss,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 stop_loss,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 stop_loss,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 stop_loss,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 stop_loss,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 stop_loss,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 stop_loss,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 stop_loss,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 stop_loss,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 stop_loss,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 stop_loss,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 stop_loss,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 stop_loss,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 short_the_high,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+test 3 short_the_high,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+test 3 short_the_high,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 short_the_high,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 short_the_high,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 short_the_high,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 short_the_high,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 short_the_high,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 short_the_high,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 short_the_high,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 short_the_high,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 short_the_high,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 short_the_high,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 short_the_high,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 short_the_high,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 short_the_high,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 short_the_high,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 short_the_high,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 short_the_high,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 short_the_high,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 short_the_high,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 short_the_high,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 calm_stocks,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted
+test 3 calm_stocks,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+test 3 calm_stocks,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 calm_stocks,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 calm_stocks,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 calm_stocks,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 calm_stocks,adjusted price,no leak found,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 calm_stocks,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 calm_stocks,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 calm_stocks,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 calm_stocks,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 calm_stocks,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 calm_stocks,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 calm_stocks,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 calm_stocks,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 calm_stocks,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 calm_stocks,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 calm_stocks,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 calm_stocks,fill a day early,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 calm_stocks,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 calm_stocks,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 calm_stocks,centered window,leak,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 calm_stocks,whole history,leak,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 calm_stocks,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 calm_stocks,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 calm_stocks,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 calm_stocks,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 gap_at_the_close,none,no leak found,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,accepted,refused,accepted,accepted
+test 3 gap_at_the_close,today's index members,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused
+test 3 gap_at_the_close,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 gap_at_the_close,lag dropped,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 gap_at_the_close,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 gap_at_the_close,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 gap_at_the_close,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 gap_at_the_close,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 gap_at_the_close,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 gap_at_the_close,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused
+test 3 gap_at_the_close,fill a moment early,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 gap_at_the_close,lag dropped,leak,accepted,accepted,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 gap_at_the_close,lag with the wrong sign,leak,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 gap_at_the_close,price read a day ahead,leak,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused,refused,refused,refused
+test 3 gap_at_the_close,price read a day ahead,leak,accepted,refused,refused,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused
+test 3 gap_at_the_close,gap filled backwards,leak,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 gap_at_the_close,gap filled backwards,leak,accepted,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused,refused,refused,refused
+test 3 gap_at_the_close,adjusted price,leak,accepted,accepted,refused,refused,refused,refused,refused,refused,refused,refused,accepted,refused,refused,refused,refused

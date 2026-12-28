@@ -3,7 +3,7 @@
 The plan, what counts as a pass and every later change are in [PROTOCOL.md](PROTOCOL.md). It was committed before any of
 these tests ran. The numbers below come from the files in `results/`.
 
-All prices in tests 1 to 4 are made up from a fixed seed, so they don't say whether a strategy makes money. Tests 5 and 7 use real ones.
+All prices in tests 1 to 4 are made up from a fixed seed, so they don't say whether a strategy makes money. Tests 5, 7, 12 and 13 use real ones.
 
 ## Test 1: does NICK catch look-ahead mistakes?
 
@@ -366,6 +366,70 @@ It can't say that NICK is better at everything, that it catches more than weir, 
 **Limits.** The author of NICK planned this and wrote both versions. Random rules are not what people write. Speed was measured on one
 machine. weir's author should be asked to check the weir code before the paper is sent anywhere.
 
+## Test 11: planted mistakes
+
+[test11_planted.py](test11_planted.py) takes 58 strategies without a mistake and plants one mistake at a time, wherever it fits. That gives
+1,006 different programs with the originals. Changing the future decides which of them really leak: 789 do, in 216 no leak was found, and 1 has no answer.
+
+| | Leaking programs caught, of 789 | Refused with no leak found, of 216 |
+| --- | --- | --- |
+| NICK | 789 (100%, range 99.5 to 100) | 110 (51%) |
+| a search for suspicious words | 444 (56%) | 74 (34%) |
+| running again on shorter data | 394 (50%) | 7 (3%) |
+
+NICK accepts all 58 originals. The 110 are planted changes that happen to do no harm. 59 of them use adjusted prices, where the adjustment can cancel
+out, and 36 fill gaps from later values. NICK looks at when a value is known, not at whether it matters, so it refuses these too.
+
+The rerun mostly misses early fills, adjusted prices and today's members, because old signals stay the same. Its 7 false alarms are all on the last day of
+the shorter data, where the next open is missing or a week looks finished.
+
+**Random strategies.** 4,000 new ones. 2,246 leak and NICK refused all of them. It also refused 201 of the 1,754 with no leak found (11%).
+
+**Taking one rule away** lets these leaks through:
+
+| Rule taken away | Planted, of 789 | Random, of 2,246 |
+| --- | --- | --- |
+| reading ahead | 181 | 109 |
+| back-fills | 146 | 5 |
+| "strictly before" (becomes "at or before") | 129 | 790 |
+| revised data and adjusted prices | 92 | 0 |
+| today's members | 58 | 0 |
+| whole history | 45 | 18 |
+| centered windows | 41 | 3 |
+| publication dates | 3 | 0 |
+| periods labelled at the start | 3 | 0 |
+
+A clock with whole days only, no open or close, lets 361 and 1,849 through if a value of the same day may be used. If it may not, nothing gets
+through, but more harmless programs are refused: 120 and 289, against 110 and 201.
+
+A 0 means that no random strategy depended on that rule alone. The generator doesn't make most of those kinds.
+
+## Test 12: when does the advantage disappear?
+
+[test12_timing.py](test12_timing.py) moves only the moment of the fill, on real NIFTY 50 data. Return in % a year:
+
+| | same open | same close | next open | next close | 5 days later, close |
+| --- | --- | --- | --- | --- | --- |
+| sma_cross | 14.7 | 5.7 | 6.0 | 6.2 | 7.9 |
+| zscore | -34.8 | 3.0 | 3.1 | 5.5 | 5.7 |
+| top_momentum | 48.9 | -1.3 | -2.5 | -1.1 | -0.1 |
+| rsi | -11.4 | 10.7 | 10.9 | 10.2 | 10.5 |
+| breakout_10_days | 66.1 | 1.0 | -1.6 | -0.3 | 1.8 |
+| stop_loss | 35.3 | 7.6 | 8.6 | 7.3 | 2.8 |
+| short_the_high | -37.5 | -7.6 | -7.1 | -7.1 | -7.9 |
+| calm_stocks | 65.8 | 2.0 | 2.2 | 3.4 | 3.7 |
+
+The first two columns are look-ahead. In all 8 strategies the largest step is the one between them. Filling at the same close is still look-ahead, and NICK refuses
+it, but here it is never more than 2.6 points from the next open. So nearly all of the error comes from being paid for the day that gave the signal.
+
+That also explains the direction. In the honest trades, the average move from the open of the signal day to the next open, entries minus exits, has the same sign as
+the change in test 5 for all 8 strategies: for example +2.6% a trade for the breakout and -4.7% for the RSI dip.
+
+## Test 13: are the results of test 5 just luck?
+
+Before a correction, 23 of the 31 differences are clear at 5%. After Holm's correction for making 31 comparisons 22 are, with blocks of 5, 20 or 60 days. The one that
+drops out is "mean of the file", whose difference is tiny anyway.
+
 ## What the tests changed in NICK
 
 Test 3 and the [soundness proof](../docs/soundness.md) found four bugs. One of them was a real hole in the checker: a week
@@ -396,6 +460,11 @@ uv pip install --python /tmp/bench/bin/python -e . vectorbt==1.2.3 backtrader==1
 taskset -c 0 /tmp/bench/bin/python benchmarks/test4_speed.py    # about 20 minutes, Linux
 /tmp/bench/bin/python benchmarks/test5_real.py data/nifty50_paper_2026-12-28_dates     # about 10 minutes on 4 cores, needs `nk data nse` and pyarrow
 python benchmarks/test7_index.py data/nifty50_paper_2026-12-28 --index data/index_cache    # downloads 2,400 small files the first time
+```
+
+```
+python benchmarks/test11_planted.py     # about 8 minutes on 4 cores
+/tmp/bench/bin/python benchmarks/test12_timing.py data/nifty50_paper_2026-12-28_dates   # tests 12 and 13
 ```
 
 Test 6 runs other people's code, so do it without network access and away from your own files. Build weir and sigc's Python
