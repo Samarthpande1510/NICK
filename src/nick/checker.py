@@ -66,6 +66,10 @@ OTHER_NAMES = {
     "diff": "momentum",
     "median": "middle",
     "ln": "log",
+    "beta": "rolling_slope",
+    "regression": "rolling_slope",
+    "linreg": "rolling_slope",
+    "filtfilt": "two_sided_ema",
     "ffill_na": "ffill",
 }
 LAG_FUNCTIONS = {"shift", "lag", "delay", "ref", "previous", "prev"}
@@ -81,6 +85,8 @@ _PAST_VERSION = {
     "zscore": "expanding_zscore",
     "mean": "expanding_mean",
     "std": "expanding_std",
+    "slope": "expanding_slope",
+    "two_sided_ema": "ema",
     "bfill": "ffill",
     "interpolate": "ffill",
 }
@@ -1296,6 +1302,8 @@ class _Checker:
                 else "lag the signal with [1]"
             )
         if code is Code.E003:
+            if isinstance(root.expr, A.Call) and root.expr.fn in ("slope", "two_sided_ema"):
+                return BUILTINS[root.expr.fn].fix
             return "use a rolling (rolling_zscore, sma, rolling_std) or expanding version instead"
         if code is Code.E004:
             return "remove `center=true`; a trailing window uses only past bars"

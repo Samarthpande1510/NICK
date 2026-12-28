@@ -144,6 +144,8 @@ class Bulk:
             if any(isinstance(v, A.Bool) and v.value for _, v in e.kwargs):
                 raise NotCovered
             return self._window(fn, self._eval(args[0]), self.ev._int(args[1]))
+        if fn == "rolling_slope":
+            return self._slope(self._eval(args[0]), self._eval(args[1]), self.ev._int(args[2]))
         if fn in ("climbing", "dropping"):
             return self._steps(fn, self._eval(args[0]), self.ev._int(args[1]))
         if fn == "ema":
@@ -216,6 +218,24 @@ class Bulk:
                     if fn == "rolling_zscore":
                         r = np.where(r > 0, (x[a:b] - mean) / r, np.nan)
             out[a:b] = r
+        return out
+
+    def _slope(self, y: FloatArr, x: FloatArr, n: int) -> FloatArr:
+        from nick.evaluator import STILL
+
+        if n < 1 or self.S < 2:
+            raise NotCovered
+        out = self._full(np.nan)
+        for a, b in self._blocks(n - 1):
+            days = [slice(a - n + 1 + i, b - n + 1 + i) for i in range(n)]
+            my, mx = sum(y[d] for d in days) / n, sum(x[d] for d in days) / n
+            both, own, size = (np.zeros((b - a, self.S)) for _ in range(3))
+            for d in days:
+                dx = x[d] - mx
+                both += dx * (y[d] - my)
+                own += dx * dx
+                size += x[d] * x[d]
+            out[a:b] = np.where(own > STILL * size, both / own, np.nan)
         return out
 
     def _steps(self, fn: str, x: FloatArr, n: int) -> FloatArr:

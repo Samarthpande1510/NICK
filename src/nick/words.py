@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from nick.builtins import Arg, Builtin
 from nick.checker import ALLOWABLE
+from nick.units import SLOPES
 
 KEYWORDS: dict[str, str] = {
     "strategy": "A strategy block: `strategy name on universe { ... }`. A file may hold several.",
@@ -81,6 +82,8 @@ def arg_names(b: Builtin) -> list[str]:
         return ["x", "lo", "hi"]
     if b.name == "quantile":
         return ["x", "q"]
+    if b.name in SLOPES:
+        return ["y", "x", "n"][: len(b.args)]
     names = [_ARG_NAMES[a] for a in b.args]
     if names.count("x") > 1:
         letters = iter("abcdef")
