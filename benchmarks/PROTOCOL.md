@@ -206,3 +206,12 @@ asked to check their column.
   choice is by name, as before) and `cash earns 0%`. Tests 1 and 3 were run again and every number is the same. For test
   5, 13 of the runs were repeated with the old and the new version and gave the same final value to the last digit.
 - **28 December 2026.** Test 6 added, before building or running sigc or weir.
+- **28 December 2026, test 6, while writing the versions.** Three things the rules left open. "Can't happen" means that the
+  attempts are refused and the fixed version can be written. A version that takes several attempts is caught if one of them gets a look-ahead
+  error. For the 3 mistakes that NICK doesn't see, there is no evidence to look for, because they are made before the strategy is written.
+- **28 December 2026, test 6, after the first run.** `filled_at_the_signal_close` in sigc first came out as "not shown". Our
+  own copy of its calculation left the first 19 days empty, but sigc averages the days there are. With that corrected the two agree to
+  the last digit, and the result is "missed". Two attempts were also reworded: one for weir had the word
+  "lookahead" in it, so the script took the reply for a look-ahead error, and one gave an unrelated warning about weights.
+- **28 December 2026, test 6.** Two checks were added that were not planned: every fixed version is run again with all later prices
+  changed, and the 4 mistakes in the data are given to weir without saying what the data is.

@@ -1,0 +1,39 @@
+name,result,said,evidence,fixed,fixed_leaks,note
+shooting_star,caught,error[W0101]: lookahead bias: this reads data from the future error[W0101]: lookahead bias: this reads data from the future,,accepted,no leak found,
+mean_of_the_file,caught,"error[W0102]: lookahead bias: `.mean()` summarises the whole history, including the future",,accepted,no leak found,
+size_by_highest_price,caught,"error[W0102]: lookahead bias: `.max()` summarises the whole history, including the future",,accepted,no leak found,
+whole_history_zscore,caught,"error[W0102]: lookahead bias: `.mean()` summarises the whole history, including the future error[W0102]: lookahead bias: `.std()` summarises the whole history, including the future",,accepted,no leak found,
+close_signal_filled_at_open,can't happen,unknown fill model 'open'; only 'tradingview' exists so far,,accepted,no leak found,orders are decided at the close and fill at the next open
+exit_on_next_candle,caught,error[W0101]: lookahead bias: this reads data from the future,,accepted,no leak found,
+todays_range_at_the_open,can't happen,unknown fill model 'open'; only 'tradingview' exists so far,,accepted,no leak found,orders are decided at the close and fill at the next open
+backfilled_atr,caught,error[W0103]: lookahead bias: back-fill copies future values into the past,,accepted,no leak found,
+filled_at_the_signal_close,warned,"W0907: `s` fills at the close its weights read (fills=""close""): an optimistic baseline no live process can trade; the default fills at the next open",,accepted,no leak found,"a @strategy can't do it: entries fill at the next open, and an exit at the close that reads that close is refused (W0106)"
+centered_average,caught,error[W0104]: lookahead bias: centred window uses future ticks,,accepted,no leak found,
+tomorrows_return,caught,error[W0101]: lookahead bias: this reads data from the future,,accepted,no leak found,
+gap_traded_at_the_open,can't happen,unknown fill model 'open'; only 'tradingview' exists so far,,accepted,no leak found,"fills at the next open; buying at the same day's close, as NICK's fixed version does, can't be written either"
+adjusted_price_level,caught,error[W0214]: lookahead bias: `adjusted price (as supplied)` compared with the fixed level `60`: its scale depends on later splits,,accepted,no leak found,only because the column is declared AdjustedPrice; declared as Price it is accepted
+week_labelled_at_its_start,can't happen,timeframe() got an unexpected keyword argument 'label',,accepted,no leak found,a week is visible only once it has closed
+month_high_before_it_happens,can't happen,timeframe() got an unexpected keyword argument 'start',,accepted,no leak found,a month is visible only once it has closed
+swing_low_on_its_own_day,caught,error[W0104]: lookahead bias: centred window uses future ticks,,accepted,no leak found,
+whole_history_minmax,caught,"error[W0102]: lookahead bias: `.min()` summarises the whole history, including the future error[W0102]: lookahead bias: `.max()` summarises the whole history, including the future error[W0102]: lookahead bias: `.min()` summarises the whole history, including the future",,accepted,no leak found,
+whole_history_threshold,caught,"error[W0102]: lookahead bias: `.quantile()` summarises the whole history, including the future",,accepted,no leak found,
+group_mean_of_all_rows,caught,"error[W0102]: lookahead bias: `.mean()` summarises the whole history, including the future",,accepted,no leak found,
+bands_from_all_residuals,caught,"error[W0102]: lookahead bias: `.std()` summarises the whole history, including the future",,accepted,no leak found,
+results_on_the_quarter_end,caught,"""event input `eps` needs a `known_at` column (or an index named `known_at`): the time each event became known; columns: ['eps', 'instrument', 'period']""",,accepted,no leak found,"a table without a publication time is refused; writing the quarter end into known_at, or joining in pandas first, is accepted"
+restated_results,caught,"error[W0220]: lookahead along the revision axis: `s` returns a value computed from a `vintage=""restated""` event table",,accepted,no leak found,"the table has to say vintage=""restated""; saying ""pit"" is accepted"
+todays_index_members,caught,"`backtest` takes no static `universe=` list: a list chosen today (index members, instruments that still trade) is lookahead along the instrument axis (survivorship). Pass every instrument's rows, including those that delisted, and narrow the universe inside the signal with a causal filter, e.g. `cs_",,accepted,no leak found,"leaving the other stocks out of the file first only warns (W0901), and only with 50 or more stocks over 3 years"
+chikou_span,caught,error[W0101]: lookahead bias: this reads data from the future,,accepted,no leak found,
+centered_dpo,caught,error[W0101]: lookahead bias: this reads data from the future,,accepted,no leak found,
+last row by position,can't be written,'Expr' object has no attribute 'iloc',,,,
+model fitted on the test years,caught,"error[W0102]: lookahead bias: `np.polyfit` works on the whole history, including the future error[W0303]: series cannot be indexed or sliced inside a signal",,accepted,no leak found,
+market regimes from all the data,can't be written,name 'gaussian_mixture' is not defined,,,,no models
+rows shuffled before the split,can't be written,x must be an integer or at least 1-dimensional,,,,
+pair ratio from the whole period,caught,"error[W0102]: lookahead bias: `np.cov` works on the whole history, including the future error[W0303]: series cannot be indexed or sliced inside a signal error[W0102]: lookahead bias: `np.var` works on the whole history, including the future",,accepted,no leak found,written on two prices of one stock; two stocks are two inputs in the same way
+revised economic figures,caught,"error[W0220]: lookahead along the revision axis: `s` returns a value computed from a `vintage=""restated""` event table",,accepted,no leak found,"the table has to say vintage=""restated"""
+director dealings on the trade date,caught,"""event input `deal` needs a `known_at` column (or an index named `known_at`): the time each event became known; columns: ['instrument', 'size', 'trade_date']""",,accepted,no leak found,a table without the time of disclosure is refused
+order of prices inside a candle,can't happen,trail() got an unexpected keyword argument 'moves',,accepted,no leak found,"a trailing stop moves only at the close; inside a day it assumes a fixed path, as TradingView does"
+recalculating after a fill,caught,error[W0101]: lookahead bias: this reads data from the future,,accepted,no leak found,a limit at today's high waits for the next day
+two-sided smoothing filters,caught,"error[W0102]: lookahead bias: `np.fft.fft` works on the whole history, including the future error[W0102]: lookahead bias: `np.fft.ifft` works on the whole history, including the future",,accepted,no leak found,
+settings picked on the test years,missed,,the mistake is made before the strategy is written,,,weir.sweep reports the deflated Sharpe ratio and the chance of overfitting next to the best setting
+stocks picked with hindsight,missed,,the mistake is made before the strategy is written,,,a filter chosen with hindsight; a list of names (universe=) or will_delist() is refused
+wrong dates in the data,"missed, in the data",,the mistake is made before the strategy is written,,,only dates left as midnight times are refused

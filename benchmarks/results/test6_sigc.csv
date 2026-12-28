@@ -1,0 +1,39 @@
+name,result,said,evidence,fixed,fixed_leaks,note
+shooting_star,caught,Type error: look-ahead bias: signal 's' reads 1 bar(s) of future data. A forward-looking operator (e.g. lag/ret/delta with a negative period) references bars not yet observable at decision time. Emitted signals must be point-in-time safe (peek <= 0).,,accepted,no leak found,
+mean_of_the_file,can't happen,"Type error: Unknown function: 'mean'. Did you mean: 'rolling_mean', 'demean'?",,accepted,no leak found,statistics over time only look back
+size_by_highest_price,can't be written,"Type error: max() takes 2 input(s), got 1",,,,every position in a book has the same size
+whole_history_zscore,can't happen,"Type error: Unknown function: 'mean'. Did you mean: 'rolling_mean', 'demean'?",,accepted,no leak found,statistics over time only look back
+close_signal_filled_at_open,missed,,2 earlier returns change with prices after the open,accepted,no leak found,trading at the open is written by loading the open prices first
+exit_on_next_candle,caught,Type error: look-ahead bias: signal 's' reads 1 bar(s) of future data. A forward-looking operator (e.g. lag/ret/delta with a negative period) references bars not yet observable at decision time. Emitted signals must be point-in-time safe (peek <= 0).,,accepted,no leak found,
+todays_range_at_the_open,missed,,2 earlier returns change with prices after the open,accepted,no leak found,trading at the open is written by loading the open prices first
+backfilled_atr,can't happen,Type error: Unknown function: 'bfill',,accepted,no leak found,gaps can only be filled with a constant
+filled_at_the_signal_close,missed,,fills at the signal's own price (largest difference 5.2e-18),accepted,no leak found,this is how every sigc backtest trades unless the signal is lagged by hand
+centered_average,caught,Type error: look-ahead bias: signal 's' reads 10 bar(s) of future data. A forward-looking operator (e.g. lag/ret/delta with a negative period) references bars not yet observable at decision time. Emitted signals must be point-in-time safe (peek <= 0).,,accepted,no leak found,
+tomorrows_return,caught,Type error: look-ahead bias: signal 's' reads 1 bar(s) of future data. A forward-looking operator (e.g. lag/ret/delta with a negative period) references bars not yet observable at decision time. Emitted signals must be point-in-time safe (peek <= 0).,,accepted,no leak found,
+gap_traded_at_the_open,missed,,fills at the signal's own price (largest difference 1.4e-17),accepted,no leak found,trading at the open is written by loading the open prices first
+adjusted_price_level,"missed, in the data",,172 earlier returns change with a later split,accepted,no leak found,
+week_labelled_at_its_start,can't be written,Type error: Unknown function: 'resample'. Did you mean: 'le'?,,,,no calendar
+month_high_before_it_happens,can't be written,Type error: Unknown function: 'resample'. Did you mean: 'le'?,,,,no calendar
+swing_low_on_its_own_day,caught,Type error: look-ahead bias: signal 's' reads 2 bar(s) of future data. A forward-looking operator (e.g. lag/ret/delta with a negative period) references bars not yet observable at decision time. Emitted signals must be point-in-time safe (peek <= 0).,,accepted,no leak found,
+whole_history_minmax,can't happen,"Type error: min() takes 2 input(s), got 1",,accepted,no leak found,statistics over time only look back
+whole_history_threshold,can't happen,"Type error: Unknown function: 'ts_quantile'. Did you mean: 'le', 'ts_argmax', 'ts_argmin'?",,accepted,no leak found,quantile() compares the stocks of one day
+group_mean_of_all_rows,can't happen,"Type error: Unknown function: 'mean'. Did you mean: 'rolling_mean', 'demean'?",,accepted,no leak found,demean() compares the stocks of one day
+bands_from_all_residuals,can't happen,Type error: Unknown function: 'std'. Did you mean: 'rolling_std'?,,accepted,no leak found,statistics over time only look back
+results_on_the_quarter_end,"missed, in the data",,12 earlier returns change with a later report,accepted,no leak found,
+restated_results,"missed, in the data",,177 earlier returns change with a later correction,accepted,no leak found,
+todays_index_members,"missed, in the data",,198 earlier returns change with a later member,accepted,no leak found,
+chikou_span,caught,Type error: look-ahead bias: signal 's' reads 26 bar(s) of future data. A forward-looking operator (e.g. lag/ret/delta with a negative period) references bars not yet observable at decision time. Emitted signals must be point-in-time safe (peek <= 0).,,accepted,no leak found,
+centered_dpo,caught,Type error: look-ahead bias: signal 's' reads 11 bar(s) of future data. A forward-looking operator (e.g. lag/ret/delta with a negative period) references bars not yet observable at decision time. Emitted signals must be point-in-time safe (peek <= 0).,,accepted,no leak found,
+last row by position,can't be written,Type error: Unknown function: 'last',,,,
+model fitted on the test years,can't be written,Type error: Unknown function: 'regression',,,,
+market regimes from all the data,can't be written,Type error: Unknown function: 'regime',,,,
+rows shuffled before the split,can't be written,Type error: Unknown function: 'shuffle'. Did you mean: 'le'?,,,,
+pair ratio from the whole period,can't be written,Type error: Unknown function: 'cov',,,,
+revised economic figures,"missed, in the data",,177 earlier returns change with a later correction,accepted,no leak found,
+director dealings on the trade date,"missed, in the data",,12 earlier returns change with a later report,accepted,no leak found,
+order of prices inside a candle,can't be written,Type error: Unknown function: 'trailing_stop',,,,
+recalculating after a fill,can't be written,Type error: Unknown function: 'limit',,,,
+two-sided smoothing filters,can't be written,"Type error: Unknown function: 'filtfilt'. Did you mean: 'lt', 'fill_nan'?",,,,
+settings picked on the test years,missed,,the mistake is made before the strategy is written,,,"sigc run --trials 20 lowers the Sharpe ratio for the search, if you tell it the number"
+stocks picked with hindsight,missed,,the mistake is made before the strategy is written,,,
+wrong dates in the data,"missed, in the data",,the mistake is made before the strategy is written,,,

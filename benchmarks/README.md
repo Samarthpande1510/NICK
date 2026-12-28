@@ -181,6 +181,66 @@ tables show the second run. The answer didn't change: no difference in the two t
 and no strategy switched between looking better and looking worse. One changed from no clear difference to slightly worse
 (group mean of all rows, -0.1 points in both runs). The first results are in `results/test5_real_first_data.csv`.
 
+## Test 6: the other languages that refuse look-ahead
+
+[sigc](https://github.com/esploro-group/sigc) and [weir](https://github.com/Dodaflop1/weir) also refuse look-ahead when a
+strategy is compiled. Both were built from their newest commit on 28 December 2026. The rules were committed before either
+was run. The code of every version is in [outside/rivals.py](outside/rivals.py).
+
+**The 25 published mistakes of test 1**
+
+| | NICK | weir | sigc |
+| --- | --- | --- | --- |
+| caught: refused, with an error about look-ahead | 25 | 19 | 7 |
+| warned | 0 | 1 | 0 |
+| can't happen: only the safe form exists | 0 | 5 | 7 |
+| can't be written: the feature is missing | 0 | 0 | 3 |
+| missed | 0 | 0 | 4 |
+| missed, in the data: the mistake is inside a file | 0 | 0 | 4 |
+| fixed versions refused | 0 of 25 | 0 of 25 | 0 of 22 |
+
+**weir let none of the 25 through without a word, so on this test it does as well as NICK.** The one that only gets a warning
+is a trade at the close that decided it. NICK's own column is not a fair win: the 25 were kept because they can be written in NICK.
+
+The 4 that sigc missed are all about the price a trade fills at. A sigc backtest holds a position from the very close its
+signal used, unless the signal is lagged by hand. Three of the 4 are trades at the open, which sigc has no word for. They were
+written by giving it the opening prices as the traded prices. If those three are counted as "can't be written", it missed 1.
+
+The 4 in the data are adjusted prices, quarter-end dates, restated results and today's index members. In sigc a file is just
+numbers. weir and NICK catch them only when they are told what the data is. With the same data described wrongly, weir
+accepted all 4 (for index members it warns only with 50 stocks or more over 3 years), and NICK can't see a wrongly described file either.
+
+**The 13 mistakes that NICK can't write (10) or can't see (3)**
+
+| | weir | sigc |
+| --- | --- | --- |
+| caught | 6 | 0 |
+| can't happen | 1 | 0 |
+| can't be written | 3 | 8 |
+| missed | 2 | 2 |
+| missed, in the data | 1 | 3 |
+
+**Their own examples in NICK.** Of the 14 look-ahead examples in the documentation of sigc and weir, NICK catches 11. One
+can't happen, and two can't be written: reading the next row's date, and asking whether a stock will be delisted.
+
+**What they do better than NICK**
+
+- weir catches 6 mistakes that NICK has no way to write: a regression or a pair ratio fitted on all the data, two-sided
+  filters, a limit order at a future price, revised economic figures, and dealings used before they were disclosed.
+- weir handles intraday prices, stops and limit orders, live trading, and events with their time of publication. NICK has only daily bars.
+- When you search for the best setting, both can report a Sharpe ratio corrected for the number of tries. weir also reports
+  the chance of overfitting. NICK has neither.
+
+**What only NICK does here**
+
+- You write the moment of each trade, open or close, and that moment is checked. A market order in weir is always
+  decided at the close and filled at the next open, so buying at today's close on what was known at the open can't be written in a weir strategy.
+- The history of the NIFTY 50's members is built in, and a strategy on today's list is refused.
+- There is a written proof for the checker. We found none in the documentation of the other two, which rely on tests.
+
+**Limits.** The same person wrote NICK and all these versions, and had read both projects' documentation before writing the
+rules. Both projects change every week. Their authors should be asked to check their column before the paper is sent anywhere.
+
 ## What the tests changed in NICK
 
 Test 3 and the [soundness proof](../docs/soundness.md) found four bugs. One of them was a real hole in the checker: a week
@@ -208,6 +268,15 @@ uv pip install --python /tmp/bench/bin/python -e . vectorbt==1.2.3 backtrader==1
 /tmp/bench/bin/python benchmarks/test3_engine.py
 taskset -c 0 /tmp/bench/bin/python benchmarks/test4_speed.py    # about 20 minutes, Linux
 /tmp/bench/bin/python benchmarks/test5_real.py data/nifty50     # about 10 minutes on 4 cores, needs `nk data nse` and pyarrow
+```
+
+Test 6 runs other people's code, so do it without network access and away from your own files. Build weir and sigc's Python
+bindings (`crates/pysigc`) from the commits in PROTOCOL.md, in one environment with pandas:
+
+```
+python benchmarks/test6_rivals.py weir benchmarks/results
+python benchmarks/test6_rivals.py sigc benchmarks/results
+python benchmarks/test6_rivals.py nick benchmarks/results       # in NICK's own environment
 ```
 
 ## Reference
