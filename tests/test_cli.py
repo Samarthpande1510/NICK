@@ -207,6 +207,8 @@ def test_membership_note_uses_builtin_coverage():
     assert str(_membership_known_until(D({"membership_until": "2024-01-31"}))) == "2024-01-31"
     old = D({})
     old.membership = old.membership.filter(old.membership["start"] <= date(2025, 4, 1))
+    first = {date(2025, 3, 28): date(2025, 4, 1)}  # the date it had then
+    old.membership = old.membership.with_columns(pl.col("start", "end").replace(first))
     old.membership = old.membership.with_columns(
         pl.when(pl.col("end") > date(2025, 4, 1)).then(None).otherwise(pl.col("end")).alias("end")
     )

@@ -206,8 +206,9 @@ def test_builtin_membership_has_50_members_every_day():
     from nick.data.nifty import read_membership
 
     m = read_membership()
+    changes = set(m["start"].to_list()) | set(m["end"].drop_nulls().to_list())
     for d in [
-        date(2008, 2, 15),
+        *(x for x in changes if x > date(2008, 1, 31)),
         date(2013, 6, 3),
         date(2020, 3, 20),
         date(2023, 7, 3),
@@ -219,8 +220,22 @@ def test_builtin_membership_has_50_members_every_day():
         live = m.filter((pl.col("start") <= d) & (pl.col("end").is_null() | (pl.col("end") > d)))
         assert live.height == 50, d
     hdfc = m.filter(pl.col("symbol") == "HDFC").row(0, named=True)
-    assert hdfc["end"] == date(2023, 7, 1)
-    assert m.filter(pl.col("symbol") == "LTM")["start"].to_list() == [date(2023, 7, 1)]
+    assert hdfc["end"] == date(2023, 7, 13)
+    assert m.filter(pl.col("symbol") == "LTM")["start"].to_list() == [date(2023, 7, 13)]
+
+
+def test_builtin_membership_has_nses_dates():
+    from nick.data.nifty import read_membership
+
+    m = read_membership()
+
+    def joined(symbol):
+        return m.filter(pl.col("symbol") == symbol)["start"].to_list()
+
+    assert joined("NESTLEIND") == [date(2019, 9, 27)]  # announced on 28 August
+    assert joined("KOTAKBANK") == [date(2010, 4, 8)]
+    assert joined("COALINDIA") == [date(2011, 10, 10)]
+    assert joined("ASIANPAINT") == [date(2012, 4, 27)]
 
 
 def test_clip_and_compare_membership():
