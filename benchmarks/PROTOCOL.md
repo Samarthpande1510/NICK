@@ -234,6 +234,14 @@ averages crossing, 10, 50, 200 and 500 stocks over 1, 5 and 15 years.
 
 **Pass:** none, this is a measurement. "NICK is better" may only be said of a part where these numbers show it.
 
+## Limits we already know
+
+- The same person chose the examples and wrote the NICK versions. A second reader should check the labels before the
+  paper is sent anywhere.
+- Rewriting an example in NICK can lose part of the original mistake. That is why the link and the pandas version stay
+  next to it.
+- NICK can only check mistakes that can be written in NICK. A wrong publication date in the data itself passes the check.
+
 ## Test 11: planted mistakes, and which rules of the checker matter
 
 Written on 28 December 2026 and committed before any of it was run. Already known: the results of tests 1, 6 and 8. This is
@@ -306,14 +314,6 @@ making 31 comparisons. Here each one gets a p-value: the same paired block resam
 two-sided, for the difference in mean daily log return. Holm's method corrects for 31 comparisons. Blocks are 20 days, and 5 and 60 as a check.
 The number that stay clear at 5% after the correction is reported next to the number in test 5, whichever is larger.
 
-## Limits we already know
-
-- The same person chose the examples and wrote the NICK versions. A second reader should check the labels before the
-  paper is sent anywhere.
-- Rewriting an example in NICK can lose part of the original mistake. That is why the link and the pandas version stay
-  next to it.
-- NICK can only check mistakes that can be written in NICK. A wrong publication date in the data itself passes the check.
-
 ## Changes
 
 - **27 December 2026, before running test 1.** "Caught" said E001 to E010. There is also E011 (a week or month labelled
@@ -376,15 +376,6 @@ The number that stay clear at 5% after the correction is reported next to the nu
   final yes or no, so a rule whose two sides are far apart hid its leak. It now compares the numbers on both sides of every comparison.
   Its market also had no missing prices, so a back-fill never had anything to fill; now 5% are missing. It
   makes 12 tries for each rule. The rules themselves did not change.
-- **28 December 2026, test 8, same trades.** Our weir versions that track a position by hand could buy again on the day of a sale,
-  which gave 20 differences. That was our mistake, not weir's, and is fixed.
-- **28 December 2026, test 8, speed.** In the planned run NICK's backtests were up to 17 times slower than weir's, and about 2 times
-  slower on the largest markets. NICK's engine was then made faster and the test was run again, so the newer numbers are for a later commit than the
-  plan says. Both are kept (`test8_speed_before.csv`). `tests/test_bulk.py` checks that the fast way gives exactly the
-  reference evaluator's numbers. Before the change was kept, about 1,000 random strategies and all clean corpus files were backtested with the old
-  and the new engine, and every trade and every day's value was identical. Test 3 was run again too, with no difference.
-- **28 December 2026, test 8, speed.** The plan times one strategy. Because the engine was changed while looking at
-  that strategy, all 8 strategies of part C were timed as well, on 200 stocks over 15 years (median of 5).
 - **28 December 2026.** Tests 11, 12 and 13 added, before writing or running any of them. They were called 9, 10 and 11 in that commit
   (56e710c), but tests 9 and 10 already exist on other branches.
 - **28 December 2026, test 11, while writing the script.** Four things the plan left open. Rules on an open position (entry price, days
@@ -394,3 +385,12 @@ The number that stay clear at 5% after the correction is reported next to the nu
 - **28 December 2026, test 11, after trying the script.** Removing a lag can make a signal need its own value of the same day. Such a program has no
   answer, so it counts as "not valid" (1 of 1,006).
 - **28 December 2026, tests 12 and 13.** The script was tried on made-up prices first, with no change to the plan.
+- **28 December 2026, test 8, same trades.** Our weir versions that track a position by hand could buy again on the day of a sale,
+  which gave 20 differences. That was our mistake, not weir's, and is fixed.
+- **28 December 2026, test 8, speed.** In the planned run NICK's backtests were up to 17 times slower than weir's, and about 2 times
+  slower on the largest markets. NICK's engine was then made faster and the test was run again, so the newer numbers are for a later commit than the
+  plan says. Both are kept (`test8_speed_before.csv`). `tests/test_bulk.py` checks that the fast way gives exactly the
+  reference evaluator's numbers. Before the change was kept, about 1,000 random strategies and all clean corpus files were backtested with the old
+  and the new engine, and every trade and every day's value was identical. Test 3 was run again too, with no difference.
+- **28 December 2026, test 8, speed.** The plan times one strategy. Because the engine was changed while looking at
+  that strategy, all 8 strategies of part C were timed as well, on 200 stocks over 15 years (median of 5).
