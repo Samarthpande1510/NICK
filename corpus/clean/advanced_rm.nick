@@ -1,3 +1,4 @@
+# expect: ok
 universe test { NIFTY50_PIT }
 
 strategy rm on test {
@@ -19,9 +20,11 @@ strategy rm on test {
     exit when not calm execute_at price(next_open)
     exit_when_leaving_universe execute_at price(next_open)
 
-    allocate 10 stocks by inverse_volatility(rolling_std(move, 60))
-    best by strength
-    cost 0.15%
-    cash earns 6%
+    allocate 10 stocks by inverse_volatility(rolling_std(move, 60)) best by strength
+
+    assume {
+        cost 0.15%
+        cash earns 6%
+    }
 
 }

@@ -6,8 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const lib = require("../src/lib");
 
-const CORPUS = path.join(__dirname, "..", "..", "..", "corpus");
-const c01 = fs.readFileSync(path.join(CORPUS, "clean/c01_sma_cross.nick"), "utf8");
+const c01 = fs.readFileSync(path.join(__dirname, "sma_cross.nick"), "utf8");
 
 test("outline of c01", () => {
   const top = lib.symbols(c01).map((s) => `${s.kind}:${s.name}`);

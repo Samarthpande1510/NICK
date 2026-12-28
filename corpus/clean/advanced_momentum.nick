@@ -1,3 +1,4 @@
+# expect: ok
  universe test {NIFTY50_PIT}
 
  strategy momentum_basic on test {
@@ -6,9 +7,11 @@
  entry long when place > 0.8 execute_at price(next_open)
  exit when place < 0.6 execute_at  price(next_open)
  exit_when_leaving_universe execute_at price(next_open)
- allocate 10 stocks equally
- best by strength
- cost 0.15%
- cash earns 6%
+ allocate 10 stocks equally best by strength
+
+ assume {
+     cost 0.15%
+     cash earns 6%
+ }
  }
  

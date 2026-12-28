@@ -1,3 +1,4 @@
+# expect: ok
 universe nifty { NIFTY50_PIT }
 strategy quantboard_technical on nifty {
     signal macd      = ema(close, 12) - ema(close, 26)
@@ -7,7 +8,10 @@ strategy quantboard_technical on nifty {
     signal ma200     = sma(close, 200)
     entry long when ma50 > ma200 and macd > 0 and macd > macd_line and strength < 70 execute_at price(next_open)
     exit long when ma50 < ma200 or macd < macd_line or strength > 70 execute_at price(next_open)
-    allocate 10 stocks equally
-    best by ma50 / ma200
-    cost 0.1%
+    allocate 10 stocks equally best by ma50 / ma200
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
