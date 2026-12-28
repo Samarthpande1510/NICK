@@ -10,9 +10,9 @@ An error in NICK isn’t a telling-off. It’s the moment the language does its 
 
 ## Break it
 
-In `my_first.nick`, change the time of the buy rule from `next_open` to `close`:
+In `my_first.nick`, change the time of the sell rule from `next_open` to `close`:
 
-```nick title="my_first.nick" expect="E001" {8}
+```nick title="my_first.nick" expect="E001" {9}
 # My first strategy: follow the trend
 universe nifty { NIFTY50_PIT }
 
@@ -20,55 +20,55 @@ strategy my_first on nifty {
     signal fast = sma(close, 20)
     signal slow = sma(close, 50)
 
-    entry long when crosses_above(fast, slow) execute_at price(close)
-    exit when crosses_below(fast, slow) execute_at price(next_open)
+    entry long when crosses_above(fast, slow) execute_at price(next_open)
+    exit when crosses_below(fast, slow) execute_at price(close)
 
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 
 Now run `nk check my_first.nick` again:
 
 ```text output
-error[NICK-E001]: enter long rule uses a value that is not known until close of t
- --> my_first.nick:8:21
+error[NICK-E001]: exit rule uses a value that is not known until close of t
+ --> my_first.nick:9:15
   |
-8 |     entry long when crosses_above(fast, slow) execute_at price(close)
-  |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ known at close of t
-  = note: the enter long rule executes at close of t; it may use only values known strictly before that
-  = note: `crosses_above(fast, slow)` is known at close of t
-  = note: because: `crosses_above(fast, slow)` <- signal `fast` <- `sma(close, 20)` <- `close` is known at the close of each bar
+9 |     exit when crosses_below(fast, slow) execute_at price(close)
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^ known at close of t
+  = note: the exit rule executes at close of t; it may use only values known strictly before that
+  = note: `crosses_below(fast, slow)` is known at close of t
+  = note: because: `crosses_below(fast, slow)` <- signal `fast` <- `sma(close, 20)` <- `close` is known at the close of each bar
   = note: `close` is known at the close of each bar (line 5, column 23)
   = help: execute_at price(next_open), or lag the signal by one bar with [1]
 ```
 
 ## Read it in this order
 
-1. **The first line** says what’s wrong: the buy rule uses a value that isn’t known until the close of today (`t`).
-2. **The arrow `-->`** gives the place: `my_first.nick:8:21` is line 8, character 21.
+1. **The first line** says what’s wrong: the sell rule uses a value that isn’t known until the close of today (`t`).
+2. **The arrow `-->`** gives the place: `my_first.nick:9:15` is line 9, character 15.
 3. **The `^^^^` marks** point at the exact part.
 4. **`note`** lines explain why. Follow the last one: it all comes from `close`, which you only learn at the close.
 5. **`help`** suggests a fix. Often you can stop reading here.
 
-Our averages need today’s closing price. We asked to buy *at* today’s closing price. We can’t do both.
+Our averages need today’s closing price. We asked to sell *at* today’s closing price. We can’t do both.
 
 ## Two ways to fix it
 
 **Trade later.** Wait until tomorrow morning:
 
-```nick
-signal fast = sma(close, 20)
-signal slow = sma(close, 50)
-entry long when crosses_above(fast, slow) execute_at price(next_open)
+```nick frame="none" skip
+exit when crosses_below(fast, slow) execute_at price(next_open)
 ```
 
 **Or use older numbers.** Put `[1]` after the condition, so it uses yesterday’s answer:
 
-```nick
-signal fast = sma(close, 20)
-signal slow = sma(close, 50)
-entry long when crosses_above(fast, slow)[1] execute_at price(close)
+```nick frame="none" skip
+exit when crosses_below(fast, slow)[1] execute_at price(close)
 ```
 
 Both are honest. Most people choose the first.

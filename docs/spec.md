@@ -51,10 +51,9 @@ Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast 
 file      := (universe | strategy)*
 universe  := "universe" NAME "{" NAME "}"
 strategy  := "strategy" NAME "on" NAME "{" decl* "}"
-decl      := constant | allow | data | signal | rule | leaving | holding | allocate | cost | impact | filllimit | cash | short | delisting | conflict | add | best
+decl      := constant | allow | data | signal | rule | leaving | holding | allocate | assume | conflict | add
 conflict  := "on" "conflict" ("exit" | "entry")
 add       := "add" "up" "to" expr "times"
-best      := "best" "by" expr
 leaving   := "exit_when_leaving_universe" "execute_at" "price" "(" EVENT ")"
 holding   := "rule_when_holding" ["(" NAME ("," NAME)* ")"] "{" exit_rule* "}"
 constant  := ("int" | "float" | "bool") NAME "=" expr
@@ -64,7 +63,8 @@ signal    := "signal" NAME ["@" EVENTNAME ["[" INT "]"]] "=" expr
 rule      := "entry" ("long" | "short") "when" expr execute
            | "exit" ["long" | "short"] "when" expr execute
 execute   := "execute_at" "price" "(" ("open" | "close" | "next_open" | "next_close") ")"
-allocate  := "allocate" expr "stocks" ("by" expr | "equally")
+allocate  := "allocate" expr "stocks" ("by" expr | "equally") "best" "by" expr
+assume    := "assume" "{" (cost | impact | filllimit | cash | short | delisting)* "}"
 cost      := "cost" [NAME] NUMBER ("%" | "bps") ["on" ("buy" | "sell")]
 impact    := "cost" "impact" NUMBER ("%" | "bps") "at" NUMBER ("%" | "bps") "of" "volume"
 filllimit := "fill" "at" "most" NUMBER ("%" | "bps") "of" "volume"
@@ -91,11 +91,13 @@ Comparisons do not chain; use `between(x, low, high)`. Binary operators are left
 
 **Position values.** `entry_price` (the price the entry filled at), `bars_held` (bars since the fill) and `pnl` (profit as a fraction of the entry price) exist only in `exit` rules. Using one in a signal or an entry rule is error E100. They are known from the entry's fill event; `pnl` also needs the bar's close. `rule_when_holding { ... }` groups exit rules that use them. Its optional list, such as `rule_when_holding (entry_price, bars_held)`, is checked: a value used but not listed is error E105, and one listed but not used is warning W002.
 
-**Trade rules.** If an entry and an exit fire for the same stock on the same day, the backtest still runs to the end and then reports every such day as an error, unless `on conflict exit` or `on conflict entry` says which wins. An entry for a stock already held is ignored unless `add up to N times` allows that many extra buys. When more stocks qualify than `allocate n stocks` allows, `best by <formula>` takes the n with the highest value; without it the choice is by symbol and the results say so. The `best by` formula is checked against the earliest entry event.
+**Trade rules.** If an entry and an exit fire for the same stock on the same day, the backtest still runs to the end and then reports every such day as an error, unless `on conflict exit` or `on conflict entry` says which wins. An entry for a stock already held is ignored unless `add up to N times` allows that many extra buys. When more stocks qualify than `allocate n stocks` allows, `best by <formula>` takes the n with the highest value; ties are broken by symbol, and the results say so when every score is the same. The `best by` formula is checked against the earliest entry event.
 
 **Leaving the universe.** `exit_when_leaving_universe execute_at price(<event>)` sells a held stock once it is no longer a member. It needs a trade time like every rule, may appear once (E104), and uses membership, known at the pre-open. Without it, a stock that leaves is kept until another exit fires. On a universe that is today's list it can never fire, which is warning W002.
 
 **Fills.** Only whole shares are bought: the money is divided by the price and rounded down, and the rest stays in cash. A split changes the number of shares on its ex-date; a leftover part of a share, and every dividend, is paid in cash. If a stock has no price at the fill, a sale waits for the next bar's price at the same moment, and a buy is dropped. The report counts buys that couldn't afford one share, dropped buys and sales that waited.
+
+**Assumptions about the market.** Everything the result assumes about the outside world sits in one `assume { ... }` block. `best by`, one `cost` and `cash earns` are required (E105), because a result without them isn't accurate; `0%` has to be written out. The other lines are optional. A strategy without `allocate` is E105 too. A money line outside the block is error E106, with the block to write instead.
 
 Costs are charged on the traded value and add up. `cost 0.1%` is one total; named parts such as `cost brokerage 0.03%`, `cost stt 0.1% on sell` and `cost slippage 5 bps` let you set each piece, on both sides or only on buys or sells. The same part twice on the same side is error E104.
 
@@ -221,7 +223,7 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 | `bottom` | series, bar count | bool | cross-section | True for the k members with the smallest x. |
 | `resample` | series, period, aggregation; align= | number | resample | Aggregate x by week ("W") or month ("M"). align="end" (default) gives each bar the last completed period; align="start" labels a period with its own final value. |
 
-Allocation, how the money is split: `allocate n stocks equally` (the same amount in each of at most n stocks) or `allocate n stocks by <formula>`, where each stock's share is proportional to the formula's value, for example `by inverse_volatility(volatility)` (1 / volatility) or `by momentum(close, 20)`. Negative or missing weights count as zero. The formula is checked against the earliest entry event, like a rule condition.
+Allocation, how the money is split: `allocate n stocks equally best by <formula>` (the same amount in each of at most n stocks) or `allocate n stocks by <formula> best by <formula>`, where each stock's share is proportional to the formula's value, for example `by inverse_volatility(volatility)` (1 / volatility) or `by momentum(close, 20)`. Negative or missing weights count as zero. The formula is checked against the earliest entry event, like a rule condition.
 
 ## 8. Diagnostics
 

@@ -17,8 +17,12 @@ strategy sma_cross on nifty {
     entry long when crosses_above(fast_ma, slow_ma) execute_at price(next_open)
     exit       when crosses_below(fast_ma, slow_ma) execute_at price(next_open)
 
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 
@@ -96,14 +100,18 @@ until an exit rule fires, or sold at once with `exit_when_leaving_universe execu
 fire for the same stock on the same day, the run lists every such day as an error unless `on conflict exit` or
 `on conflict entry` says which wins.
 
-Optional lines make the backtest closer to real trading:
+The `assume` block holds what the backtest assumes about the outside world. `cost` and `cash earns` are required, and so is
+`best by` on the `allocate` line; write `0%` if you want none. The rest is optional:
 
 ```
-fill at most 5% of volume            # big orders are cut, big sales take several days
-cost impact 10 bps at 1% of volume   # big orders cost more
-cash earns 6%                        # yearly interest on idle cash
-short costs 8%                       # yearly fee on open shorts
-delisting loses 30%                  # when a stock stops trading and the payout isn't known
+assume {
+    cost 0.1%                            # on every buy and sale
+    cash earns 6%                        # yearly interest on idle cash
+    fill at most 5% of volume            # big orders are cut, big sales take several days
+    cost impact 10 bps at 1% of volume   # big orders cost more
+    short costs 8%                       # yearly fee on open shorts
+    delisting loses 30%                  # when a stock stops trading and the payout isn't known
+}
 ```
 
 `nk explain` prints when every signal is known and when every rule trades:

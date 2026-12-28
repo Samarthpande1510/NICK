@@ -11,7 +11,12 @@ universe nifty { NIFTY50_PIT }
 strategy trend on nifty {
     entry long when close > sma(close, 50) execute_at price(next_open)
     exit when close < sma(close, 50) execute_at price(next_open)
-    allocate 10 stocks equally
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 

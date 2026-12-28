@@ -8,18 +8,17 @@ import Lesson from '../../../components/Lesson.astro';
 
 You learn a language by changing things. Here are three changes to make to `my_first.nick`. Try each one before you open the answer, and run `nk check` after each.
 
-## 1. Choose the strongest stocks
+## 1. Choose the calmest stocks
 
-When too many stocks qualify, NICK picks them by name. Tell it to pick the ones that rose most over the last 60 days.
+When too many stocks qualify, our strategy buys the ones that rose the most. Make it buy the calmest ones instead.
 
-*Hint: the line starts with `best by`, and `returns(x, n)` is the change over `n` days.*
+*Hint: change what comes after `best by`. `rolling_std(returns(close, 1), 60)` is how jumpy a stock was, and a minus in front prefers the lowest.*
 
 <details>
 <summary>Show the answer</summary>
 
 ```nick
-allocate 10 stocks equally
-best by returns(close, 60)
+allocate 10 stocks equally best by -rolling_std(returns(close, 1), 60)
 ```
 
 </details>

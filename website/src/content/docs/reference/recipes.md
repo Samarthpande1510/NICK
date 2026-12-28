@@ -28,9 +28,12 @@ strategy trend on nifty {
     }
 
     on conflict exit
-    allocate 10 stocks equally
-    best by returns(close, 60)
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 
@@ -45,9 +48,12 @@ strategy breakout on nifty {
     entry long when close > rolling_max(high[1], 50) execute_at price(next_open)
     exit when close < rolling_min(low[1], 20) execute_at price(next_open)
 
-    allocate 10 stocks equally
-    best by returns(close, 120)
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 120)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 
@@ -70,9 +76,12 @@ strategy dip on nifty {
     }
 
     on conflict exit
-    allocate 10 stocks equally
-    best by -rsi
-    cost 0.1%
+    allocate 10 stocks equally best by -rsi
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 
@@ -90,9 +99,12 @@ strategy gap on nifty {
         exit when bars_held >= 0 execute_at price(next_open)
     }
 
-    allocate 10 stocks equally
-    best by -(open / close[1])
-    cost 0.1%
+    allocate 10 stocks equally best by -(open / close[1])
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 
@@ -112,14 +124,15 @@ strategy both_ways on nifty {
     entry short when crosses_below(strength, -0.2) execute_at price(next_open)
     exit short when strength > -0.1 execute_at price(next_open)
 
-    allocate 10 stocks equally
-    best by magnitude(strength)
+    allocate 10 stocks equally best by magnitude(strength)
 
-    cost brokerage 0.03%
-    cost stt 0.1% on sell
-    fill at most 5% of volume
-    cash earns 6%
-    short costs 8%
+    assume {
+        cost brokerage 0.03%
+        cost stt 0.1% on sell
+        fill at most 5% of volume
+        cash earns 6%
+        short costs 8%
+    }
 }
 ```
 

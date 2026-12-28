@@ -52,8 +52,12 @@ strategy my_first on nifty {
     entry long when crosses_above(fast, slow) execute_at price(next_open)
     exit when crosses_below(fast, slow) execute_at price(next_open)
 
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 

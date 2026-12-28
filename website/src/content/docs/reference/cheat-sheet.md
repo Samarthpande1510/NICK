@@ -24,8 +24,12 @@ strategy example on nifty {
 
     on conflict exit                    # if both fire on one day
     allocate 10 stocks equally          # split the money
-    best by returns(close, 60)          # choose when there are too many
-    cost 0.1%                           # fees
+        best by returns(close, 60)      # choose when there are too many
+
+    assume {                            # the real world
+        cost 0.1%                       # fees
+        cash earns 6%                   # interest on idle money
+    }
 }
 ```
 
@@ -65,8 +69,7 @@ Each one ends with `execute_at price(…)`:
 ## [Money](../../language/allocate/)
 
 ```nick
-allocate 10 stocks equally
-best by returns(close, 60)
+allocate 10 stocks equally best by returns(close, 60)
 add up to 2 times
 ```
 
@@ -74,19 +77,25 @@ or
 
 ```nick
 allocate 10 stocks by inverse_volatility(rolling_std(returns(close, 1), 20))
+    best by returns(close, 60)
 ```
 
 ## [Costs and real life](../../language/costs/)
 
 ```nick
-cost brokerage 0.03%
-cost stt 0.1% on sell
-cost impact 10 bps at 1% of volume
-fill at most 5% of volume
-cash earns 6%
-short costs 8%
-delisting loses 30%
+assume {
+    cost brokerage 0.03%
+    cost stt 0.1% on sell
+    cash earns 6%
+
+    cost impact 10 bps at 1% of volume   # from here on, only if you want
+    fill at most 5% of volume
+    short costs 8%
+    delisting loses 30%
+}
 ```
+
+`cost` and `cash earns` are needed. Write `0%` if you want none.
 
 ## [Functions](../../functions/find/)
 

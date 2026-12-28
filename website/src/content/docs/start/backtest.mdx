@@ -26,14 +26,15 @@ strategy my_first on nifty (NIFTY50_PIT)
   period       2023-01-02 to 2023-12-29 (246 trading days)
   capital      1,000,000
   results
-    final value    1,101,059
-    total return   10.1%
-    per year       10.4%
+    final value    1,121,771
+    total return   12.2%
+    per year       12.5%
     volatility     13.3% a year
-    sharpe         0.81
-    max drawdown   -12.1%
+    sharpe         0.96
+    max drawdown   -11.8%
     trades         35 (won 48.0%)
-    costs paid     5,891
+    costs paid     5,992
+    interest       19,019
 ```
 
 We’ve left out a few lines here. Yours also shows the timing of each rule and some notes.
@@ -47,33 +48,33 @@ MANGOBANK, TURTLEMOTORS and the others are invented, and so is every price. The 
 | Line | In plain words | Here |
 | --- | --- | --- |
 | **capital** | The pretend money you started with | ₹10 lakh |
-| **final value** | What it became | about ₹11 lakh |
-| **per year** | The steady yearly growth that gets you there | 10.4% |
+| **final value** | What it became | about ₹11.2 lakh |
+| **per year** | The steady yearly growth that gets you there | 12.5% |
 | **volatility** | How bumpy the ride was. Lower is calmer. | 13.3% |
-| **sharpe** | Return compared with the bumps. Higher is better, and above 1 is rare for a simple strategy. | 0.81 |
-| **max drawdown** | The worst fall from a high point | at one point you’d be down 12.1% |
+| **sharpe** | Return compared with the bumps. Higher is better, and above 1 is rare for a simple strategy. | 0.96 |
+| **max drawdown** | The worst fall from a high point | at one point you’d be down 11.8% |
 | **trades (won)** | How many stocks you bought, and how many made money | 35, and about half won |
-| **costs paid** | Fees over the whole test | about ₹5,900 |
+| **costs paid** | Fees over the whole test | about ₹6,000 |
+| **interest** | What your idle cash earned | about ₹19,000 |
 
 Two things surprise most people:
 
 - **It lost on half its trades and still made money.** The winners were bigger than the losers. That’s normal for trend strategies.
-- **A 12.1% fall is hard to sit through.** On paper it’s one number. In real life it’s weeks of watching your money shrink.
+- **An 11.8% fall is hard to sit through.** On paper it’s one number. In real life it’s weeks of watching your money shrink.
 
-## Is 10.4% good?
+## Is 12.5% good?
 
-Always compare with doing something simple. Buying every stock in the practice index and holding on made about 19.4% over the same year. Our first strategy doesn’t beat that, and that’s fine. Most ideas don’t, and finding out for free is the whole point.
+Always compare with doing something simple. Buying every stock in the practice index and holding on made about 19.7% over the same year. Our first strategy doesn’t beat that, and that’s fine. Most ideas don’t, and finding out for free is the whole point.
 
 ## Read the notes
 
 NICK tells you about anything that could change the result. This run said:
 
 ```text
-note  on 2 day(s) more stocks qualified than free slots and there is no
-      `best by`, so stocks were picked by name
+note  made-up prices, so this says nothing about real markets
 ```
 
-On 2 days, more stocks gave a buy signal than we had room for, so NICK took them alphabetically. That’s a poor way to choose. We’ll fix it next.
+Other notes tell you, for example, that an order was too small to buy even one share, or that shorting was free because you didn’t give it a cost. A note isn’t an error. It’s NICK making sure you know.
 
 ## Where the details are
 
@@ -95,4 +96,4 @@ The first command gets the list of stocks, splits and dividends. The second repl
 
 They’re saved in a folder called `data`, and stay on your computer. NICK doesn’t come with real prices, because we aren’t allowed to share them.
 
-From now on, `nk run` in this folder uses the real prices by itself. The same strategy, from 2010 to 2020, made about 6.4% a year with a worst fall of 32.7%. To go back to the practice prices, add `--data sample`.
+From now on, `nk run` in this folder uses the real prices by itself. The same strategy, from 2010 to 2020, made about 6.6% a year with a worst fall of 31.1%. To go back to the practice prices, add `--data sample`.

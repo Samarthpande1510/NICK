@@ -3,22 +3,37 @@ title: Costs and real life
 description: Fees, big orders, interest, and stocks that stop trading.
 ---
 
-A backtest without costs is a fairy tale. These lines bring it closer to real life. Each one is optional.
+A backtest without costs is a fairy tale. The `assume` block is where you write what you assume about the real world:
+
+```nick
+assume {
+    cost 0.1%
+    cash earns 6%
+}
+```
+
+Every strategy needs this block, with at least `cost` and `cash earns`. If you really want one of them to be nothing, write `0%`. That way nobody forgets it by accident, and anyone reading your file can see your assumptions in one place.
+
+The other lines on this page are optional. They all go inside `assume { … }` too.
 
 ## `cost`: fees
 
 The simple way is one number, charged on every buy and every sale:
 
 ```nick
-cost 0.1%
+assume {
+    cost 0.1%
+}
 ```
 
 Or split it into the real parts. You choose the names:
 
 ```nick
-cost brokerage 0.03%
-cost stt 0.1% on sell
-cost slippage 5 bps
+assume {
+    cost brokerage 0.03%
+    cost stt 0.1% on sell
+    cost slippage 5 bps
+}
 ```
 
 - **Brokerage** is what your broker charges.
@@ -34,7 +49,9 @@ These percentages are examples. Look up what your own broker and the current tax
 If a stock trades 10,000 shares a day, you can’t quietly buy 50,000. This line limits you to a share of its usual volume:
 
 ```nick
-fill at most 5% of volume
+assume {
+    fill at most 5% of volume
+}
 ```
 
 A buy that’s too big is cut down. A sale that’s too big is spread over several days. “Usual” means the average of the 20 trading days *before* your trade.
@@ -44,7 +61,9 @@ A buy that’s too big is cut down. A sale that’s too big is spread over sever
 The larger your order, the worse the price you get.
 
 ```nick
-cost impact 10 bps at 1% of volume
+assume {
+    cost impact 10 bps at 1% of volume
+}
 ```
 
 This says an order worth 1% of the usual volume costs an extra 0.1%. Bigger orders cost more, but not in proportion: an order four times as big costs twice as much per rupee.
@@ -52,7 +71,9 @@ This says an order worth 1% of the usual volume costs an extra 0.1%. Bigger orde
 ## `cash earns`: interest on idle money
 
 ```nick
-cash earns 6%
+assume {
+    cash earns 6%
+}
 ```
 
 Money that isn’t in a stock earns this much per year.
@@ -60,7 +81,9 @@ Money that isn’t in a stock earns this much per year.
 ## `short costs`: the fee for borrowing
 
 ```nick
-short costs 8%
+assume {
+    short costs 8%
+}
 ```
 
 When you bet on a fall, you borrow shares and pay for it. This is the yearly fee. Without this line shorting is free, and the report reminds you.
@@ -70,7 +93,9 @@ When you bet on a fall, you borrow shares and pay for it. This is the yearly fee
 Companies sometimes go bust or leave the exchange. NICK knows what holders were paid in the cases it has on record. When it doesn’t know, this line says how much you lose:
 
 ```nick
-delisting loses 30%
+assume {
+    delisting loses 30%
+}
 ```
 
 Without it, NICK assumes you got the last price, which is often too kind.
@@ -78,12 +103,14 @@ Without it, NICK assumes you got the last price, which is often too kind.
 ## All together
 
 ```nick
-allocate 10 stocks equally
+allocate 10 stocks equally best by returns(close, 60)
 
-cost brokerage 0.03%
-cost stt 0.1% on sell
-cost impact 10 bps at 1% of volume
-fill at most 5% of volume
-cash earns 6%
-delisting loses 30%
+assume {
+    cost brokerage 0.03%
+    cost stt 0.1% on sell
+    cost impact 10 bps at 1% of volume
+    fill at most 5% of volume
+    cash earns 6%
+    delisting loses 30%
+}
 ```

@@ -15,8 +15,12 @@ strategy buy_strength on nifty {
     entry long when strength > 0.1 execute_at price(next_open)
     exit when strength < 0 execute_at price(next_open)
 
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 
@@ -29,14 +33,14 @@ strategy buy_strength on nifty {
 | `data` | company numbers, such as profits | no |
 | `entry` | when to buy | **yes** |
 | `exit` | when to sell | no, but you’ll want one |
-| `allocate` | how to split the money | no, but you’ll want one |
-| `cost` | fees | no, but real trading has them |
+| `allocate … best by …` | how to split the money, and which stocks to choose | **yes** |
+| `assume { … }` | fees, and what idle cash earns | **yes** |
 | `allow` | accept a known problem | only for some data |
 
 The lines can go in any order. We put settings first, then signals, rules and money, because it reads well.
 
-:::caution[Without `allocate`]
-NICK puts all your money into one stock at a time. That’s rarely what you want.
+:::note[Why some lines are a must]
+A test that forgets fees, or doesn’t say which stocks it would pick, gives a number you can’t trust. So NICK asks for `best by`, `cost` and `cash earns` every time. If you want no fees, write `cost 0%`.
 :::
 
 ## Settings: `int`, `float` and `bool`
@@ -93,13 +97,23 @@ universe nifty { NIFTY50_PIT }
 strategy quick on nifty {
     entry long when close > sma(close, 10) execute_at price(next_open)
     exit when close < sma(close, 10) execute_at price(next_open)
-    allocate 10 stocks equally
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 
 strategy patient on nifty {
     entry long when close > sma(close, 200) execute_at price(next_open)
     exit when close < sma(close, 200) execute_at price(next_open)
-    allocate 10 stocks equally
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 

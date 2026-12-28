@@ -14,7 +14,8 @@ universe nifty { NIFTY50_PIT }
 
 strategy mistake on nifty {
     entry long when clsoe > 100 execute_at price(next_open)
-    allocate 10 stocks equally
+    allocate 10 stocks equally best by returns(close, 60)
+    assume { cost 0.1% cash earns 6% }
 }
 ```
 
@@ -38,7 +39,8 @@ universe nifty { NIFTY50_PIT }
 
 strategy mistake on nifty {
     entry long when close > sma(close) execute_at price(next_open)
-    allocate 10 stocks equally
+    allocate 10 stocks equally best by returns(close, 60)
+    assume { cost 0.1% cash earns 6% }
 }
 ```
 
@@ -62,7 +64,8 @@ universe nifty { NIFTY50_PIT }
 
 strategy mistake on nifty {
     entry long when close execute_at price(next_open)
-    allocate 10 stocks equally
+    allocate 10 stocks equally best by returns(close, 60)
+    assume { cost 0.1% cash earns 6% }
 }
 ```
 
@@ -87,7 +90,8 @@ universe nifty { NIFTY50_PIT }
 
 strategy mistake on nifty {
     entry long when close > sma(close, volume) execute_at price(next_open)
-    allocate 10 stocks equally
+    allocate 10 stocks equally best by returns(close, 60)
+    assume { cost 0.1% cash earns 6% }
 }
 ```
 
@@ -110,7 +114,8 @@ universe nifty { NIFTY50_PIT }
 strategy mistake on nifty {
     signal close = sma(open, 5)
     entry long when close > 100 execute_at price(next_open)
-    allocate 10 stocks equally
+    allocate 10 stocks equally best by returns(close, 60)
+    assume { cost 0.1% cash earns 6% }
 }
 ```
 
@@ -132,7 +137,8 @@ universe nifty { NIFTY50_PIT }
 
 strategy mistake on nifty {
     exit when close < 100 execute_at price(next_open)
-    allocate 10 stocks equally
+    allocate 10 stocks equally best by returns(close, 60)[1]
+    assume { cost 0.1% cash earns 6% }
 }
 ```
 
@@ -146,6 +152,8 @@ error[NICK-E105]: strategy has exit rules but no entry rule
 
 **Fix:** add the missing line. Here, a strategy that never buys has nothing to sell.
 
+You get the same error without `best by`, `cost` or `cash earns`. Every strategy needs them, and the message shows what to add. [Why?](../../language/file/#what-can-go-in-a-strategy)
+
 ## E106: NICK can’t read this part
 
 ```nick title="mistake.nick" expect="E106"
@@ -153,7 +161,8 @@ universe nifty { NIFTY50_PIT }
 
 strategy mistake on nifty {
     entry long when close > 100
-    allocate 10 stocks equally
+    allocate 10 stocks equally best by returns(close, 60)[1]
+    assume { cost 0.1% cash earns 6% }
 }
 ```
 
@@ -161,7 +170,7 @@ strategy mistake on nifty {
 error[NICK-E106]: this rule needs a trade time before `allocate`
  --> mistake.nick:5:5
   |
-5 |     allocate 10 stocks equally
+5 |     allocate 10 stocks equally best by returns(close, 60)[1]
   |     ^^^^^^^^ here
   = help: write `... when <condition> execute_at price(next_open)`
 ```
@@ -173,6 +182,7 @@ Other usual causes:
 - a missing `)` or `}`
 - `1 < x < 5`, which has to be `between(x, 1, 5)`
 - a value out of range, such as `cost 200%`
+- `cost` or `cash earns` outside the [`assume` block](../../language/costs/)
 
 ## E301: buy and sell on the same day
 
@@ -194,7 +204,8 @@ universe nifty { NIFTY50_PIT }
 strategy unused on nifty {
     signal average = sma(close, 50)
     entry long when close > 100 execute_at price(next_open)
-    allocate 10 stocks equally
+    allocate 10 stocks equally best by returns(close, 60)
+    assume { cost 0.1% cash earns 6% }
 }
 ```
 

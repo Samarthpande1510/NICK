@@ -42,8 +42,12 @@ strategy my_first on nifty {
     entry long when crosses_above(fast, slow) execute_at price(next_open)
     exit when crosses_below(fast, slow) execute_at price(next_open)
 
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 
@@ -115,11 +119,26 @@ exit when crosses_below(close, 100) execute_at price(next_open)
 ### How much money
 
 ```nick
-allocate 10 stocks equally
-cost 0.1%
+allocate 10 stocks equally best by returns(close, 60)
 ```
 
-`allocate 10 stocks equally` splits your money into 10 equal parts and holds at most 10 stocks. `cost 0.1%` charges a fee of 0.1% on every buy and every sale, because real trading isn’t free.
+`allocate 10 stocks equally` splits your money into 10 equal parts and holds at most 10 stocks.
+
+But what if 15 stocks give a buy signal? `best by` decides. `returns(close, 60)` is how much a stock rose over the last 60 days, so NICK takes the ones that rose the most.
+
+### What you assume about the real world
+
+```nick
+assume {
+    cost 0.1%
+    cash earns 6%
+}
+```
+
+- **cost** charges a fee of 0.1% on every buy and every sale, because real trading isn’t free.
+- **cash earns** pays you 6% a year on money that isn’t in a stock, like a bank would.
+
+These lines are a must in every NICK file, because a result without them isn’t accurate. If you want one of them to be nothing, write `0%`.
 
 ## Check it
 
