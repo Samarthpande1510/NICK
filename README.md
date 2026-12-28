@@ -119,7 +119,7 @@ cross.nick: cross: no look-ahead
 nk run cross.nick
 ```
 
-This uses the practice prices that come with NICK: 36 made-up stocks over 10 years. They show you how it works, and say
+This uses the practice prices that come with NICK: 60 made-up stocks over 2 years. They show you how it works, and say
 nothing about real markets.
 
 <details>

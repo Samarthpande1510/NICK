@@ -13,33 +13,33 @@ Your strategy is honest. Now let’s see how it would have done.
 NICK comes with practice prices, so you can start right away. In your `my-strategies` folder, type:
 
 ```bash
-nk run my_first.nick --end 2020-12-31
+nk run my_first.nick --end 2023-12-31
 ```
 
-`--end` stops the test at the end of 2020. In the next lesson you’ll see why we hide the later years.
+The practice prices cover two years, 2023 and 2024. `--end` stops the test at the end of the first one. In the next lesson you’ll see why we hide the second.
 
 You’ll get this:
 
 ```text
 strategy my_first on nifty (NIFTY50_PIT)
-  data         NICK's practice prices, all made up: 36 stocks, 2015-01-01 to 2024-12-31
-  period       2015-01-01 to 2020-12-31 (1543 trading days)
+  data         NICK's practice prices, all made up: 60 stocks, 2023-01-02 to 2024-12-31
+  period       2023-01-02 to 2023-12-29 (246 trading days)
   capital      1,000,000
   results
-    final value    1,176,455
-    total return   17.6%
-    per year       2.7%
-    volatility     12.9% a year
-    sharpe         0.27
-    max drawdown   -21.3%
-    trades         260 (won 38.0%)
-    costs paid     55,568
+    final value    1,101,059
+    total return   10.1%
+    per year       10.4%
+    volatility     13.3% a year
+    sharpe         0.81
+    max drawdown   -12.1%
+    trades         35 (won 48.0%)
+    costs paid     5,891
 ```
 
 We’ve left out a few lines here. Yours also shows the timing of each rule and some notes.
 
 :::note[These companies don’t exist]
-MANGOBANK, TURTLEMOTORS and the others are invented, and so is every price. They’re good for learning how NICK works. They can’t tell you if an idea works in the real market. For that you need [real prices](#now-with-real-prices).
+MANGOBANK, TURTLEMOTORS and the others are invented, and so is every price. The prices do move like real ones: we measured India’s 50 biggest companies in 2023 and 2024, and made these about as jumpy. They’re good for learning how NICK works. They can’t tell you if an idea works in the real market. For that you need [real prices](#now-with-real-prices).
 :::
 
 ## What the numbers mean
@@ -47,33 +47,33 @@ MANGOBANK, TURTLEMOTORS and the others are invented, and so is every price. They
 | Line | In plain words | Here |
 | --- | --- | --- |
 | **capital** | The pretend money you started with | ₹10 lakh |
-| **final value** | What it became | about ₹11.8 lakh |
-| **per year** | The steady yearly growth that gets you there | 2.7% |
-| **volatility** | How bumpy the ride was. Lower is calmer. | 12.9% |
-| **sharpe** | Return compared with the bumps. Higher is better, and above 1 is rare for a simple strategy. | 0.27 |
-| **max drawdown** | The worst fall from a high point | at one point you’d be down 21.3% |
-| **trades (won)** | How many stocks you bought, and how many made money | 260, and about 4 in 10 won |
-| **costs paid** | Fees over the whole test | about ₹56,000 |
+| **final value** | What it became | about ₹11 lakh |
+| **per year** | The steady yearly growth that gets you there | 10.4% |
+| **volatility** | How bumpy the ride was. Lower is calmer. | 13.3% |
+| **sharpe** | Return compared with the bumps. Higher is better, and above 1 is rare for a simple strategy. | 0.81 |
+| **max drawdown** | The worst fall from a high point | at one point you’d be down 12.1% |
+| **trades (won)** | How many stocks you bought, and how many made money | 35, and about half won |
+| **costs paid** | Fees over the whole test | about ₹5,900 |
 
 Two things surprise most people:
 
-- **It lost on 6 trades out of 10 and still made money.** The winners were bigger than the losers. That’s normal for trend strategies.
-- **A 21.3% fall is hard to sit through.** On paper it’s one number. In real life it’s months of watching your money shrink.
+- **It lost on half its trades and still made money.** The winners were bigger than the losers. That’s normal for trend strategies.
+- **A 12.1% fall is hard to sit through.** On paper it’s one number. In real life it’s weeks of watching your money shrink.
 
-## Is 2.7% good?
+## Is 10.4% good?
 
-Always compare with doing something simple. Buying every stock in the practice index and holding on made about 9.9% a year over the same time. Our first strategy doesn’t beat that, and that’s fine. Most ideas don’t, and finding out for free is the whole point.
+Always compare with doing something simple. Buying every stock in the practice index and holding on made about 19.4% over the same year. Our first strategy doesn’t beat that, and that’s fine. Most ideas don’t, and finding out for free is the whole point.
 
 ## Read the notes
 
 NICK tells you about anything that could change the result. This run said:
 
 ```text
-note  on 17 day(s) more stocks qualified than free slots and there is no
+note  on 2 day(s) more stocks qualified than free slots and there is no
       `best by`, so stocks were picked by name
 ```
 
-On 17 days, more stocks gave a buy signal than we had room for, so NICK took them alphabetically. That’s a poor way to choose. We’ll fix it next.
+On 2 days, more stocks gave a buy signal than we had room for, so NICK took them alphabetically. That’s a poor way to choose. We’ll fix it next.
 
 ## Where the details are
 

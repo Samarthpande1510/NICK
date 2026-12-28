@@ -76,13 +76,15 @@ Now the exit wins. Write `on conflict entry` if you’d rather the entry wins.
 
 NICK stops you from using the future. It can’t stop you from fooling yourself. These two habits help.
 
-**Hide some years.** Build your strategy using `--end 2020-12-31`. When you’re happy with it, run it **once** on the years it has never seen:
+**Hide some of the prices.** Build your strategy on the first year only, using `--end 2023-12-31`. When you’re happy with it, run it **once** on the year it has never seen:
 
 ```bash
-nk run my_first.nick --start 2021-01-01
+nk run my_first.nick --start 2024-01-01
 ```
 
-If it does well there too, that means something. If you go back and forth until the later years look good, they aren’t hidden any more.
+If it does well there too, that means something. If you go back and forth until the second year looks good, it isn’t hidden any more.
+
+Two years is enough to practise on, but too short to trust. With [real prices](../backtest/#now-with-real-prices) you have over 15 years, so build with `--end 2020-12-31` and test once with `--start 2021-01-01`.
 
 **Count your tries.** Test 100 random ideas and one will look brilliant by pure luck. The more you’ve tried, the less the best one means.
 

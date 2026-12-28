@@ -85,7 +85,7 @@ no longer has (HDFC Ltd, Ranbaxy, ...) and trading days Yahoo misses, like budge
 issues, mergers, delistings, the dividends of 7 stocks that no longer trade, and fixes for 18 dividends that come out wrong from Yahoo.
 
 `nk run` checks the file, then backtests each strategy on the downloaded data. Without a download it uses
-the practice prices in `src/nick/data/sample`: 36 made-up stocks from 2015 to 2024, written by `tools/sample_data.py`.
+the practice prices in `src/nick/data/sample`: 60 made-up stocks in 2023 and 2024, written by `tools/sample_data.py`.
 They show how NICK works and say nothing about real markets. `--data sample` picks them at any time. It prints the data used, the period,
 when each rule trades, the costs and any assumptions, then the results (return, return per year, volatility, Sharpe,
 largest drop, trades, costs paid), and saves `equity.csv` and `trades.csv` under `results/<strategy>/`. Trades fill at

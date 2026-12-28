@@ -268,7 +268,7 @@ A machine-checked proof is future work.
 - If Yahoo rescaled older prices on a day and none of the above explains it, `nk data nse` prints the day.
 - `nifty50_events.csv` also has the 61 dividends of the 7 stocks Yahoo no longer has, and fixes 18 that come out wrong from Yahoo (wrong amount or day, missing, or never paid). They come from NSE's daily corporate-action files, read twice a week from 2010 to 2026. When an ex-date moved, the last file before it counts. A value of 0 means the dividend was never paid.
 
-`nk run` uses `data/nifty50` if it exists. Otherwise, or with `--data sample`, it uses the practice prices in `src/nick/data/sample`: 36 made-up stocks, 2015 to 2024, with splits, dividends and a changing index of 30. The report always says that they are made up.
+`nk run` uses `data/nifty50` if it exists. Otherwise, or with `--data sample`, it uses the practice prices in `src/nick/data/sample`: 60 made-up stocks, 2023 and 2024, with splits, dividends and a changing index of 50. They are drawn at random, with sizes measured on the real NIFTY 50 in those two years (volatility, correlation, overnight moves, turnover). The report always says that they are made up.
 
 Not covered: small bonus debentures (Britannia, Dr Reddy's).
 

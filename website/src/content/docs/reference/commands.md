@@ -31,8 +31,8 @@ Checks the file, then tests it. If you’ve downloaded real prices, it uses thos
 
 | Add this | To |
 | --- | --- |
-| `--start 2015-01-01` | begin on this day |
-| `--end 2020-12-31` | stop on this day |
+| `--start 2023-07-01` | begin on this day |
+| `--end 2024-06-30` | stop on this day |
 | `--capital 500000` | start with this much money (normally 1,000,000) |
 | `--strategy name` | run only one strategy from the file |
 | `--out folder` | save the results somewhere else (normally `results`) |
@@ -42,7 +42,7 @@ Checks the file, then tests it. If you’ve downloaded real prices, it uses thos
 You can use several together:
 
 ```bash
-nk run my_first.nick --start 2015-01-01 --end 2020-12-31 --capital 500000
+nk run my_first.nick --start 2023-07-01 --end 2024-06-30 --capital 500000
 ```
 
 ## `nk data`: get real prices

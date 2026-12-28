@@ -21,7 +21,7 @@ def sample():
 
 
 def test_it_is_small():
-    assert sum(f.stat().st_size for f in SAMPLE.iterdir()) < 1_000_000
+    assert sum(f.stat().st_size for f in SAMPLE.iterdir()) < 500_000
 
 
 def test_it_says_it_is_made_up(sample):
@@ -37,14 +37,32 @@ def test_prices_make_sense(sample):
     assert (p["low"] > 0).all() and (p["volume"] > 0).all()
     top, bottom = pl.max_horizontal("open", "close"), pl.min_horizontal("open", "close")
     assert p.filter((pl.col("high") < top) | (pl.col("low") > bottom)).is_empty()
-    assert (p["date"].min(), p["date"].max()) == (date(2015, 1, 1), date(2024, 12, 31))
+    assert (p["date"].min(), p["date"].max()) == (date(2023, 1, 2), date(2024, 12, 31))
 
 
 def test_it_has_splits_dividends_and_index_changes(sample):
     assert set(sample.actions["kind"]) == {"split", "dividend"}
     panel = to_panel(sample)
-    assert (panel.member.sum(axis=1) == 30).all()
-    assert len(sample.membership) > 30
+    assert (panel.member.sum(axis=1) == 50).all()
+    assert len(sample.membership) > 50
+
+
+def test_it_moves_like_the_real_market(sample):
+    # the NIFTY 50 in 2023 and 2024: 0.23, 0.12, 0.21, 0.41, 7
+    panel = to_panel(sample)
+    close, open_ = np.log(panel.fields["close"]), np.log(panel.fields["open"])
+    r, night = np.diff(close, axis=0), open_[1:] - close[:-1]
+    for a in panel.actions:
+        r[a.ex_bar - 1, a.symbol] += np.log(a.ratio)
+        night[a.ex_bar - 1, a.symbol] += np.log(a.ratio)
+    market = r.mean(axis=1)
+    alike = np.corrcoef(r.T)[np.triu_indices(r.shape[1], 1)]
+    kurtosis = ((r - r.mean(0)) ** 4).mean(0) / r.var(0) ** 2
+    assert 0.20 < np.median(r.std(axis=0)) * 252**0.5 < 0.28
+    assert 0.10 < market.std() * 252**0.5 < 0.15
+    assert 0.15 < np.median(alike) < 0.30
+    assert 0.35 < np.median(night.std(axis=0) / r.std(axis=0)) < 0.50
+    assert 5 < np.median(kurtosis) < 9
 
 
 def blocks():
