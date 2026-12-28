@@ -168,7 +168,7 @@ def demergers(prices: pl.DataFrame, events: pl.DataFrame) -> list[CorporateActio
 def _from_yahoo(
     symbol: str, start: date, end: date | None
 ) -> tuple[pl.DataFrame, list[CorporateAction]]:
-    import yfinance as yf  # type: ignore[import-untyped]  # optional: uv sync --extra data
+    import yfinance as yf  # type: ignore[import-untyped]
 
     h = yf.Ticker(f"{symbol}.NS").history(start=start, end=end, auto_adjust=False, actions=True)
     if h.empty:

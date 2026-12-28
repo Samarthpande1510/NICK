@@ -111,15 +111,16 @@ and a backtester on top of it.
 
 ## 🚀 Quick start
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/). No account, API key or download of prices for this part.
+You need [Python](https://www.python.org/downloads/) 3.12 or newer. No account, API key or download of prices for this part.
 
 **1. Install**
 
 ```bash
-uv tool install --python 3.12 "nick[data]"
+pip install nick
 ```
 
-If your terminal can't find `nk` afterwards, run `uv tool update-shell` and open a new one.
+If pip refuses, or your Python is older, use [uv](https://docs.astral.sh/uv/getting-started/installation/), which brings its
+own Python: `uv tool install --python 3.12 nick`.
 
 **2. Check a strategy that cheats**
 
@@ -222,7 +223,7 @@ Bug reports, new example strategies and questions are all welcome.
 
 ```bash
 git clone https://github.com/Samarthpande1510/NICK && cd NICK
-uv sync --python 3.12 --extra data
+uv sync --python 3.12
 uv run pytest
 ```
 

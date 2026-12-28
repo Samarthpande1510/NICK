@@ -753,17 +753,13 @@ wheels = [
 
 [[package]]
 name = "nick"
-version = "0.1.0.dev0"
+version = "0.1.0.dev1"
 source = { editable = "." }
 dependencies = [
     { name = "lark" },
     { name = "numpy" },
-    { name = "polars" },
-]
-
-[package.optional-dependencies]
-data = [
     { name = "pandas" },
+    { name = "polars" },
     { name = "pyarrow" },
     { name = "yfinance" },
 ]
@@ -772,7 +768,6 @@ data = [
 dev = [
     { name = "hypothesis" },
     { name = "mypy" },
-    { name = "pyarrow" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -781,10 +776,10 @@ dev = [
 requires-dist = [
     { name = "lark", specifier = ">=1.2" },
     { name = "numpy", specifier = ">=1.26" },
-    { name = "pandas", marker = "extra == 'data'", specifier = ">=3.1.2" },
+    { name = "pandas", specifier = ">=3.1.2" },
     { name = "polars", specifier = ">=1.0" },
-    { name = "pyarrow", marker = "extra == 'data'", specifier = ">=15" },
-    { name = "yfinance", marker = "extra == 'data'", specifier = ">=0.2.50" },
+    { name = "pyarrow", specifier = ">=15" },
+    { name = "yfinance", specifier = ">=0.2.50" },
 ]
 provides-extras = ["data"]
 
@@ -792,7 +787,6 @@ provides-extras = ["data"]
 dev = [
     { name = "hypothesis", specifier = ">=6.100" },
     { name = "mypy", specifier = ">=1.10" },
-    { name = "pyarrow", specifier = ">=15" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
 ]

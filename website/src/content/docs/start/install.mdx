@@ -11,32 +11,30 @@ You’ll type a few commands into a **terminal**. That’s the app where you giv
 
 <Steps>
 
-1. **Get uv.** It’s a free tool that installs Python programs, and NICK is one.
+1. **Get Python 3.12 or newer.** NICK runs on it. Download it from [python.org](https://www.python.org/downloads/) and open the installer.
+
+   On Windows, tick “Add python.exe to PATH” if the installer offers it. Then close the terminal and open a new one.
+
+2. **Install NICK.** This includes the parts that download prices later.
 
    <Tabs syncKey="os">
    <TabItem label="Mac or Linux">
 
    ```bash
-   curl -LsSf https://astral.sh/uv/install.sh | sh
+   python3 -m pip install nick
    ```
 
    </TabItem>
    <TabItem label="Windows">
 
    ```powershell
-   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   py -m pip install nick
    ```
 
    </TabItem>
    </Tabs>
 
-   Close the terminal and open a new one, so it notices uv.
-
-2. **Install NICK.** This includes the parts that download prices later.
-
-   ```bash
-   uv tool install --python 3.12 "nick[data]"
-   ```
+   You’ll often see this written as `pip install nick`. It’s the same thing.
 
 3. **Check that it worked.**
 
@@ -48,8 +46,15 @@ You’ll type a few commands into a **terminal**. That’s the app where you giv
 
 </Steps>
 
-:::tip[“command not found: nk”]
-Run `uv tool update-shell`, close the terminal, and open a new one.
+:::tip[Something went wrong?]
+If it says “no matching distribution”, your Python is older than 3.12. If it says “externally managed environment”, or can’t find `nk`, use [uv](https://docs.astral.sh/uv/getting-started/installation/) instead. It brings its own Python:
+
+```bash
+uv tool install --python 3.12 nick
+uv tool update-shell
+```
+
+Then close the terminal and open a new one.
 :::
 
 ## A good place to write

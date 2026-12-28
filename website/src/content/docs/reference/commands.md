@@ -66,5 +66,5 @@ Shows which version you have.
 ## Update NICK
 
 ```bash
-uv tool upgrade nick
+pip install --upgrade nick
 ```
