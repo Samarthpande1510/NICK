@@ -1,0 +1,26 @@
+{
+ "yesterday": {
+  "open": true,
+  "close": true,
+  "next_open": true,
+  "next_close": true
+ },
+ "open": {
+  "open": false,
+  "close": true,
+  "next_open": true,
+  "next_close": true
+ },
+ "close": {
+  "open": false,
+  "close": false,
+  "next_open": true,
+  "next_close": true
+ },
+ "results": {
+  "open": false,
+  "close": false,
+  "next_open": true,
+  "next_close": true
+ }
+}

@@ -55,6 +55,8 @@ test("c01 colours every kind of word", async () => {
 
 test("market lines are coloured only as whole phrases", async () => {
   const t = await tokenize("signal cash = close\nsignal y = cash + 1\nfill at most 5% of volume\ncost impact 10 bps at 1% of volume\ncash earns 6%\nshort costs 8%");
+  const m = await tokenize("allocate 5 stocks equally best by close\nassume {\n  cost 0.1%\n}");
+  for (const w of ["best", "assume", "cost"]) assert.ok(scopeOf(m, w).includes("keyword.control.statement.nick"), w);
   for (const w of ["fill at most", "cash earns", "short costs"]) assert.ok(scopeOf(t, w).includes("keyword.control.statement.nick"), w);
   for (const w of ["of", "at"]) assert.ok(scopeOf(t, w).includes("keyword.control.rule.nick"), w);
   assert.ok(scopeOf(t, "impact").includes("entity.name.tag.cost.nick"));

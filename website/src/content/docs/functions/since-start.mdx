@@ -1,0 +1,40 @@
+---
+title: Since the first day
+description: Running totals, highs, lows and averages over everything so far.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+These use every day from the start of the data **up to today**. They grow as time passes and never look ahead, which makes them the honest version of a whole-history average.
+
+## `cummax` and `cummin`
+
+The highest and lowest value so far.
+
+<Numbers id="cummax" />
+
+`close == cummax(close)` is true on every all-time high. You can also measure how far a stock has fallen from its peak:
+
+```nick
+signal fall = close / cummax(close) - 1
+entry long when fall < -0.3 execute_at price(next_open)
+```
+
+This buys stocks that are more than 30% below their highest close so far.
+
+## `cumsum`
+
+The running total.
+
+<Numbers id="cumsum" />
+
+## `expanding_mean` and `expanding_std`
+
+The average and the jumpiness of everything so far.
+
+<Numbers id="expanding_mean" />
+
+## `expanding_zscore`
+
+How unusual today is, compared with everything so far. Like [`rolling_zscore`](../swings/#rolling_zscore-how-unusual), but with the full past instead of the last `n` days.
+
+<Numbers id="expanding_zscore" />

@@ -1,0 +1,56 @@
+---
+title: Company data
+description: Use profits and ESG scores, and only from the day they were published.
+---
+
+Prices aren’t everything. You might want to buy companies with growing profits. `data` brings such numbers in.
+
+:::caution[You can check these, but not run them yet]
+NICK understands company data and checks its timing, but it doesn’t have a source for the numbers yet. A backtest that uses `data` will find nothing to work with. This page shows how it’s written, for when the numbers arrive.
+:::
+
+```nick
+data eps = fundamentals.eps known_at(report_date)
+
+entry long when eps > eps[60] execute_at price(next_open)
+```
+
+Read it as: *call it `eps`, take the `eps` column from `fundamentals`, and treat it as known from its `report_date`.*
+
+EPS is *earnings per share*, the company’s profit divided by its number of shares.
+
+## Why `known_at` matters
+
+A company’s quarter ends on 31 March. It publishes the results weeks later, say on 28 April.
+
+If you used those profits on 1 April, you’d know them almost a month before everyone else. So every `data` line has to say which date to go by. Use the date it was **published**, never the date the quarter ended. NICK stops you with [E007](../../errors/e007/) if you mix them up.
+
+## Results come out after the close
+
+NICK assumes results published today arrive after the market shuts. So you can use them at the next open, but not at today’s close.
+
+To be more careful, wait a day longer:
+
+```nick
+data eps = fundamentals.eps known_at(report_date + 1)
+```
+
+## What there is
+
+**`fundamentals`**: quarterly results, as first published. The date is `report_date`.
+
+| Column | What it is |
+| --- | --- |
+| `eps` | profit per share |
+| `revenue` | total sales |
+| `net_income` | profit |
+| `book_value` | what the company owns minus what it owes |
+
+**`esg`**: scores for how a company treats the environment (`e_score`), people (`s_score`) and how it’s run (`g_score`), with the total in `score`. The date is `publish_date`.
+
+```nick
+data esg_score = esg.score known_at(publish_date)
+entry long when rank(esg_score) > 0.7 execute_at price(next_open)
+```
+
+**`fundamentals_latest`**: the same results after later corrections. Nobody had those numbers at the time, so NICK stops you with [E006](../../errors/e006/). Use `fundamentals`.

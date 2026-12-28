@@ -1,0 +1,36 @@
+---
+title: Weeks and months
+description: Use resample to turn daily numbers into weekly or monthly ones.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+`resample(x, period, how)` turns daily numbers into one number per week or month.
+
+- **period** is `"W"` for a week or `"M"` for a month, in quotes.
+- **how** says how to squeeze the days into one number.
+
+| `how` | Gives you |
+| --- | --- |
+| `"first"` | the first day’s value |
+| `"last"` | the last day’s value |
+| `"max"` | the highest |
+| `"min"` | the lowest |
+| `"mean"` | the average |
+| `"sum"` | the total |
+
+Two weeks, from Monday to Friday:
+
+<Numbers id="resample" />
+
+Look at the second Monday. The week has only just begun, so NICK still gives you **last week’s** number. The new week’s number appears on Friday, when the week is finished. That keeps it honest.
+
+```nick
+signal last_week_close = resample(close, "W", "last")
+signal last_month_high = resample(high, "M", "max")
+
+entry long when close > last_month_high execute_at price(next_open)
+```
+
+:::caution[Don’t add `align = "start"`]
+It gives you the finished week’s number on its first day, before the week has happened. NICK stops you with [E011](../../errors/e011/).
+:::

@@ -1,0 +1,225 @@
+@layer starlight, lake;
+
+/* its old-style digits make E001 look like Eooi, so digits come from the next font */
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('@fontsource/im-fell-english/files/im-fell-english-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026;
+}
+
+@layer lake {
+  :root {
+    --moon: #f0eac9;
+    --swan: #8fd3da;
+    --dusk: #a9bbdf;
+    --line: rgba(143, 211, 218, 0.2);
+
+    --sl-color-white: var(--moon);
+    --sl-color-gray-1: #e4edf1;
+    --sl-color-gray-2: #cfdde5;
+    --sl-color-gray-3: #9db4c3;
+    --sl-color-gray-4: #5d7c92;
+    --sl-color-gray-5: #21425b;
+    --sl-color-gray-6: #0b1d2e;
+    --sl-color-black: #06111d;
+    --sl-color-accent-low: #0f3346;
+    --sl-color-accent: #3f97a5;
+    --sl-color-accent-high: #a5e0e5;
+    --sl-color-text: #d3e1e8;
+    --sl-color-bg: #06111d;
+    --sl-color-bg-nav: rgba(5, 14, 25, 0.94);
+    --sl-color-bg-sidebar: rgba(5, 14, 25, 0.74);
+    --sl-color-bg-inline-code: rgba(143, 211, 218, 0.13);
+    --sl-color-hairline: var(--line);
+    --sl-color-hairline-light: var(--line);
+    --sl-color-hairline-shade: var(--line);
+
+    --sl-font: 'Alegreya Sans';
+    --sl-font-mono: 'JetBrains Mono Variable';
+    --sl-text-base: 1.1875rem;
+    --sl-text-sm: 1.0625rem;
+    --sl-text-xs: 0.9375rem;
+    --sl-text-h1: clamp(2.5rem, 5vw, 3.4rem);
+    --sl-text-h2: 2.05rem;
+    --sl-text-h3: 1.45rem;
+    --sl-line-height: 1.62;
+    --sl-content-width: 48rem;
+  }
+
+  body {
+    font-variant-numeric: lining-nums;
+    background: #0b2237;
+  }
+
+  /* the lake, fixed behind every page */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: var(--sl-nav-height) 0 0;
+    z-index: -1;
+    background: url('../assets/swans.webp') 100% 40% / cover no-repeat;
+  }
+
+  html:not([data-has-hero]) body::before {
+    filter: brightness(0.72);
+  }
+
+  @media (max-width: 50rem) {
+    body::before {
+      background: url('../assets/swans-tall.webp') 38% 50% / cover no-repeat;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  .sl-markdown-content :is(h1, h2, h3) {
+    font-family: 'IM Fell English', 'Alegreya Sans', serif;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-wrap: balance;
+    color: var(--moon);
+  }
+
+  code,
+  pre {
+    font-variant-ligatures: none;
+  }
+
+  .sl-markdown-content :is(h2, h3) code {
+    padding: 0;
+    background: none;
+    font-size: 0.8em;
+    color: var(--swan);
+  }
+
+  .site-title {
+    font-family: 'IM Fell English', 'Alegreya Sans', serif;
+    font-weight: 400;
+    font-size: 1.55rem;
+    letter-spacing: 0.06em;
+    color: var(--moon);
+  }
+
+  /* reading pages: a dark sheet laid on the water */
+  html:not([data-has-hero]) .content-panel {
+    border: 0;
+    padding-block: 0;
+  }
+
+  html:not([data-has-hero]) main {
+    max-width: calc(var(--sl-content-width) + 5rem);
+    margin: 1.5rem clamp(0.5rem, 2vw, 2rem) 3rem;
+    padding: 1.5rem 1rem 2.5rem;
+    background: rgba(5, 15, 26, 0.76);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .sidebar-pane {
+    scrollbar-color: #21425b transparent;
+  }
+
+  .sidebar-content .large {
+    font-family: 'IM Fell English', 'Alegreya Sans', serif;
+    font-weight: 400;
+    font-size: 1.25rem;
+    color: var(--moon);
+  }
+
+  .sidebar-content a[aria-current='page'] {
+    background: rgba(143, 211, 218, 0.16);
+    color: var(--moon);
+    font-weight: 700;
+  }
+
+  .sl-markdown-content a:not(:where(.not-content *)) {
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+  }
+
+  .sl-markdown-content code:not(:where(.not-content *)) {
+    border-radius: 4px;
+    font-size: 0.86em;
+    color: #e3f3f5;
+  }
+
+  .sl-markdown-content table:not(:where(.not-content *)) {
+    font-size: 1.05rem;
+  }
+
+  .starlight-aside {
+    border-radius: 6px;
+    border-inline-start-width: 0;
+    border: 1px solid var(--line);
+    background: rgba(143, 211, 218, 0.08);
+  }
+
+  .starlight-aside__title {
+    font-family: 'IM Fell English', 'Alegreya Sans', serif;
+    font-weight: 400;
+    font-size: 1.25rem;
+    color: var(--moon);
+  }
+
+  .right-sidebar-panel {
+    background: rgba(5, 14, 25, 0.55);
+    border-radius: 8px;
+    margin: 1.5rem 1rem 0 0;
+  }
+
+  .right-sidebar {
+    border-inline-start: 0;
+  }
+
+  .social-icons::after {
+    display: none;
+  }
+
+  .pagination-links a {
+    border-color: var(--line);
+    background: rgba(143, 211, 218, 0.07);
+    box-shadow: none;
+  }
+
+  .pagination-links a:hover {
+    border-color: var(--swan);
+  }
+}
+
+@layer lake {
+  .hero {
+    padding-block: clamp(3rem, 14vh, 9rem) clamp(3rem, 10vh, 6rem);
+  }
+
+  @media (min-width: 50rem) {
+    .hero {
+      grid-template-columns: minmax(0, 38rem);
+    }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.7rem, 6vw, 4.6rem);
+    line-height: 1.02;
+    text-shadow: 0 2px 30px rgba(5, 14, 25, 0.7);
+  }
+
+  .hero .tagline {
+    font-size: clamp(1.2rem, 2vw, 1.4rem);
+    line-height: 1.5;
+    color: #e4edf1;
+    text-shadow: 0 1px 14px rgba(5, 14, 25, 0.9);
+  }
+
+  .sl-link-button.primary {
+    background: var(--moon);
+    border-color: var(--moon);
+    color: #0b1d2e;
+    border-radius: 6px;
+  }
+
+  .sl-link-button.minimal {
+    color: var(--moon);
+  }
+}

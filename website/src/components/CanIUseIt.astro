@@ -1,0 +1,204 @@
+---
+import timing from '../data/timing.json';
+
+const moments = [
+  ['yesterday', 'Yesterday’s close'],
+  ['before', 'Before the market opens'],
+  ['open', 'The open'],
+  ['during', 'During the day'],
+  ['close', 'The close'],
+  ['after', 'After the close'],
+  ['next_open', 'Tomorrow’s open'],
+  ['next_close', 'Tomorrow’s close'],
+];
+const values = [
+  { id: 'yesterday', code: 'close[1]', at: 'yesterday', say: 'yesterday’s closing price' },
+  { id: 'open', code: 'open', at: 'open', say: 'today’s opening price' },
+  { id: 'close', code: 'close', at: 'close', say: 'today’s closing price' },
+  { id: 'results', code: 'company results', at: 'after', say: 'results published today' },
+];
+const trades = ['open', 'close', 'next_open', 'next_close'];
+---
+
+<div class="ask not-content" data-timing={JSON.stringify(timing)}>
+  <fieldset>
+    <legend>I want to use</legend>
+    {values.map((v) => (
+      <label><input type="radio" name="value" value={v.id} data-at={v.at} data-say={v.say} checked={v.id === 'close'} /><code>{v.code}</code></label>
+    ))}
+  </fieldset>
+  <fieldset>
+    <legend>to trade at</legend>
+    {trades.map((t) => (
+      <label><input type="radio" name="trade" value={t} checked={t === 'close'} /><code>price({t})</code></label>
+    ))}
+  </fieldset>
+  <ol>
+    {moments.map(([id, name]) => <li data-id={id}><i></i><span>{name}</span><b></b></li>)}
+  </ol>
+  <p class="answer" role="status"></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.ask').forEach((box) => {
+    const timing = JSON.parse(box.dataset.timing!);
+    const picked = (n: string) => box.querySelector<HTMLInputElement>(`input[name=${n}]:checked`)!;
+    const names: Record<string, string> = {
+      open: 'today’s open',
+      close: 'today’s close',
+      next_open: 'tomorrow’s open',
+      next_close: 'tomorrow’s close',
+    };
+    const update = () => {
+      const value = picked('value');
+      const trade = picked('trade');
+      const ok = timing[value.value][trade.value];
+      box.classList.toggle('no', !ok);
+      let reached = false;
+      box.querySelectorAll<HTMLElement>('li').forEach((li) => {
+        const known = li.dataset.id === value.dataset.at;
+        const trades = li.dataset.id === trade.value;
+        reached ||= known;
+        li.classList.toggle('lit', reached);
+        li.classList.toggle('known', known);
+        li.classList.toggle('trades', trades);
+        li.querySelector('b')!.textContent =
+          known && trades ? 'known and traded at the same moment' : known ? 'known from here' : trades ? 'you trade here' : '';
+      });
+      const say = value.dataset.say!;
+      const same = value.dataset.at === trade.value;
+      box.querySelector('.answer')!.textContent = ok
+        ? `Yes. You already know ${say} when you trade at ${names[trade.value]}.`
+        : same
+          ? `No. You learn ${say} at the very moment you trade, so it’s too late to decide with it. NICK stops you with E001.`
+          : `No. You don’t know ${say} yet when you trade at ${names[trade.value]}. NICK stops you with E001.`;
+    };
+    box.addEventListener('change', update);
+    update();
+  });
+</script>
+
+<style>
+  .ask {
+    margin-block: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(5, 15, 26, 0.7);
+  }
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 0.4rem;
+    color: var(--dusk);
+    font-style: italic;
+  }
+  label {
+    display: block;
+    cursor: pointer;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  label:hover {
+    border-color: var(--swan);
+  }
+  label:has(input:checked) {
+    background: var(--moon);
+    color: #0b1d2e;
+    border-color: var(--moon);
+  }
+  label:has(input:focus-visible) {
+    outline: 2px solid var(--swan);
+    outline-offset: 2px;
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  code {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.9rem;
+  }
+  ol {
+    list-style: none;
+    margin: 1.25rem 0 1rem;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 13rem) 1fr;
+    align-items: center;
+    min-height: 2rem;
+    margin: 0;
+    color: var(--sl-color-gray-3);
+    position: relative;
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0.45rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #21425b;
+  }
+  li.lit::before {
+    background: var(--moon);
+  }
+  li.known::before {
+    top: 50%;
+  }
+  i {
+    z-index: 1;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-left: 0.17rem;
+    border-radius: 50%;
+    background: #21425b;
+  }
+  li.lit i {
+    background: var(--moon);
+  }
+  li.lit {
+    color: var(--moon);
+  }
+  li.trades i {
+    outline: 3px solid var(--swan);
+    outline-offset: 2px;
+  }
+  .no li.trades i {
+    outline-color: #ff8a70;
+  }
+  b {
+    font-weight: 700;
+    color: var(--swan);
+  }
+  .known b {
+    color: var(--moon);
+  }
+  .no .trades b {
+    color: #ff9c85;
+  }
+  .answer {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--sl-color-gray-1);
+  }
+  @media (max-width: 40rem) {
+    li {
+      grid-template-columns: 1.5rem 1fr;
+    }
+    b {
+      grid-column: 2;
+    }
+  }
+</style>

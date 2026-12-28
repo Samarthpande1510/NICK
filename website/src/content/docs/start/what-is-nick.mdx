@@ -1,0 +1,70 @@
+---
+title: What is NICK?
+description: What a trading strategy is, what a backtest is, and the mistake NICK catches.
+---
+import Lesson from '../../../components/Lesson.astro';
+
+<Lesson n={1} />
+
+Welcome. You don’t need to know trading or programming to start here. We’ll go one small step at a time, and every new word is explained when it first appears.
+
+## The idea in one minute
+
+A **trading strategy** is a set of rules, such as “buy a stock when its price starts rising, sell when it stops”.
+
+Before you risk money on it, you’d want to know how it would have done in the past. So you take old prices, pretend to follow the rules day by day, and count what you would have made. That’s called a **backtest**.
+
+NICK is a language for writing those rules. You write them in a small text file, and NICK checks them and runs the backtest.
+
+## The mistake it catches
+
+Here is a rule that looks fine:
+
+> If today’s closing price is higher than yesterday’s, buy today at the closing price.
+
+Think about when you’d actually do this. You only learn the closing price when the market shuts. By then it’s too late to buy at that price.
+
+A computer doesn’t notice. It has the whole price history in front of it, so it happily buys at a price it shouldn’t have known yet. Your backtest then looks better, or worse, than real life ever could.
+
+This is called **look-ahead bias**. It means using the future by accident. It’s easy to do, and nothing warns you.
+
+:::note[How much does it matter?]
+We tested a strategy on real NIFTY 50 prices from 2010 to 2026. Written correctly, it **lost 1.4% a year**. With one tiny look-ahead mistake, it seemed to **make 66.0% a year**.
+:::
+
+## What NICK does about it
+
+NICK knows *when* each price becomes known. The opening price is known in the morning, and the closing price only when the market shuts.
+
+Before it runs anything, NICK compares that with the moment you want to trade. If you’re trying to use something you couldn’t have known, it refuses to run, points at the line and suggests a fix.
+
+That’s where the name comes from: **N**o **I**nformation from **C**oming **K**nowledge.
+
+## What it looks like
+
+```nick
+universe nifty { NIFTY50_PIT }
+
+strategy my_first on nifty {
+    signal fast = sma(close, 20)
+    signal slow = sma(close, 50)
+
+    entry long when crosses_above(fast, slow) execute_at price(next_open)
+    exit when crosses_below(fast, slow) execute_at price(next_open)
+
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
+}
+```
+
+It’s fine if this means nothing yet. In lesson 3 we’ll write this exact file together, line by line.
+
+## Good to know
+
+- NICK works on **one price a day** for each stock. It isn’t for buying and selling within minutes.
+- Its built-in data is for the **NIFTY 50**, the 50 largest companies on India’s National Stock Exchange.
+- NICK tests ideas. It doesn’t place real orders, and a good backtest is not a promise about the future.

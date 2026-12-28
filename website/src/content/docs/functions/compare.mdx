@@ -1,0 +1,56 @@
+---
+title: Compare stocks
+description: rank, top, bottom and the cs_ functions compare all stocks on the same day.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+Most functions look at one stock over many days. These do the opposite: they look at **all the stocks in your universe on one day**.
+
+## `rank`: place among all stocks
+
+`rank(x)` gives the lowest stock 0, the highest 1, and spreads the rest evenly between.
+
+<Numbers id="rank" />
+
+`rank(x) > 0.8` picks roughly the top fifth.
+
+```nick
+signal strength = returns(close, 120)
+entry long when rank(strength) > 0.8 execute_at price(next_open)
+exit when rank(strength) < 0.5 execute_at price(next_open)
+```
+
+## `top` and `bottom`
+
+`top(x, k)` is true for the `k` stocks with the highest `x`. `bottom(x, k)` is true for the `k` lowest.
+
+<Numbers id="top" />
+
+```nick
+entry long when top(returns(close, 120), 10) execute_at price(next_open)
+```
+
+`k` has to be a fixed number or an `int` setting.
+
+## `cs_demean` and `cs_zscore`
+
+“cs” stands for *cross-section*, which means “across all stocks today”.
+
+- `cs_demean(x)` is how far a stock is above or below the average stock.
+- `cs_zscore(x)` is the same, counted in standard deviations. So 0 is average and 2 is far above.
+
+<Numbers id="cs_zscore" />
+
+They help when you mix two ideas measured on different scales:
+
+```nick
+signal strong = cs_zscore(returns(close, 120))
+signal calm = cs_zscore(-rolling_std(returns(close, 1), 60))
+signal score = strong + calm
+
+entry long when rank(score) > 0.8 execute_at price(next_open)
+```
+
+## Good to know
+
+Only stocks in the universe that day, with a known value, take part. For the others, `rank` and the `cs_` functions give nothing, and `top` and `bottom` say no.

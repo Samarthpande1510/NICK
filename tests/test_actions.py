@@ -83,6 +83,19 @@ def test_dividends_already_as_paid_stay():
     assert [v for _, k, v in got if k == "dividend"] == pytest.approx([10.0, 6.0])
 
 
+def test_listed_dividends_replace_yahoos():
+    paid = [(D[3], "dividend", 5.0), (D[6], "dividend", 7.0), (D[9], "dividend", 2.0)]
+    listed = [
+        (D[6], "dividend", None, 0.0),
+        (D[9], "dividend", None, 3.0),
+        (D[12], "dividend", None, 4.0),
+        (date(2023, 1, 1), "dividend", None, 9.0),
+    ]
+    got, problems = run(prices([100] * 20), paid, listed)
+    assert got == [(D[3], "dividend", 5.0), (D[9], "dividend", 3.0), (D[12], "dividend", 4.0)]
+    assert problems == []
+
+
 def test_rights_are_worth_the_price_minus_the_offer():
     got, _ = run(prices([100] * 10 + [92] * 10), ev=[(D[10], "rights", 0.25, 60.0)])
     assert got == [(D[10], "rights", 8.0)]

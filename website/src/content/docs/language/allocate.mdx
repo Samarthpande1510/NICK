@@ -1,0 +1,59 @@
+---
+title: Splitting the money
+description: How many stocks to hold, how much goes into each, and which to choose.
+---
+
+`allocate` answers three questions in one line: how many stocks at most, how much money in each, and which ones to buy when there are too many.
+
+```nick
+allocate 10 stocks equally best by returns(close, 60)
+```
+
+Every strategy needs this line, with all three parts.
+
+## The same amount in each: `equally`
+
+```nick
+allocate 10 stocks equally best by returns(close, 60)
+```
+
+Your money is split into 10 equal parts, and each stock you buy gets one. With ₹10 lakh, that’s about ₹1 lakh per stock.
+
+If only 3 stocks give a buy signal, you hold 3 and the rest stays as cash. NICK doesn’t squeeze all the money into those 3.
+
+## More in some than in others: `by`
+
+Write `by` and a formula. A stock with a bigger number gets a bigger share.
+
+A popular choice is to put less money into jumpy stocks and more into calm ones, so no single stock dominates your ups and downs:
+
+```nick
+signal jumpiness = rolling_std(returns(close, 1), 20)
+allocate 10 stocks by inverse_volatility(jumpiness) best by returns(close, 60)
+```
+
+`inverse_volatility(x)` is 1 ÷ x, so a stock that’s half as jumpy gets twice the money.
+
+If the formula gives zero, a negative number or nothing, that stock gets no money.
+
+## Which stocks to choose: `best by`
+
+What if 25 stocks qualify and you only have room for 10? NICK takes the 10 with the **highest** value of the formula after `best by`.
+
+To prefer the lowest, put a minus in front. This picks the calmest stocks:
+
+```nick
+allocate 10 stocks equally best by -rolling_std(returns(close, 1), 60)
+```
+
+If stocks tie, NICK goes in alphabetical order and tells you how often that happened.
+
+:::tip[Use `returns`, not `momentum`, to compare stocks]
+`momentum(close, 20)` is a change in rupees, so a ₹5,000 stock easily beats a ₹100 one. `returns(close, 20)` is a percentage, which is fair to both.
+:::
+
+## The timing rule applies here too
+
+The formulas after `by` and `best by` can only use what you know before the earliest `entry` trades, exactly like a rule.
+
+If you trade at `price(close)`, today’s close isn’t known yet, so use yesterday’s: `best by returns(close, 60)[1]`.

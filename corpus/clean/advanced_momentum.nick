@@ -1,0 +1,17 @@
+# expect: ok
+ universe test {NIFTY50_PIT}
+
+ strategy momentum_basic on test {
+ signal strength = returns(close[21], 231)
+ signal place = rank(strength)
+ entry long when place > 0.8 execute_at price(next_open)
+ exit when place < 0.6 execute_at  price(next_open)
+ exit_when_leaving_universe execute_at price(next_open)
+ allocate 10 stocks equally best by strength
+
+ assume {
+     cost 0.15%
+     cash earns 6%
+ }
+ }
+ 

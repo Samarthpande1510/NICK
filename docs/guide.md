@@ -17,8 +17,12 @@ strategy sma_cross on nifty {
     entry long when crosses_above(fast_ma, slow_ma) execute_at price(next_open)
     exit       when crosses_below(fast_ma, slow_ma) execute_at price(next_open)
 
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
 ```
 
@@ -48,7 +52,7 @@ error[NICK-E001]: enter long rule uses a value that is not known until close of 
 | back-filling gaps | `bfill(volume)`, `interpolate(close)` | E010 |
 | start-labelled resampling | `resample(close, "W", "last", align = "start")` | E011 |
 
-It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](../corpus) for 30 leaky and 23 clean strategies, and [`docs/spec.md`](spec.md) for the full language.
+It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](../corpus) for 30 leaky and 26 clean strategies, and [`docs/spec.md`](spec.md) for the full language.
 
 ## Install
 
@@ -86,11 +90,13 @@ a month late. The changes of September 2025 and September 2026 were added by han
 Indices press releases; the download prints any difference from today's official list. 
 `nk data nse` then replaces Yahoo's prices with the ones in NSE's own daily files. It also adds the stocks that Yahoo
 no longer has (HDFC Ltd, Ranbaxy, ...) and trading days Yahoo misses, like budget Saturdays. The first run reads about
-4,200 files and takes about 25 minutes; they are kept in `data/nse_cache`. Splits and dividends still come from Yahoo.
-`src/nick/data/nifty50_events.csv` lists the bonuses, demergers, rights issues, mergers and delistings that Yahoo
-doesn't have, each with its source. Stocks that Yahoo no longer has get no dividends.
+4,200 files and takes 5 to 25 minutes; they are kept in `data/nse_cache`. Splits and dividends still come from Yahoo.
+`src/nick/data/nifty50_events.csv` lists what Yahoo doesn't have, each with its source: bonuses, demergers, rights
+issues, mergers, delistings, the dividends of 7 stocks that no longer trade, and fixes for 18 dividends that come out wrong from Yahoo.
 
-`nk run` checks the file, then backtests each strategy on the downloaded data. It prints the data used, the period,
+`nk run` checks the file, then backtests each strategy on the downloaded data. Without a download it uses
+the practice prices in `src/nick/data/sample`: 60 made-up stocks in 2023 and 2024, written by `tools/sample_data.py`.
+They show how NICK works and say nothing about real markets. `--data sample` picks them at any time. It prints the data used, the period,
 when each rule trades, the costs and any assumptions, then the results (return, return per year, volatility, Sharpe,
 largest drop, trades, costs paid), and saves `equity.csv` and `trades.csv` under `results/<strategy>/`. Trades fill at
 the raw price of the chosen moment, in whole shares only; the money that doesn't buy a full share stays in cash. Splits
@@ -100,14 +106,18 @@ until an exit rule fires, or sold at once with `exit_when_leaving_universe execu
 fire for the same stock on the same day, the run lists every such day as an error unless `on conflict exit` or
 `on conflict entry` says which wins.
 
-Optional lines make the backtest closer to real trading:
+The `assume` block holds what the backtest assumes about the outside world. `cost` and `cash earns` are required, and so is
+`best by` on the `allocate` line; write `0%` if you want none. The rest is optional:
 
 ```
-fill at most 5% of volume            # big orders are cut, big sales take several days
-cost impact 10 bps at 1% of volume   # big orders cost more
-cash earns 6%                        # yearly interest on idle cash
-short costs 8%                       # yearly fee on open shorts
-delisting loses 30%                  # when a stock stops trading and the payout isn't known
+assume {
+    cost 0.1%                            # on every buy and sale
+    cash earns 6%                        # yearly interest on idle cash
+    fill at most 5% of volume            # big orders are cut, big sales take several days
+    cost impact 10 bps at 1% of volume   # big orders cost more
+    short costs 8%                       # yearly fee on open shorts
+    delisting loses 30%                  # when a stock stops trading and the payout isn't known
+}
 ```
 
 `nk explain` prints when every signal is known and when every rule trades:
@@ -134,11 +144,11 @@ uv run pytest
 
 ## Data
 
-Prices come from NSE's daily files, and splits and dividends from Yahoo Finance. NICK stores raw prices with a dated table of splits, bonuses, demergers, rights issues and dividends, then adjusts windows point-in-time (back-adjusted prices leak, as Tu, Xiang and Huang 2026 show). NIFTY 50 membership history is bundled up to December 2026, and `nk run` says so when a backtest goes past that. Strategies on `NIFTY50`, today's list, must state `allow survivorship`, and the bias is reported with every result.
+Prices come from NSE's daily files, and splits and dividends from Yahoo Finance, corrected from NSE's files. NICK stores raw prices with a dated table of splits, bonuses, demergers, rights issues and dividends, then adjusts windows point-in-time (back-adjusted prices leak, as Tu, Xiang and Huang 2026 show). NIFTY 50 membership history is bundled up to December 2026, and `nk run` says so when a backtest goes past that. Strategies on `NIFTY50`, today's list, must state `allow survivorship`, and the bias is reported with every result.
 
 ## Status
 
-Done: language, type checker, reference evaluator, leak oracle, data loader, backtest engine, prices from NSE's own files. Next: packaging, and measuring leaks on real data.
+Done: language, type checker, reference evaluator, leak oracle, data loader, backtest engine, prices from NSE's own files. Next: packaging.
 
 ## References
 

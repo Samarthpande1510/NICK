@@ -15,6 +15,8 @@ from nick.checker import ProgramResult, check_program
 from nick.diagnostics import Diagnostic
 from nick.parser import ParseError, parse
 
+DATA = Path("data/nifty50")
+
 
 def _load(path: Path) -> tuple[str, A.Program | None, int]:
     src = path.read_text(encoding="utf-8")
@@ -170,11 +172,17 @@ def cmd_run(args: argparse.Namespace) -> int:
         _report(r, src, path)
         print("not run: fix the errors above first")
         return 1
-    data = Path(args.data)
+    if args.data is None:
+        data = DATA if (DATA / "prices.parquet").exists() else nifty.SAMPLE
+    else:
+        data = nifty.SAMPLE if args.data == "sample" else Path(args.data)
     if not (data / "prices.parquet").exists():
-        print(f"no data at {data}: run `nk data download` first, or pass --data")
+        print(f"no data at {data}: run `nk data download` first, or try `--data sample`")
         return 2
     ds = nifty.load(data)
+    sample = bool(ds.meta.get("sample"))
+    where = "NICK's practice prices, all made up" if sample else str(data)
+    when = "" if sample else f", downloaded {str(ds.meta.get('downloaded_at', '?'))[:10]}"
     if "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("dividends") != "as paid":
         print("warning: old dividends are too small in this download, run `nk data download` again")
     elif "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("prices_from") != "nse":
@@ -190,8 +198,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         uni = s.of_type(A.Universe)
         print(f"strategy {s.name} on {s.on} ({uni[0].name if uni else '?'})")
         print(
-            f"  data         {data}: {panel.S} stocks, {panel.dates[0]} to {panel.dates[-1]}, "
-            f"downloaded {str(ds.meta.get('downloaded_at', '?'))[:10]}"
+            f"  data         {where}: {panel.S} stocks, {panel.dates[0]} to {panel.dates[-1]}{when}"
         )
         try:
             out = Backtest(s, panel, capital=args.capital, start=start, end=end).run()
@@ -257,10 +264,14 @@ def cmd_run(args: argparse.Namespace) -> int:
                 f"  note         the membership history only goes up to {known}; after that the index is assumed "
                 "unchanged, so later joins and exits are missing"
             )
+        if sample:
+            print("  note         made-up prices, so this says nothing about real markets")
         folder = Path(args.out) / s.name
         _save(out, folder)
         print(f"  saved        {folder}/equity.csv, {folder}/trades.csv")
         print()
+    if sample:
+        print("for real prices, run `nk data download --start 2010-01-01` and then `nk data nse`")
     return code
 
 
@@ -373,7 +384,7 @@ def cmd_data_nse(args: argparse.Namespace) -> int:
     if ds.meta.get("dividends") != "as paid":
         print("this download is from an older NICK: run `nk data download` again first")
         return 1
-    print("reading NSE's daily files (about 25 minutes the first time, then they are kept)")
+    print("reading NSE's daily files (5 to 25 minutes the first time, then they are kept)")
     try:
         new = nse.replace_prices(ds, Path(args.cache))
     except OSError as e:
@@ -435,7 +446,11 @@ def main(argv: list[str] | None = None) -> int:
 
     r = sub.add_parser("run", help="check a strategy and backtest it")
     r.add_argument("file")
-    r.add_argument("--data", default="data/nifty50", help="downloaded dataset folder")
+    r.add_argument(
+        "--data",
+        help="dataset folder, or `sample` for made-up practice prices "
+        f"(default: {DATA}, or the sample if you haven't downloaded any)",
+    )
     r.add_argument("--strategy", help="run only this strategy from the file")
     r.add_argument("--start", help="first trading day, YYYY-MM-DD")
     r.add_argument("--end", help="last trading day, YYYY-MM-DD")
@@ -446,7 +461,7 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("data", help="download and inspect market data")
     dsub = d.add_subparsers(dest="data_cmd", required=True)
     dl = dsub.add_parser("download", help="download NIFTY 50 daily data")
-    dl.add_argument("--out", default="data/nifty50")
+    dl.add_argument("--out", default=str(DATA))
     dl.add_argument("--start", default="2010-01-01")
     dl.add_argument("--symbols", help="comma-separated, default: current NIFTY 50")
     dl.add_argument(
@@ -463,11 +478,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     dl.set_defaults(fn=cmd_data_download)
     dn = dsub.add_parser("nse", help="take every price from NSE's own daily files")
-    dn.add_argument("path", nargs="?", default="data/nifty50")
+    dn.add_argument("path", nargs="?", default=str(DATA))
     dn.add_argument("--cache", default="data/nse_cache", help="where to keep the daily files")
     dn.set_defaults(fn=cmd_data_nse)
     dc = dsub.add_parser("check", help="validate a downloaded dataset")
-    dc.add_argument("path", nargs="?", default="data/nifty50")
+    dc.add_argument("path", nargs="?", default=str(DATA))
     dc.set_defaults(fn=cmd_data_check)
 
     args = ap.parse_args(argv)

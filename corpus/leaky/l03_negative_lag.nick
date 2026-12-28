@@ -4,6 +4,10 @@ universe nifty { NIFTY50_PIT }
 
 strategy negative_lag on nifty {
     entry long when close[-1] > close execute_at price(next_open)
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by volume[1]
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }

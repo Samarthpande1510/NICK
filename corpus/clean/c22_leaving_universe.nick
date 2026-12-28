@@ -9,7 +9,10 @@ strategy leaving_universe on nifty {
     exit long when crosses_below(close, trend) execute_at price(next_open)
     exit_when_leaving_universe execute_at price(next_open)
 
-    allocate 10 stocks equally
-    best by returns(close, 20)
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 20)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }

@@ -26,14 +26,14 @@ def panel(opens, closes, symbols=None, actions=()):
     return Panel(dates, syms, fields, np.ones((T, S), dtype=bool), {}, list(actions))
 
 
-def strat(body, n=1):
+def strat(body, n=1, best=""):
     return parse_one(
-        f"universe u {{ NIFTY50_PIT }}\nstrategy t on u {{\n{body}\nallocate {n} stocks equally\n}}\n"
+        f"universe u {{ NIFTY50_PIT }}\nstrategy t on u {{\n{body}\nallocate {n} stocks equally {best}\n}}\n"
     )
 
 
-def run(body, p, n=1, capital=1000.0):
-    return Backtest(strat(body, n), p, capital=capital).run()
+def run(body, p, n=1, capital=1000.0, best=""):
+    return Backtest(strat(body, n, best), p, capital=capital).run()
 
 
 ALWAYS = "entry long when close[1] > 0 execute_at price(next_open)\n"
@@ -63,7 +63,7 @@ def test_exit_records_profit():
 
 def test_costs_are_charged_on_both_sides():
     p = panel([10, 10, 20, 20], [10, 10, 20, 20])
-    r = run(TRIP + "cost 1%", p)
+    r = run(TRIP + "assume { cost 1% }", p)
     assert r.ok
     assert r.trades[0].shares == 99
     assert r.costs_paid == pytest.approx(990 * 0.01 + 1980 * 0.01)
@@ -72,8 +72,8 @@ def test_costs_are_charged_on_both_sides():
 
 def test_cost_parts_by_side():
     p = panel([10, 10, 20, 20], [10, 10, 20, 20])
-    sell = run(TRIP + "cost stt 1% on sell", p)
-    buy = run(TRIP + "cost x 1% on buy", p)
+    sell = run(TRIP + "assume { cost stt 1% on sell }", p)
+    buy = run(TRIP + "assume { cost x 1% on buy }", p)
     assert sell.costs_paid == pytest.approx(20)
     assert buy.costs_paid == pytest.approx(9.9)
 
@@ -165,9 +165,9 @@ def test_same_day_entry_and_exit_is_a_conflict():
 
 def test_best_by_picks_the_highest():
     p = panel([[10, 10, 10]] * 3, [[10, 30, 20]] * 3)
-    r = run(ALWAYS + "best by close", p, n=1)
+    r = run(ALWAYS, p, n=1, best="best by close")
     assert [t.symbol for t in r.trades] == ["S1"]
-    r = run(ALWAYS, p, n=1)
+    r = run(ALWAYS, p, n=1, best="best by 1")
     assert [t.symbol for t in r.trades] == ["S0"]
     assert any("picked by name" in n for n in r.notes)
 

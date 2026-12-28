@@ -6,6 +6,7 @@ says how many rows later the order fills, and `price` which price it fills at.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -90,6 +91,8 @@ class Case:
             body += "\n" + EXIT
         if "allocate" not in body:
             body += "\nallocate 4 stocks equally"
+        body = re.sub(r"(allocate .*)", r"\1 best by 1", body)
+        body += "\nassume { cost 0% cash earns 0% }"
         body = "\n".join("    " + line.strip() for line in body.strip().splitlines())
         return f"universe u {{ {base} }}\n\nstrategy {self.name} on u {{\n{body}\n}}\n"
 

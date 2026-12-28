@@ -1,24 +1,47 @@
 <div align="center">
+<img src="docs/assets/logo.png" alt="The NICK logo, a black swan and a white swan on a disc" width="190">
+<br><br>
+<img src="docs/assets/eye.jpg" alt="An eye with a star reflected in it" width="100%">
 
-<img src="editors/vscode/icons/nick.svg" alt="NICK" width="72">
 
 # NICK
 
 **The trading language that won't let you cheat.**
 
+[![Read the docs](https://img.shields.io/badge/docs-read%20them-8E5BD8?style=for-the-badge)](https://samarthpande1510.github.io/NICK/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Samarthpande1510/NICK/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Samarthpande1510/NICK/actions)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-8E5BD8?style=for-the-badge)](pyproject.toml)
-[![MIT](https://img.shields.io/badge/license-MIT-8E5BD8?style=for-the-badge)](LICENSE)
+[![AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-8E5BD8?style=for-the-badge)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/Samarthpande1510/NICK?style=for-the-badge&color=8E5BD8)](https://github.com/Samarthpande1510/NICK/stargazers)
 
 If a backtest looks too good, it may be using tomorrow's prices by accident.<br>
 NICK finds that mistake **before the backtest runs**, and shows you the line.
 
-[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Test results](#-does-it-work) · [Guide](docs/guide.md) · [Break it](#-break-it)
+[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Test results](#-does-it-work) · [Docs](https://samarthpande1510.github.io/NICK/) · [Break it](#-break-it)
 
 <img src="docs/assets/demo.gif" alt="nk check finds a look-ahead mistake, and after one word is changed it passes" width="760">
 
 <sub>Real output, with three of the notes left out.</sub>
+
+</div>
+
+## 📖 Learn NICK in seven short lessons
+
+<div align="center">
+
+<a href="https://samarthpande1510.github.io/NICK/"><img src="docs/assets/docs.jpg" alt="The NICK docs site, with a black swan and a white swan on dark water" width="100%"></a>
+
+**[Open the docs](https://samarthpande1510.github.io/NICK/)**, made for beginners. You don't need to know trading or programming.
+
+[1. What is NICK?](https://samarthpande1510.github.io/NICK/start/what-is-nick/) ·
+[2. Install it](https://samarthpande1510.github.io/NICK/start/install/) ·
+[3. Your first strategy](https://samarthpande1510.github.io/NICK/start/first-strategy/) ·
+[4. When is it known?](https://samarthpande1510.github.io/NICK/start/time/) ·
+[5. Read an error](https://samarthpande1510.github.io/NICK/start/read-an-error/) ·
+[6. Run a backtest](https://samarthpande1510.github.io/NICK/start/backtest/) ·
+[7. Make it yours](https://samarthpande1510.github.io/NICK/start/make-it-yours/)
+
+Already started? [Cheat sheet](https://samarthpande1510.github.io/NICK/reference/cheat-sheet/) · [Find a function](https://samarthpande1510.github.io/NICK/functions/find/) · [Look up an error](https://samarthpande1510.github.io/NICK/errors/find/) · [Ready-made strategies](https://samarthpande1510.github.io/NICK/reference/recipes/)
 
 </div>
 
@@ -39,6 +62,15 @@ This is called **look-ahead bias**. In NICK it's a compile error. ([The script](
 | In VS Code, as you type | `nk explain`: when is everything known? |
 | :---: | :---: |
 | <img src="docs/assets/vscode.png" alt="A look-ahead error underlined in VS Code"> | <img src="docs/assets/explain.png" alt="nk explain lists when each signal is known and when each rule trades"> |
+
+<div align="center">
+<br>
+<img src="docs/assets/city.jpg" alt="Someone walking between towers at night towards a star" width="100%">
+<br><br>
+
+**Every trade walks into a day you can't see yet. NICK makes sure your backtest does too.**
+
+</div>
 
 ## ✨ Why NICK?
 
@@ -79,12 +111,12 @@ and a backtester on top of it.
 
 ## 🚀 Quick start
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/). No account, API key or data for this part.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). No account, API key or download of prices for this part.
 
 **1. Install**
 
 ```bash
-uv tool install --python 3.12 "git+https://github.com/Samarthpande1510/NICK"
+uv tool install --python 3.12 "nick[data]"
 ```
 
 If your terminal can't find `nk` afterwards, run `uv tool update-shell` and open a new one.
@@ -102,20 +134,28 @@ nk check cross.nick
 cross.nick: cross: no look-ahead
 ```
 
+**4. Backtest it**
+
+```bash
+nk run cross.nick
+```
+
+This uses the practice prices that come with NICK: 60 made-up stocks over 2 years. They show you how it works, and say
+nothing about real markets.
+
 <details>
 <summary><b>📈 Backtest it on real NIFTY 50 prices</b></summary>
 
 <br>
 
 ```bash
-uv tool install --python 3.12 --with yfinance --with pyarrow --with pandas "git+https://github.com/Samarthpande1510/NICK"
 nk data download --start 2010-01-01
 nk data nse
 nk run cross.nick
 ```
 
-`nk data nse` takes about 25 minutes and 150 MB the first time. It takes the prices from the exchange's own daily files,
-because the free ones have mistakes and missing days. The data stays on your computer. NICK doesn't ship any prices,
+`nk data nse` takes 5 to 25 minutes and 150 MB the first time. It takes the prices from the exchange's own daily files,
+because the free ones have mistakes and missing days. The data stays on your computer. NICK doesn't ship real prices,
 because we aren't allowed to share them.
 
 </details>
@@ -144,11 +184,10 @@ code --install-extension nick.vsix
 | 4,106 random strategies that NICK accepted, attacked by changing the future | **0 leaks found** |
 | 9 strategies, also written for vectorbt and Backtrader | **the same trades in all three** |
 
-On those same 25 mistakes, vectorbt gave no warning. It doesn't promise to, so you wouldn't know.
+**On real NIFTY 50 prices**, a breakout strategy that loses 1.4% a year "makes" 66.0% a year if you forget one shift. We
+tried the same mistake in 8 strategies: 5 looked better than they are, and 3 looked worse.
 
-**What NICK can't see:** settings you picked by looking at the test years, stocks you picked with hindsight, and wrong dates
-in the data. It is also slower than vectorbt unless you test hundreds of stocks (0.66 s against 0.19 s for 50 stocks over 15
-years). And passing means your rules don't use the future. It doesn't mean they make money.
+On those same 25 mistakes, vectorbt gave no warning. It doesn't promise to, so you wouldn't know.
 
 [All results and their limits](benchmarks/README.md) · [The proof](docs/soundness.md)
 
@@ -161,9 +200,10 @@ the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus)
 
 | | |
 | --- | --- |
+| [**Docs site**](https://samarthpande1510.github.io/NICK/) | seven short lessons for beginners, and every function and error |
 | [Guide](docs/guide.md) | commands, data, costs and every option |
 | [Language spec](docs/spec.md) | every keyword and built-in, and when each value is known |
-| [Example strategies](corpus) | 23 clean and 30 leaky ones |
+| [Example strategies](corpus) | 26 clean and 30 leaky ones |
 | [Benchmarks](benchmarks/README.md) | how it was tested, and the limits |
 | [Proof](docs/soundness.md) | why an accepted strategy can't look ahead |
 
@@ -171,9 +211,9 @@ the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus)
 
 - [x] Language, checker, backtester
 - [x] NIFTY 50 history with prices from the exchange
-- [ ] `pip install`
+- [x] How much look-ahead changes results on real data
+- [x] On [PyPI](https://pypi.org/project/Nick/)
 - [ ] VS Code Marketplace
-- [ ] How much does look-ahead inflate results on real data?
 - [ ] More markets
 
 ## 🤝 Contributing
@@ -189,11 +229,15 @@ uv run pytest
 ## 🙏 Credits
 
 - **Fonseca (2026)** for the availability types that NICK is built on.
-- [sigc](https://github.com/esploro-group/sigc), [weir](https://github.com/Dodaflop1/weir) and
-  [lookahead-free](https://github.com/holdout-labs/lookahead-free) also check for look-ahead before running. Have a look at them too.
 - [vishalvx/nifty-indices-datasets](https://github.com/vishalvx/nifty-indices-datasets) for the NIFTY 50 membership history.
 
-[MIT licence](LICENSE). For research and learning, not investment advice.
+## ⚖️ Licence
+
+Copyright (C) 2026 Samarth. NICK is free software under the [GNU AGPL, version 3 or later](LICENSE). You can use, change and
+share it. If you share a changed version, or let people use it over a network, you have to give them its source code under
+the same licence and keep the credit. The strategies you write in NICK are yours.
+
+For research and learning, not investment advice.
 
 <div align="center">
 <br>
