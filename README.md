@@ -8,6 +8,7 @@
 
 **The trading language that won't let you cheat.**
 
+[![Read the docs](https://img.shields.io/badge/docs-read%20them-8E5BD8?style=for-the-badge)](https://samarthpande1510.github.io/NICK/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Samarthpande1510/NICK/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Samarthpande1510/NICK/actions)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-8E5BD8?style=for-the-badge)](pyproject.toml)
 [![MIT](https://img.shields.io/badge/license-MIT-8E5BD8?style=for-the-badge)](LICENSE)
@@ -21,6 +22,26 @@ NICK finds that mistake **before the backtest runs**, and shows you the line.
 <img src="docs/assets/demo.gif" alt="nk check finds a look-ahead mistake, and after one word is changed it passes" width="760">
 
 <sub>Real output, with three of the notes left out.</sub>
+
+</div>
+
+## 📖 Learn NICK in seven short lessons
+
+<div align="center">
+
+<a href="https://samarthpande1510.github.io/NICK/"><img src="docs/assets/docs.jpg" alt="The NICK docs site, with a black swan and a white swan on dark water" width="100%"></a>
+
+**[Open the docs](https://samarthpande1510.github.io/NICK/)**, made for beginners. You don't need to know trading or programming.
+
+[1. What is NICK?](https://samarthpande1510.github.io/NICK/start/what-is-nick/) ·
+[2. Install it](https://samarthpande1510.github.io/NICK/start/install/) ·
+[3. Your first strategy](https://samarthpande1510.github.io/NICK/start/first-strategy/) ·
+[4. When is it known?](https://samarthpande1510.github.io/NICK/start/time/) ·
+[5. Read an error](https://samarthpande1510.github.io/NICK/start/read-an-error/) ·
+[6. Run a backtest](https://samarthpande1510.github.io/NICK/start/backtest/) ·
+[7. Make it yours](https://samarthpande1510.github.io/NICK/start/make-it-yours/)
+
+Already started? [Cheat sheet](https://samarthpande1510.github.io/NICK/reference/cheat-sheet/) · [Find a function](https://samarthpande1510.github.io/NICK/functions/find/) · [Look up an error](https://samarthpande1510.github.io/NICK/errors/find/) · [Ready-made strategies](https://samarthpande1510.github.io/NICK/reference/recipes/)
 
 </div>
 
