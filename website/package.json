@@ -2,10 +2,12 @@
   "name": "nick-docs",
   "private": true,
   "type": "module",
+
   "scripts": {
     "dev": "astro dev",
     "build": "astro build --force",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "verify": "astro build --force && astro preview"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",
