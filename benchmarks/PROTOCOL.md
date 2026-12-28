@@ -252,6 +252,9 @@ the one before. The public part is committed the same evening to `benchmarks/pap
 happen, and what each strategy is worth) and `orders.csv` (what it will buy and sell next, and the record's SHA-256). The full record has NSE's
 prices in it, so it stays private.
 
+**Version.** Every evening uses the code and strategies that were on `main` at 19:30 in India on 31 December 2026, so later changes to NICK
+can't change the test.
+
 **Time.** The first evening is 31 December 2026, for orders at the next open. The last is 30 June 2027. Everything is reported, also if the test stops early.
 
 **What we count.**
