@@ -20,11 +20,15 @@ from pathlib import Path
 
 import numpy as np
 import polars as pl
-from test5_real import FILES
+from test5_real import FILES as NOW
 
 HERE = Path(__file__).resolve().parent
 URL = "https://nsearchives.nseindia.com/content/indices/ind_close_all_{:%d%m%Y}.csv"
 NAME = "nifty50 equal weight"
+# this test runs on the dataset as it was before its member dates were corrected
+FILES = NOW | {
+    "membership.parquet": "e3f7e7f7f4534034105c46572c654e902d51a05bd54f0edbbf421ba5a5351aa8"
+}
 QUARTERS = (3, 6, 9, 12)
 START = date(2017, 4, 1)
 BIG = 0.0005  # a daily difference worth explaining

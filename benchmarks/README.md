@@ -104,7 +104,7 @@ every day, which is part of its time. NICK's engine has been made faster since, 
 NIFTY 50, 2010 to 2026, prices from NSE's daily files, 0.1% for each buy and sale. Each strategy is run with the mistake and
 without it, in NICK's engine. All numbers are returns per year.
 
-**In 15 of 31 strategies the mistake made the result look better, in 9 it made it look worse, and in 7 there is no clear
+**In 15 of 31 strategies the mistake made the result look better, in 8 it made it look worse, and in 8 there is no clear
 difference.** Better or worse means that the whole 95% range is on that side of zero, even if the change is small. So look-ahead doesn't always flatter a strategy. It makes the number wrong, and you can't tell in
 which direction.
 
@@ -113,14 +113,14 @@ decided them. Every result moves by at least 8 points a year.
 
 | Strategy | With the mistake | Fixed | Difference, points a year | 95% range |
 | --- | --- | --- | --- | --- |
-| breakout 10 days | 66.0% | -1.4% | +67.5 | +60.4 to +75.4 |
-| calm stocks | 65.9% | 2.3% | +63.6 | +57.6 to +70.3 |
-| top momentum | 49.2% | -2.2% | +51.4 | +45.5 to +57.9 |
-| stop loss | 35.3% | 8.6% | +26.6 | +18.1 to +35.1 |
-| sma cross | 14.5% | 5.8% | +8.7 | +7.1 to +10.3 |
-| rsi | -11.2% | 11.2% | -22.3 | -25.7 to -19.4 |
-| short the high | -37.5% | -7.4% | -30.1 | -34.4 to -26.0 |
-| zscore | -34.8% | 3.1% | -37.9 | -43.2 to -32.8 |
+| breakout 10 days | 66.1% | -1.6% | +67.7 | +60.8 to +75.8 |
+| calm stocks | 65.8% | 2.2% | +63.6 | +57.6 to +70.3 |
+| top momentum | 48.9% | -2.5% | +51.5 | +45.6 to +57.9 |
+| stop loss | 35.3% | 8.6% | +26.7 | +18.1 to +35.0 |
+| sma cross | 14.7% | 6.0% | +8.7 | +7.2 to +10.4 |
+| rsi | -11.4% | 10.9% | -22.3 | -25.6 to -19.3 |
+| short the high | -37.5% | -7.1% | -30.5 | -34.7 to -26.3 |
+| zscore | -34.8% | 3.1% | -38.0 | -43.2 to -32.7 |
 
 The mistake credits the strategy with the move of the day that gave the signal. That helps if it buys after a rise, and
 hurts if it buys after a fall or shorts after a rise.
@@ -129,57 +129,60 @@ hurts if it buys after a fall or shorts after a rise.
 
 | Strategy | With the mistake | Fixed | Difference, points a year | 95% range |
 | --- | --- | --- | --- | --- |
-| exit on next candle | 38.6% | -5.6% | +44.2 | +39.7 to +49.0 |
-| week labelled at its start | 30.8% | 3.9% | +26.9 | +24.7 to +29.6 |
-| chikou span | 30.7% | 4.2% | +26.5 | +23.4 to +30.1 |
-| close signal filled at open | 27.0% | 4.6% | +22.4 | +20.4 to +24.5 |
-| tomorrows return | 23.7% | 4.7% | +18.9 | +17.2 to +21.2 |
-| swing low on its own day | 19.5% | 4.1% | +15.4 | +13.4 to +17.4 |
-| shooting star | 5.8% | -5.8% | +11.7 | +10.6 to +12.9 |
-| month high before it happens | 16.1% | 5.4% | +10.7 | +9.0 to +12.5 |
-| todays index members | 10.3% | 4.8% | +5.6 | +3.7 to +7.4 |
-| whole history minmax | 4.5% | 1.6% | +2.9 | -0.0 to +5.9 |
-| filled at the signal close | 6.4% | 4.6% | +1.8 | +1.5 to +2.2 |
+| exit on next candle | 38.5% | -5.6% | +44.1 | +39.6 to +48.9 |
+| week labelled at its start | 30.7% | 3.8% | +26.8 | +24.6 to +29.5 |
+| chikou span | 30.6% | 4.1% | +26.5 | +23.4 to +30.1 |
+| close signal filled at open | 26.9% | 4.6% | +22.3 | +20.4 to +24.5 |
+| tomorrows return | 23.6% | 4.7% | +19.0 | +17.3 to +21.3 |
+| swing low on its own day | 19.4% | 4.1% | +15.4 | +13.4 to +17.4 |
+| shooting star | 5.9% | -5.8% | +11.7 | +10.6 to +12.9 |
+| month high before it happens | 16.1% | 5.4% | +10.7 | +8.9 to +12.5 |
+| todays index members | 10.3% | 4.7% | +5.6 | +3.8 to +7.5 |
+| whole history minmax | 4.5% | 1.6% | +2.8 | -0.0 to +5.9 |
+| filled at the signal close | 6.3% | 4.5% | +1.8 | +1.5 to +2.2 |
 | whole history zscore | 1.9% | 1.6% | +0.3 | -1.4 to +2.0 |
-| todays range at the open | 4.9% | 4.8% | +0.1 | -0.9 to +1.1 |
-| adjusted price level | 4.8% | 4.8% | +0.0 | -1.0 to +1.0 |
-| group mean of all rows | 4.6% | 4.8% | -0.1 | -0.3 to -0.0 |
-| mean of the file | 5.3% | 5.4% | -0.2 | -0.4 to -0.0 |
-| backfilled atr | 4.2% | 4.5% | -0.3 | -0.9 to +0.1 |
-| whole history threshold | 3.1% | 4.5% | -1.3 | -3.4 to +0.6 |
+| todays range at the open | 4.9% | 4.7% | +0.2 | -0.8 to +1.2 |
+| adjusted price level | 4.8% | 4.7% | +0.0 | -1.1 to +1.0 |
+| group mean of all rows | 4.6% | 4.7% | -0.1 | -0.2 to +0.1 |
+| mean of the file | 5.2% | 5.4% | -0.2 | -0.4 to -0.0 |
+| backfilled atr | 4.1% | 4.4% | -0.3 | -0.9 to +0.1 |
+| whole history threshold | 3.1% | 4.4% | -1.4 | -3.4 to +0.6 |
 | bands from all residuals | 0.7% | 2.3% | -1.6 | -3.7 to +0.3 |
-| size by highest price | 1.2% | 4.2% | -3.0 | -4.6 to -1.4 |
-| gap traded at the open | 5.0% | 8.2% | -3.2 | -4.4 to -2.1 |
-| centered average | -19.9% | 4.7% | -24.7 | -27.3 to -22.3 |
-| centered dpo | -22.5% | 5.3% | -27.7 | -31.3 to -24.5 |
+| size by highest price | 1.1% | 4.3% | -3.1 | -4.7 to -1.5 |
+| gap traded at the open | 4.9% | 8.2% | -3.3 | -4.5 to -2.1 |
+| centered average | -20.0% | 4.7% | -24.6 | -27.3 to -22.3 |
+| centered dpo | -22.5% | 5.2% | -27.7 | -31.3 to -24.5 |
 
 The median is +0.3 points, but it hides two groups. Reading later prices directly moves the result a lot. Averages over the
 whole history hardly move it, which is what we expected. Two of the three centered windows make the result much worse,
 because a price above its centered average tends to fall next.
 
 **How much is luck?** Running each fixed strategy one day late, which is not cheating, moves its result by 1.1 points in the
-middle case and never by more than 2.1.
+middle case and never by more than 2.4.
 
 **Other settings.** The medians, in points a year:
 
 | | Part A | Part B |
 | --- | --- | --- |
 | main | +0.3 | +17.7 |
-| no costs | +0.3 | +18.0 |
-| 2010 to mid-2018 | +1.1 | +18.5 |
+| no costs | +0.3 | +18.1 |
+| 2010 to mid-2018 | +1.1 | +18.6 |
 | mid-2018 to 2026 | +0.1 | +15.9 |
-| 10 stocks instead of 50 | +2.8 | not run |
+| 10 stocks instead of 50 | +2.9 | not run |
 
 In part B the same 5 strategies look better and the same 3 look worse every time.
 
-One comparison was not in the plan: buying every member and holding it until it leaves the index made 11.3% a year. None of
+One comparison was not in the plan: buying every member and holding it until it leaves the index made 11.2% a year. None of
 the 31 fixed strategies beat that.
 
-**Two versions of the data.** The first run had no dividends for 7 stocks that no longer trade. They were added afterwards
+**Three versions of the data.** The first run had no dividends for 7 stocks that no longer trade. They were added afterwards
 from NSE's corporate-action files, together with fixes for 18 dividends that came out wrong from Yahoo, and everything was run again. The
-tables show the second run. The answer didn't change: no difference in the two tables above moved by more than 0.4 points,
-and no strategy switched between looking better and looking worse. One changed from no clear difference to slightly worse
+answer didn't change: no difference moved by more than 0.4 points, and no strategy switched between looking better and looking worse. One changed from no clear difference to slightly worse
 (group mean of all rows, -0.1 points in both runs). The first results are in `results/test5_real_first_data.csv`.
+
+Then test 7 found wrong dates in the member list. 16 were wrong, by 1 to 31 days, and everything was run a third time with
+the real ones. **The tables show this third run.** Again no difference moved by more than 0.4 points and no strategy switched
+sides. Group mean of all rows went back to no clear difference. The second results are in `results/test5_real_old_dates.csv`.
 
 ## Test 6: the other languages that refuse look-ahead
 
@@ -261,9 +264,10 @@ factsheet of 30 November 2026 (pass mark 0.25).
 
 **Where the gap comes from:**
 
-- **Our member list has 8 wrong dates.** Six are a few days late. Nestle came in on 27 September 2019, a month
+- **Our member list had 8 wrong dates.** Six are a few days late. Nestle came in on 27 September 2019, a month
   later than in our list, and LTIMindtree on 13 July 2023, not 1 July. In both cases our list knew the new member before NSE
-  announced it, which is a small look-ahead in the data. NICK can't see that kind.
+  announced it, which is a small look-ahead in the data. NICK can't see that kind. They are fixed now, and the dates
+  before 2017 were checked against NSE's press releases too. 8 more were wrong.
 - **NSE skipped a rebalance.** It put off the one of March 2020 because of Covid. That is the script's calendar, not our data.
 - **5 days, not 3.** Until 2020 the numbers only fit if the weights were set with prices from 5 trading days before the
   change. We found that by trying 1 to 6 days, not in a document.
@@ -274,7 +278,7 @@ factsheet of 30 November 2026 (pass mark 0.25).
 - **Unexplained:** 2 days in 2017, both just over 0.05 points. Smaller daily differences in 2017 aren't explained either.
 
 All days are in `results/test7_big_days.csv`. The index values can't be shared, so only differences are in the repo. NSE's daily
-files start in 2017 for this index, so 2010 to 2017 is not checked, and the member dates of those years may be wrong too.
+files start in 2017 for this index, so prices and dividends from 2010 to 2017 are not checked this way.
 
 ## Test 8: NICK against weir, head to head
 
@@ -376,7 +380,7 @@ Test 8 showed that NICK's long backtests were slower than weir's. The engine is 
 
 - One author chose the outside examples, wrote the NICK versions and wrote the checker. Someone else should check them.
 - 25 examples show that NICK handles the known kinds of mistake. They don't show how common each kind is.
-- Test 5 is one index, daily prices and 31 simple strategies. It used the member list with the wrong dates that test 7 found.
+- Test 5 is one index, daily prices and 31 simple strategies.
 
 ## Run them
 
@@ -390,7 +394,7 @@ uv pip install --python /tmp/bench/bin/python -e . vectorbt==1.2.3 backtrader==1
 /tmp/bench/bin/python benchmarks/test2_others.py
 /tmp/bench/bin/python benchmarks/test3_engine.py
 taskset -c 0 /tmp/bench/bin/python benchmarks/test4_speed.py    # about 20 minutes, Linux
-/tmp/bench/bin/python benchmarks/test5_real.py data/nifty50     # about 10 minutes on 4 cores, needs `nk data nse` and pyarrow
+/tmp/bench/bin/python benchmarks/test5_real.py data/nifty50_paper_2026-12-28_dates     # about 10 minutes on 4 cores, needs `nk data nse` and pyarrow
 python benchmarks/test7_index.py data/nifty50_paper_2026-12-28 --index data/index_cache    # downloads 2,400 small files the first time
 ```
 
