@@ -23,4 +23,4 @@ These are on GitHub, and they’re more technical:
 - [The proof that an accepted strategy can’t look ahead](https://github.com/Samarthpande1510/NICK/blob/main/docs/soundness.md)
 - [How NICK was tested, and what we found](https://github.com/Samarthpande1510/NICK/blob/main/benchmarks/README.md)
 
-NICK and the pictures on this site were made by Samarth. The code is free to use under the MIT licence.
+NICK and the pictures on this site were made by Samarth. The code is free software under the [GNU AGPL](https://github.com/Samarthpande1510/NICK/blob/main/LICENSE). You can use it, change it and share it, but if you share a changed version you have to share its code too. The strategies you write are yours.

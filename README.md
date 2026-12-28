@@ -11,7 +11,7 @@
 [![Read the docs](https://img.shields.io/badge/docs-read%20them-8E5BD8?style=for-the-badge)](https://samarthpande1510.github.io/NICK/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Samarthpande1510/NICK/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Samarthpande1510/NICK/actions)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-8E5BD8?style=for-the-badge)](pyproject.toml)
-[![MIT](https://img.shields.io/badge/license-MIT-8E5BD8?style=for-the-badge)](LICENSE)
+[![AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-8E5BD8?style=for-the-badge)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/Samarthpande1510/NICK?style=for-the-badge&color=8E5BD8)](https://github.com/Samarthpande1510/NICK/stargazers)
 
 If a backtest looks too good, it may be using tomorrow's prices by accident.<br>
@@ -232,7 +232,13 @@ uv run pytest
 - **Fonseca (2026)** for the availability types that NICK is built on.
 - [vishalvx/nifty-indices-datasets](https://github.com/vishalvx/nifty-indices-datasets) for the NIFTY 50 membership history.
 
-[MIT licence](LICENSE). For research and learning, not investment advice.
+## ⚖️ Licence
+
+Copyright (C) 2026 Samarth. NICK is free software under the [GNU AGPL, version 3 or later](LICENSE). You can use, change and
+share it. If you share a changed version, or let people use it over a network, you have to give them its source code under
+the same licence and keep the credit. The strategies you write in NICK are yours.
+
+For research and learning, not investment advice.
 
 <div align="center">
 <br>
