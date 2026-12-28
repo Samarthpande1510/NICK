@@ -1,0 +1,14 @@
+# Buy a stock at its highest price in 50 days
+universe nifty { NIFTY50_PIT }
+
+strategy breakout on nifty {
+    entry long when close > rolling_max(high[1], 50) execute_at price(next_open)
+    exit when close < rolling_min(low[1], 20) execute_at price(next_open)
+
+    allocate 10 stocks equally best by returns(close, 120)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
+}

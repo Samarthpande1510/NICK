@@ -12,3 +12,5 @@ node_modules/
 *.vsix
 website/dist/
 website/.astro/
+website/public/playground/
+website/src/playground/nick.json

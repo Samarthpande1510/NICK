@@ -1,17 +1,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import nick from '../editors/vscode/syntaxes/nick.tmLanguage.json' with { type: 'json' };
-import vscode from '../editors/vscode/package.json' with { type: 'json' };
-
-const colours =
-  vscode.contributes.configurationDefaults['editor.tokenColorCustomizations'].textMateRules;
-
-const lake = {
-  name: 'lake',
-  type: 'dark',
-  colors: { 'editor.background': '#050f1a', 'editor.foreground': '#d8e4ea' },
-  tokenColors: colours,
-};
+import { lake } from './lake.mjs';
 
 const page = (label, slug) => ({ label, slug });
 
@@ -19,6 +9,11 @@ export default defineConfig({
   site: 'https://samarthpande1510.github.io',
   base: '/NICK',
   trailingSlash: 'always',
+  vite: {
+    server: { fs: { allow: ['..'] } },
+    optimizeDeps: { exclude: ['pyodide'] },
+    worker: { format: 'es' },
+  },
   integrations: [
     starlight({
       title: 'NICK',
@@ -149,6 +144,10 @@ export default defineConfig({
             page('What NICK can’t do', 'reference/limits'),
             page('Where the idea comes from', 'reference/credits'),
           ],
+        },
+        {
+          label: 'Playground',
+          items: [page('Try it in your browser', 'playground')],
         },
       ],
     }),

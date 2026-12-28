@@ -1,0 +1,22 @@
+# Buy a rising stock after a sharp fall
+universe nifty { NIFTY50_PIT }
+
+strategy dip on nifty {
+    signal rising = close > sma(close, 200)
+    signal rsi = relative_strength_index(close, 5)
+
+    entry long when rising and rsi < 25 execute_at price(next_open)
+    exit when rsi > 60 execute_at price(next_open)
+
+    rule_when_holding {
+        exit when bars_held >= 20 execute_at price(next_open)
+    }
+
+    on conflict exit
+    allocate 10 stocks equally best by -rsi
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
+}
