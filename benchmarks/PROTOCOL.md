@@ -234,7 +234,7 @@ averages crossing, 10, 50, 200 and 500 stocks over 1, 5 and 15 years.
 
 **Pass:** none, this is a measurement. "NICK is better" may only be said of a part where these numbers show it.
 
-## Test 9: planted mistakes, and which rules of the checker matter
+## Test 11: planted mistakes, and which rules of the checker matter
 
 Written on 28 December 2026 and committed before any of it was run. Already known: the results of tests 1, 6 and 8. This is
 mutation testing: take strategies without a mistake, plant one mistake at a time, and see what is caught. It answers two
@@ -280,7 +280,7 @@ random strategies from the generator of test 1 (seeds not used before).
 
 **Pass:** NICK accepts no program that leaks. Everything else is a measurement. Every leaking program that NICK accepts would be listed.
 
-## Test 10: when exactly does the advantage disappear?
+## Test 12: when exactly does the advantage disappear?
 
 Written on 28 December 2026 and committed before any of it was run. Known: the results of test 5, so also that filling at the same open
 changes a lot. Same data (the `_dates` files), settings and 8 strategies as part B of test 5.
@@ -299,7 +299,7 @@ in how many of the 8 it is.
 
 **Pass:** none, this is a measurement.
 
-## Test 11: are the results of test 5 just luck?
+## Test 13: are the results of test 5 just luck?
 
 Written on 28 December 2026 and committed before any of it was run. Test 5 gave a range for each of 31 strategies, with no correction for
 making 31 comparisons. Here each one gets a p-value: the same paired block resampling with 10,000 resamples, centered on zero,
@@ -385,4 +385,12 @@ The number that stay clear at 5% after the correction is reported next to the nu
   and the new engine, and every trade and every day's value was identical. Test 3 was run again too, with no difference.
 - **28 December 2026, test 8, speed.** The plan times one strategy. Because the engine was changed while looking at
   that strategy, all 8 strategies of part C were timed as well, on 200 stocks over 15 years (median of 5).
-- **28 December 2026.** Tests 9, 10 and 11 added, before writing or running any of them.
+- **28 December 2026.** Tests 11, 12 and 13 added, before writing or running any of them. They were called 9, 10 and 11 in that commit
+  (56e710c), but tests 9 and 10 already exist on other branches.
+- **28 December 2026, test 11, while writing the script.** Four things the plan left open. Rules on an open position (entry price, days
+  held) are left out, because the oracle has no positions. If the longest window of a strategy is over 30 days, its windows and lags are shortened in
+  proportion so that they fit in 90 days. As in test 8, a leak is a change in any number that a decision compares, not only in the final yes or no, and
+  ranking and sizing formulas count too. Random strategies are judged on 36 days, as in test 1. The script was tried on 60 planted and 160 random programs first.
+- **28 December 2026, test 11, after trying the script.** Removing a lag can make a signal need its own value of the same day. Such a program has no
+  answer, so it counts as "not valid" (1 of 1,006).
+- **28 December 2026, tests 12 and 13.** The script was tried on made-up prices first, with no change to the plan.
