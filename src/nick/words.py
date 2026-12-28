@@ -84,6 +84,8 @@ def arg_names(b: Builtin) -> list[str]:
         return ["x", "lo", "hi"]
     if b.name == "quantile":
         return ["x", "q"]
+    if b.name == "average_true_range":
+        return ["high", "low", "close", "n"]
     if b.name in SLOPES:
         return ["y", "x", "n"][: len(b.args)]
     names = [_ARG_NAMES[a] for a in b.args]

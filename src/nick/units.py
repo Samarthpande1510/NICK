@@ -162,6 +162,8 @@ class Units:
             return PLAIN if self.of(args[0]) == PLAIN else None
         if fn in MATCH:
             return _match([self._of(a) for a in args])
+        if fn == "average_true_range":
+            return _match([self._of(a) for a in args[:3]])
         if fn in MATCH_RATIO:
             return None if _match([self._of(a) for a in args]) is None else PLAIN
         if fn in SLOPES:

@@ -45,6 +45,8 @@ Use it on daily changes, not on prices, to compare stocks fairly:
 signal jumpiness = rolling_std(returns(close, 1), 20)
 ```
 
+`average_true_range(high, low, close, n)` is how far the price usually moves in a day, counting a jump from yesterday's close. It uses today's close, so trade on it at `next_open` or later.
+
 ## `rolling_zscore`: how unusual
 
 `rolling_zscore(x, n)` says how far today is from the average of the last `n` days, counted in standard deviations. Around 0 is normal. Below -2 or above 2 is unusual.

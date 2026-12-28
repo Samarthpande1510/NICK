@@ -444,6 +444,8 @@ class Evaluator:
             if fn == "relative_strength_index":
                 n = self._int(args[1])
                 return self._rsi(args[0], t, n)
+            if fn == "average_true_range":
+                return self._atr(args[0], args[1], args[2], t, self._int(args[3]))
             if fn in ("returns", "log_returns", "momentum"):
                 n = self._int(args[1])
                 a, b = self._at_bar(args[0], t), self._at_bar(args[0], t - n)
@@ -642,6 +644,22 @@ class Evaluator:
         with np.errstate(all="ignore"):
             r = np.where(loss == 0, 100.0, 100 - 100 / (1 + gain / loss))
         return np.where(days < n, math.nan, r)
+
+    def _atr(self, high: A.Expr, low: A.Expr, close: A.Expr, t: int, n: int) -> Vec:
+        def step(u: int, prev: Vec | None) -> Vec:
+            zero = np.zeros((2, self.S))
+            if u == 0:
+                return zero.ravel()
+            assert prev is not None
+            h, lo, c1 = self._at_bar(high, u), self._at_bar(low, u), self._at_bar(close, u - 1)
+            tr = np.maximum(h - lo, np.maximum(np.abs(h - c1), np.abs(lo - c1)))
+            avg, days = prev.reshape(2, self.S)
+            k = np.minimum(days + 1, n)
+            return np.where(np.isnan(tr), zero, np.stack([avg + (tr - avg) / k, k])).ravel()
+
+        tag = ("atr", id(high), id(low), id(close), n)
+        avg, days = self._incremental(tag, t, step).reshape(2, self.S)
+        return np.where(days < n, math.nan, avg)
 
     def _resample(self, e: A.Call, t: int) -> Vec:
         x = e.args[0]

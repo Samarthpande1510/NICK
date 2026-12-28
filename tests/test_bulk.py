@@ -18,6 +18,7 @@ FORMULAS = [
     "wma(close, 7)",
     "ema(close, 7)",
     "relative_strength_index(close, 7)",
+    "average_true_range(high, low, close, 7)",
     "rolling_sum(volume, 7)",
     "rolling_std(close, 7)",
     "rolling_std(close, 1)",

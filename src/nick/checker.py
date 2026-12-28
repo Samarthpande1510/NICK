@@ -41,6 +41,7 @@ OTHER_NAMES = {
     "nz": "if_missing",
     "fillna": "if_missing",
     "rsi": "relative_strength_index",
+    "atr": "average_true_range",
     "rising": "climbing",
     "falling": "dropping",
     "inverse_vol": "inverse_volatility",
