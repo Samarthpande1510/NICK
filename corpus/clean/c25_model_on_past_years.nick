@@ -1,0 +1,15 @@
+# expect: ok
+# The same model, fitted only on the days before each trade.
+universe nifty { NIFTY50_PIT }
+
+strategy model_on_past_years on nifty {
+    signal move     = returns(close, 1)
+    signal forecast = expanding_slope(move, move[1]) * move
+    entry long when forecast > 0 execute_at price(next_open)
+    allocate 10 stocks equally best by volume[1]
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
+}

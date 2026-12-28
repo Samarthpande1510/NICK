@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from nick.builtins import Arg, Builtin
 from nick.checker import ALLOWABLE
+from nick.units import SLOPES
 
 KEYWORDS: dict[str, str] = {
     "strategy": "A strategy block: `strategy name on universe { ... }`. A file may hold several.",
@@ -33,6 +34,8 @@ KEYWORDS: dict[str, str] = {
     "cost": "Cost per trade, inside `assume`: `cost 0.1%` or `cost 10 bps`.",
     "when": "Starts the condition of a rule.",
     "execute_at": "`execute_at price(<event>)`: when the rule trades. The condition may use only values known strictly before it.",
+    "limit": "`execute_at price(next_open, limit = close * 0.98)`: trade only at this price or better. Sent at an open, the order waits until that day's close. The limit too must be known before the order goes in.",
+    "of": '`close of "HDFCBANK"`: the value for one named stock, whichever stock the rule is looking at.',
     "long": "Buy, expecting the price to rise.",
     "short": "Sell short, expecting the price to fall.",
 }
@@ -81,6 +84,8 @@ def arg_names(b: Builtin) -> list[str]:
         return ["x", "lo", "hi"]
     if b.name == "quantile":
         return ["x", "q"]
+    if b.name in SLOPES:
+        return ["y", "x", "n"][: len(b.args)]
     names = [_ARG_NAMES[a] for a in b.args]
     if names.count("x") > 1:
         letters = iter("abcdef")

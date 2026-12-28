@@ -1,0 +1,43 @@
+---
+title: How two things move together
+description: Measure how much one number moves when another one does.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+If one stock rises by ₹2 every time another rises by ₹1, the **slope** is 2. It’s the simplest kind of model: a straight line drawn through the days. People also call it a regression, a beta or a hedge ratio.
+
+## `rolling_slope`
+
+`rolling_slope(y, x, n)` is how much `y` moves when `x` moves by 1, over the last `n` days.
+
+<Numbers id="slope" />
+
+## `expanding_slope`
+
+`expanding_slope(y, x)` is the same with every day up to today.
+
+## Compare two stocks
+
+Two banks often move together. When one falls behind, some people bet that it catches up. [`of`](../../language/prices/#another-stock-of) gives you the other stock’s price:
+
+```nick
+signal ratio = rolling_slope(close, close of "HDFCBANK", 60)
+signal gap = close - ratio * close of "HDFCBANK"
+
+entry long when rolling_zscore(gap, 60) < -2 execute_at price(next_open)
+```
+
+## Guess tomorrow from today
+
+Does a rise today usually mean a rise tomorrow? Learn it from past days, comparing each day’s move with the one before, and use it on today’s move:
+
+```nick
+signal move = returns(close, 1)
+signal guess = expanding_slope(move, move[1]) * move
+
+entry long when guess > 0 execute_at price(next_open)
+```
+
+## The mistake to avoid
+
+`slope(y, x)` fits the line on *every* day in the data. In 2012 it would already know how the two moved in 2024, so NICK stops you with [E003](../../errors/e003/).

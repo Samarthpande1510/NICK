@@ -33,6 +33,7 @@ SAME = frozenset(
         "sma",
         "wma",
         "ema",
+        "two_sided_ema",
         "rolling_sum",
         "rolling_std",
         "rolling_min",
@@ -70,6 +71,7 @@ RATIO = frozenset(
 PLAIN_ONLY = frozenset(
     ["log", "exp", "clip", "rank", "cs_zscore", "cs_demean", "top", "bottom", "bars_since"]
 )
+SLOPES = frozenset(("slope", "rolling_slope", "expanding_slope"))
 MATCH = frozenset(("min", "max", "middle", "if_missing"))
 MATCH_RATIO = frozenset(("between", "crosses_above", "crosses_below"))
 
@@ -143,6 +145,9 @@ class Units:
                 return PLAIN if self.of(x) == PLAIN else None
             case A.Cond(cond=c, then=a, other=b):
                 return _match([self._of(a), self._of(b)]) if self.of(c) == PLAIN else None
+            case A.Of(expr=x):
+                # the other stock's splits come on other days
+                return PLAIN if self.of(x) == PLAIN else None
             case A.Call(fn=fn, args=args):
                 return self._call(fn, args)
         return PLAIN
@@ -159,6 +164,13 @@ class Units:
             return _match([self._of(a) for a in args])
         if fn in MATCH_RATIO:
             return None if _match([self._of(a) for a in args]) is None else PLAIN
+        if fn in SLOPES:
+            y, x = first, self._of(args[1])
+            if y is None or x is None:
+                return None
+            if isinstance(y, str) or isinstance(x, str):
+                return ZERO
+            return (y[0] - x[0], y[1] - x[1])
         if fn == "sqrt":
             return _scale(first, 0.5)
         if fn == "inverse_volatility":

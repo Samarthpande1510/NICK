@@ -1,0 +1,7 @@
+name,leaky,said,leaky_oracle,honest,honest_oracle
+model fitted on the test years,caught,"E003 enter long rule depends on a statistic over the whole sample, including future bars",leak,accepted,no leak found
+pair ratio from the whole period,caught,"E003 enter long rule depends on a statistic over the whole sample, including future bars",leak,accepted,no leak found
+two-sided smoothing filters,caught,"E003 enter long rule depends on a statistic over the whole sample, including future bars",leak,accepted,no leak found
+recalculating after a fill,caught,E001 enter short rule uses a value that is not known until open of t; E001 limit price uses a value that is not known until close of t,leak,accepted,no leak found
+revised economic figures,caught,E006 enter long rule depends on data that is not point-in-time,leak,accepted,no leak found
+director dealings on the trade date,caught,"E007 `trade_date` is when the deal was made, not when the numbers were published",leak,accepted,no leak found

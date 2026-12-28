@@ -53,6 +53,7 @@ RULE_WORDS = [
     "stocks",
     "by",
     "equally",
+    "of",
 ]
 PHRASES = [s for s in STATEMENTS if " " in s]
 EVENTS = ["next_open", "next_close", "open", "close"]

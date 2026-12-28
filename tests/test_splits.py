@@ -61,6 +61,7 @@ def seen_from(panel, t):
 
 def market(T=50):
     p = random_panel(np.random.default_rng(3), T=T, S=5)
+    p.symbols[3] = "HDFCBANK"  # one of the clean strategies looks at it
     p.actions = [
         Action(0, 12, 2.0),
         Action(1, 20, 1.03, 1.0),

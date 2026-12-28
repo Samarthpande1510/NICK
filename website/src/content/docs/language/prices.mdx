@@ -36,6 +36,19 @@ signal gap = open / close[1] - 1
 
 You can’t look the other way. `close[-1]` would be tomorrow’s price, and NICK stops you with [E002](../../errors/e002/).
 
+## Another stock: `of`
+
+A rule looks at one stock at a time. To look at a certain other stock, name it in double quotes:
+
+```nick
+signal bank_move = returns(close, 5) of "HDFCBANK"
+entry long when returns(close, 5) < bank_move execute_at price(next_open)
+```
+
+It works after any formula. The other stock’s price is known at the same moment as your own.
+
+The result will say that you picked this stock by name. If you chose it because you know how well it did, that’s hindsight, and NICK can’t see that.
+
 ## Splits and dividends
 
 Sometimes a company splits each share into two, and the price halves overnight. Nobody lost money, but the raw numbers look like a crash.

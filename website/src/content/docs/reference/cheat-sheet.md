@@ -52,9 +52,11 @@ Each one ends with `execute_at price(…)`:
 | `price(next_open)` | all of today |
 | `price(next_close)` | all of today |
 
+`price(next_open, limit = close * 0.98)` trades only at that price or better.
+
 ## [Prices](../../language/prices/)
 
-`open` `high` `low` `close` `volume` `vwap`, and `close[1]` for yesterday.
+`open` `high` `low` `close` `volume` `vwap`, `close[1]` for yesterday, and `close of "HDFCBANK"` for another stock.
 
 ## [Your trade](../../language/holding/)
 
@@ -106,6 +108,7 @@ assume {
 | [How much it moved](../../functions/moves/) | `returns(x, n)` `momentum(x, n)` `log_returns(x, n)` `relative_strength_index(x, n)` |
 | [Crossings, streaks](../../functions/crossings/) | `crosses_above(a, b)` `crosses_below(a, b)` `climbing(x, n)` `dropping(x, n)` `bars_since(condition)` |
 | [Compare stocks](../../functions/compare/) | `rank(x)` `top(x, k)` `bottom(x, k)` `cs_zscore(x)` `cs_demean(x)` |
+| [Two things together](../../functions/slopes/) | `rolling_slope(y, x, n)` `expanding_slope(y, x)` |
 | [Since the first day](../../functions/since-start/) | `cummax(x)` `cummin(x)` `cumsum(x)` `expanding_mean(x)` `expanding_std(x)` `expanding_zscore(x)` |
 | [Weeks and months](../../functions/weeks-months/) | `resample(x, "W", "last")` |
 | [Small maths](../../functions/small-maths/) | `min(a, b)` `max(a, b)` `between(x, low, high)` `clip(x, low, high)` `middle(a, b, c)` `magnitude(x)` `sign(x)` `sqrt(x)` `log(x)` `exp(x)` |

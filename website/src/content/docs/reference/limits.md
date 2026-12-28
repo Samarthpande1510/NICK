@@ -25,7 +25,9 @@ A backtest assumes your trades go through at the price in the data. In real life
 
 - Prices within the day, such as every minute
 - Markets other than the NIFTY 50, unless you [bring the prices](../../language/universe/#your-own-prices)
-- A source for company results and ESG scores
+- A source for company results, ESG scores, economic figures and insider deals
+- Stop orders, which sell during the day once the price falls to a level
+- Buying one stock and betting against another as one trade
 - Your own functions
 - Sending real orders to a broker
 

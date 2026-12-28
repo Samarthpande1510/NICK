@@ -13,7 +13,7 @@ from nick import ast as A
 from nick.builtins import PERIOD_MAX_BARS
 from nick.bulk import Bulk
 from nick.catalog import Environment, Role
-from nick.panel import Filing, FloatArr, Panel, month_id, week_id
+from nick.panel import EVERY_STOCK, Filing, FloatArr, Panel, month_id, week_id
 from nick.units import NAMES, PLAIN, Unit, Units
 
 Vec = FloatArr
@@ -32,6 +32,19 @@ POINTWISE: dict[str, Callable[[Vec], Vec]] = {
 class Decisions:
     rules: list[FloatArr]
     size: FloatArr | None
+
+
+# a constant x can look as if it moved, by a rounding error
+STILL = 1e-20
+
+
+def slope(y: FloatArr, x: FloatArr) -> Vec:
+    """Least squares over the first axis."""
+    dy, dx = y - y.mean(axis=0), x - x.mean(axis=0)
+    own = (dx * dx).sum(axis=0)
+    moves = own > STILL * (x * x).sum(axis=0)
+    out: Vec = np.where(moves, (dx * dy).sum(axis=0) / own, math.nan)
+    return out
 
 
 class EvalError(Exception):
@@ -99,6 +112,11 @@ class Evaluator:
 
     def _int(self, e: A.Expr) -> int:
         return int(self._const(e))
+
+    def column(self, stock: str) -> int:
+        if stock not in self.p.symbols:
+            raise EvalError(f'there are no prices for "{stock}"')
+        return self.p.symbols.index(stock)
 
     def member(self, t: int) -> Vec:
         if not (0 <= t < self.T):
@@ -195,6 +213,8 @@ class Evaluator:
                     math.nan,
                     np.where(cv > 0.5, self._at_bar(a, t), self._at_bar(b, t)),
                 )
+            case A.Of(expr=x, stock=s):
+                return self._full(float(self._at_bar(x, t)[self.column(s)]))
             case A.Call():
                 return self._call(e, t)
         raise EvalError(f"cannot evaluate {e!r}")
@@ -303,8 +323,10 @@ class Evaluator:
 
         if ds.point_in_time:
             for s in range(self.S):
+                # the newest period, in its newest version
                 mine = sorted(
-                    (r for r in rows if r.symbol == s), key=lambda r: (when(r), r.pub_bar)
+                    (r for r in rows if r.symbol in (s, EVERY_STOCK)),
+                    key=lambda r: (r.period, r.pub_bar),
                 )
                 for t in range(self.T):
                     vals = [r for r in mine if when(r) <= t - lag]
@@ -312,7 +334,7 @@ class Evaluator:
                         out[t, s] = vals[-1].values[d.field_name]
         else:
             for s in range(self.S):
-                mine = [r for r in rows if r.symbol == s]
+                mine = [r for r in rows if r.symbol in (s, EVERY_STOCK)]
                 final: dict[int, float] = {}
                 for r in sorted(mine, key=lambda r: r.pub_bar):
                     final[r.period] = r.values[d.field_name]
@@ -405,6 +427,16 @@ class Evaluator:
                     cur = self._at_bar(args[0], t)
                     r = (w <= cur).mean(axis=0)
                 return np.where(bad, math.nan, r)
+            if fn == "rolling_slope":
+                n = self._int(args[2])
+                ys, xs = self._window(args[0], t, 1 - n, 0), self._window(args[1], t, 1 - n, 0)
+                return nan if ys is None or xs is None else slope(ys, xs)
+            if fn == "expanding_slope":
+                return self._slope_so_far(args[0], args[1], t)
+            if fn == "slope":
+                return self._slope_so_far(args[0], args[1], self.T - 1)
+            if fn == "two_sided_ema":
+                return self._both_ways(args[0], t, 2.0 / (self._int(args[1]) + 1))
             if fn == "ema":
                 n = self._int(args[0 + 1])
                 alpha = 2.0 / (n + 1)
@@ -566,6 +598,33 @@ class Evaluator:
 
         return self._incremental(("ema", id(x), alpha), t, step)
 
+    def _both_ways(self, x: A.Expr, t: int, alpha: float) -> Vec:
+        def step(k: int, prev: Vec | None) -> Vec:
+            v = self._recursive_smooth(x, self.T - 1 - k, alpha)
+            if prev is None:
+                return v.copy()
+            return np.where(
+                np.isnan(prev), v, np.where(np.isnan(v), prev, alpha * v + (1 - alpha) * prev)
+            )
+
+        return self._incremental(("both ways", id(x), alpha), self.T - 1 - t, step)
+
+    def _slope_so_far(self, y: A.Expr, x: A.Expr, t: int) -> Vec:
+        """Least squares, one bar at a time: count, both means, and the two sums."""
+
+        def step(u: int, prev: Vec | None) -> Vec:
+            old = np.zeros((5, self.S)) if prev is None else prev.reshape(5, self.S)
+            a, b = self._at_bar(y, u), self._at_bar(x, u)
+            n, my, mx, both, own = old
+            dx = b - mx
+            my2, mx2 = my + (a - my) / (n + 1), mx + dx / (n + 1)
+            new = np.stack([n + 1, my2, mx2, both + dx * (a - my2), own + dx * (b - mx2)])
+            return np.where(np.isnan(a) | np.isnan(b), old, new).ravel()
+
+        state = self._incremental(("slope", id(y), id(x)), t, step).reshape(5, self.S)
+        n, _, mx, both, own = state
+        return np.where(own > STILL * n * mx * mx, both / own, math.nan)
+
     def _rsi(self, x: A.Expr, t: int, n: int) -> Vec:
         def step(u: int, prev: Vec | None) -> Vec:
             zero = np.zeros((3, self.S))
@@ -626,13 +685,17 @@ class Evaluator:
         return week_id(d) if period == "W" else month_id(d)
 
     def decisions_at(self, t: int) -> tuple[list[Vec], Vec | None]:
+        """For each rule 1 where it fires, or its limit price if it has one."""
         out: list[Vec] = []
         for r in self.s.of_type(A.Rule):
             c = self.value(r.cond, t)
             fire = np.nan_to_num(c) > 0.5
             if r.action.startswith("enter"):
                 fire = fire & (self.member(t) > 0.5)
-            out.append(fire.astype(np.float64))
+            order = fire.astype(np.float64)
+            if r.limit is not None:
+                order *= np.nan_to_num(self.value(r.limit, t))
+            out.append(order)
         size: Vec | None = None
         for z in self.s.of_type(A.Size):
             if z.weight is not None:

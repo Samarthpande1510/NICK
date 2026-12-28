@@ -1,6 +1,6 @@
 ---
 title: Company data
-description: Use profits and ESG scores, and only from the day they were published.
+description: Use profits, scores and economic figures, and only from the day they were published.
 ---
 
 Prices aren’t everything. You might want to buy companies with growing profits. `data` brings such numbers in.
@@ -52,5 +52,21 @@ data eps = fundamentals.eps known_at(report_date + 1)
 data esg_score = esg.score known_at(publish_date)
 entry long when rank(esg_score) > 0.7 execute_at price(next_open)
 ```
+
+**`economy`**: figures about the whole country, as first released. Every stock sees the same number. The date is `release_date`, and the columns are `inflation`, `gdp_growth`, `unemployment` and `industrial_production`.
+
+```nick
+data inflation = economy.inflation known_at(release_date)
+entry long when inflation < 5 execute_at price(next_open)
+```
+
+**`insider_trades`**: when a company’s own directors and staff buy or sell its shares. The columns are `shares` and `value`, below zero for a sale. They tell the exchange a few days after the deal, so the date is `disclosure_date`. With `trade_date` you’d know before everyone else, and NICK stops you with [E007](../../errors/e007/).
+
+```nick
+data bought = insider_trades.shares known_at(disclosure_date)
+entry long when bought > 0 execute_at price(next_open)
+```
+
+**`economy_latest`**: the figures as they stand today. Governments often correct them months later, so NICK stops you with [E006](../../errors/e006/). Use `economy`.
 
 **`fundamentals_latest`**: the same results after later corrections. Nobody had those numbers at the time, so NICK stops you with [E006](../../errors/e006/). Use `fundamentals`.

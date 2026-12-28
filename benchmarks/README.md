@@ -348,7 +348,7 @@ same thing differed by up to 20%, and more for the shortest times. weir also wor
 **What NICK should improve**
 
 - Mistakes it has no way to write yet: a regression fitted on all the data, pair ratios, two-sided filters, revised
-  economic figures, and the dates on which dealings were disclosed. weir catches all of these.
+  economic figures, and the dates on which dealings were disclosed. weir catches all of these. Test 10: NICK can write these now.
 - Stop and limit orders, intraday prices and live trading. weir has all three.
 - A Sharpe ratio corrected for the number of settings tried, and the chance of overfitting.
 - A check on units, such as comparing a price with a volume, which weir refuses.
@@ -424,3 +424,23 @@ python benchmarks/test9_paper.py --home data/paper_test
 
 Fonseca (2026). *Look-Ahead-Freedom as Temporal Non-Interference*. arXiv:2607.04958. The availability types that NICK's
 checker implements are from this paper.
+
+## Test 10: the 6 mistakes NICK couldn't write
+
+In test 6 weir caught 6 mistakes that NICK had no way to write. NICK can write them now. Tests 1 to 8 are from before this change.
+
+| Mistake | Leaky version | Honest version |
+| --- | --- | --- |
+| a model fitted on every year | caught, E003 | accepted |
+| a pair ratio from the whole period | caught, E003 | accepted |
+| a two-sided filter | caught, E003 | accepted |
+| a limit order at today's high, sent at the open | caught, E001 | accepted |
+| revised economic figures | caught, E006 | accepted |
+| insider deals used before they were disclosed | caught, E007 | accepted |
+
+The leak oracle found a leak in all 6 leaky versions and none in the honest ones.
+
+**This is not an independent test.** The features were built for these 6 mistakes, so it shows that they work and nothing more.
+With test 1 it makes 31 of the 38 mistakes on the list, the same number as weir's 25 caught and 6 that can't happen in it. That is
+a tie, on a weir version from 28 December 2026. The last two are only checked for timing: NICK has no economic figures or insider
+deals to run a backtest with. As in weir, the data has to say truthfully whether it was revised and when it was published.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 
 import numpy as np
@@ -16,6 +16,15 @@ from nick.panel import BoolArr, Ending, FloatArr, Panel
 
 VOLUME_DAYS = 20
 QUIET_DAYS = 60
+
+
+@dataclass(frozen=True)
+class Order:
+    kind: str  # "enter", "exit", or "rest" for what is left of a sale
+    symbol: int
+    side: int
+    day: int  # decided on this bar; the bar of the entry for "rest"
+    limit: float | None = None
 
 
 @dataclass
@@ -170,10 +179,12 @@ class Backtest:
         self.missed_buys = 0
         self.too_small = 0
         self.waited: dict[tuple[int, int], date] = {}
-        self.pending: dict[tuple[int, str], list[tuple[str, int, int, int]]] = {}
+        self.pending: dict[tuple[int, str], list[Order]] = {}
+        self.limits_sent = 0
+        self.limits_missed = 0
 
     def _formulas(self) -> list[A.Expr]:
-        out = [r.cond for r in self.rules] + [x.expr for x in self.s.of_type(A.Signal)]
+        out = [e for r in self.rules for e in r.exprs] + [x.expr for x in self.s.of_type(A.Signal)]
         return out + [e for e in (self.weight, self.best) if e is not None]
 
     def price(self, bar: int, phase: str) -> list[float]:
@@ -214,8 +225,13 @@ class Backtest:
             self.position_values(t)
         rules.sort(key=lambda r: r.action.startswith("enter"))
         fires: list[BoolArr] = []
+        limits: list[FloatArr | None] = []
         for r in rules:
             c = self.ev.value(r.cond, t) > 0.5
+            limits.append(self.ev.value(r.limit, t) if r.limit is not None else None)
+            at = limits[-1]
+            if at is not None:
+                c = c & (at > 0)
             if r.action.startswith("enter"):
                 c = c & self.ev.member(t).astype(bool)
             fires.append(c)
@@ -227,7 +243,8 @@ class Backtest:
         for j, i in np.argwhere(np.array(fires).T).tolist():
             kind, side = kinds[i]
             entered = entered or kind == "enter"
-            orders[i].append((kind, j, side, t))
+            at = limits[i]
+            orders[i].append(Order(kind, j, side, t, float(at[j]) if at is not None else None))
         if (entered or self.uses_position) and t not in self._weights:
             self._weights[t] = self.ev.value(self.weight, t) if self.weight is not None else None
             self._ranks[t] = self.ev.value(self.best, t) if self.best is not None else None
@@ -251,7 +268,7 @@ class Backtest:
             for j, _ in sorted(clashes):
                 self.conflicts.append(Conflict(self.p.dates[t], self.p.symbols[j]))
 
-    def _orders_for(self, ev: ExecEvent, t: int) -> list[tuple[str, int, int, int]]:
+    def _orders_for(self, ev: ExecEvent, t: int) -> list[Order]:
         bar = t + 1 if ev.keyword.startswith("next") else t
         phase = "open" if ev.keyword.endswith("open") else "close"
         return self.pending.setdefault((bar, phase), []) if bar <= self.last else []
@@ -261,14 +278,20 @@ class Backtest:
         if not orders:
             return
         px = self.price(bar, phase)
+        orders = [self._after_split(o, bar) for o in orders]
         seen: set[int] = set()
-        for kind, j, side, t in orders:
-            if kind == "enter" or j in seen:
+        patient: list[Order] = []
+        for o in orders:
+            if o.kind == "enter" or o.symbol in seen:
                 continue
+            j = o.symbol
             ps = self.pos.get(j)
-            if ps is None or (side != 0 and ps.side != side):
+            if ps is None or (o.side != 0 and ps.side != o.side):
                 continue
-            if kind == "rest" and ps.entry_bar != t:
+            if o.kind == "rest" and ps.entry_bar != o.day:
+                continue
+            if o.limit is not None:
+                patient.append(o)
                 continue
             seen.add(j)
             if math.isnan(px[j]):
@@ -276,47 +299,83 @@ class Backtest:
             else:
                 self._sell(j, bar, px[j])
             if j in self.pos and bar < self.last:
-                rest = ("rest", j, side, ps.entry_bar)
+                rest = Order("rest", j, o.side, ps.entry_bar)
                 self.pending.setdefault((bar + 1, phase), []).append(rest)
-        first: dict[int, tuple[int, int, int]] = {}
-        for kind, j, side, t in orders:
-            if kind == "enter":
-                first.setdefault(j, (j, side, t))
+        # a stock that a plain order is already selling has no use for a limit
+        patient = [o for o in patient if o.symbol not in seen]
+        owned = {o.symbol: self.pos[o.symbol] for o in patient}
+        first: dict[int, Order] = {}
+        for o in orders:
+            if o.kind == "enter":
+                first.setdefault(o.symbol, o)
         new = list(first.values())
-        adds = [n for n in new if n[0] in self.pos]
-        fresh = [n for n in new if n[0] not in self.pos]
-        self.missed_buys += sum(1 for n in fresh if math.isnan(px[n[0]]))
-        fresh = [n for n in fresh if not math.isnan(px[n[0]])]
+        adds = [o for o in new if o.symbol in self.pos]
+        fresh = [o for o in new if o.symbol not in self.pos]
+        no_price = [o for o in fresh if math.isnan(px[o.symbol]) and o.limit is None]
+        self.missed_buys += len(no_price)
+        fresh = [o for o in fresh if o not in no_price]
         free = self.slots - len(self.pos)
         if len(fresh) > free:
             fresh = self._pick(fresh, max(free, 0))
         equity = self.equity(bar, phase)
-        held = list(self.pos)
-        for j, side, t in adds:
-            ps = self.pos[j]
-            can_add = ps.side == side and ps.adds < self.max_adds and not ps.leaving
-            if can_add and not math.isnan(px[j]):
-                self._buy(
-                    j, side, bar, px[j], self._amount(equity, j, t, held + [n[0] for n in fresh])
-                )
-        for j, side, t in fresh:
-            amount = self._amount(equity, j, t, held + [n[0] for n in fresh])
-            self._open(j, side, bar, px[j], amount)
+        group = list(self.pos) + [o.symbol for o in fresh]
+        # orders without a limit fill at once; the others wait their turn during the day
+        for o in sorted([*adds, *fresh], key=lambda o: o.limit is not None):
+            j = o.symbol
+            held = self.pos.get(j)
+            if held is not None and not (
+                held.side == o.side and held.adds < self.max_adds and not held.leaving
+            ):
+                continue
+            at = px[j] if o.limit is None else self._reached(o, o.side, bar, phase)
+            if math.isnan(at):
+                continue
+            amount = self._amount(equity, j, o.day, group)
+            if held is not None:
+                self._buy(j, o.side, bar, at, amount, o.limit)
+            else:
+                self._open(j, o.side, bar, at, amount, o.limit)
+        # sales come last, so a buy never counts on money that may arrive after it
+        for o in patient:
+            j = o.symbol
+            if self.pos.get(j) is not owned[j]:
+                continue
+            at = self._reached(o, -owned[j].side, bar, phase)
+            if not math.isnan(at):
+                self._sell(j, bar, at, keep_trying=False)
 
-    def _pick(self, cands: list[tuple[int, int, int]], n: int) -> list[tuple[int, int, int]]:
+    def _after_split(self, o: Order, bar: int) -> Order:
+        if o.limit is None or o.day == bar:
+            return o
+        return replace(o, limit=o.limit / float(self.split[bar, o.symbol]))
+
+    def _reached(self, o: Order, side: int, bar: int, phase: str) -> float:
+        """The price a limit order fills at, or nan. `side` is 1 to buy and -1 to sell."""
+        assert o.limit is not None
+        self.limits_sent += 1
+        day = {k: float(self.p.fields[k][bar, o.symbol]) for k in ("open", "high", "low", "close")}
+        at = day[phase]
+        if side * (at - o.limit) <= 0:
+            return at
+        # one sent at the open waits until the close
+        if phase == "open" and side * (day["low" if side > 0 else "high"] - o.limit) <= 0:
+            return o.limit
+        self.limits_missed += 1
+        return math.nan
+
+    def _pick(self, cands: list[Order], n: int) -> list[Order]:
         if n == 0:
             return []
-        t = cands[0][2]
-        rank = self._ranks.get(t)
-        if rank is None or len({float(rank[c[0]]) for c in cands}) == 1:
+        rank = self._ranks.get(cands[0].day)
+        if rank is None or len({float(rank[c.symbol]) for c in cands}) == 1:
             self.picked_by_name += 1
-            return sorted(cands, key=lambda c: self.p.symbols[c[0]])[:n]
+            return sorted(cands, key=lambda c: self.p.symbols[c.symbol])[:n]
         return sorted(
             cands,
             key=lambda c: (
-                math.isnan(rank[c[0]]),
-                -np.nan_to_num(rank[c[0]]),
-                self.p.symbols[c[0]],
+                math.isnan(rank[c.symbol]),
+                -np.nan_to_num(rank[c.symbol]),
+                self.p.symbols[c.symbol],
             ),
         )[:n]
 
@@ -360,12 +419,15 @@ class Backtest:
             rate += self.impact.fraction * math.sqrt(part / self.impact.at)
         return shares * px * rate
 
-    def _order(self, j: int, side: int, bar: int, px: float, amount: float) -> float:
+    def _order(
+        self, j: int, side: int, bar: int, px: float, amount: float, limit: float | None
+    ) -> float:
         """Shares to trade for this much money, after cash and volume limits."""
         rate = self.buy_cost if side > 0 else self.sell_cost
         if side > 0:
             amount = min(amount, self.cash / (1 + rate))
-        shares = self._whole(amount, px)
+        # the number of shares was fixed when the order went in, at its limit
+        shares = self._whole(amount, px if limit is None else limit)
         room = self._room(bar, j)
         if shares > room:
             self.capped += 1
@@ -386,8 +448,10 @@ class Backtest:
             self.used[j] = self.used.get(j, 0.0) + shares
         return shares
 
-    def _buy(self, j: int, side: int, bar: int, px: float, amount: float) -> None:
-        shares = self._order(j, side, bar, px, amount)
+    def _buy(
+        self, j: int, side: int, bar: int, px: float, amount: float, limit: float | None
+    ) -> None:
+        shares = self._order(j, side, bar, px, amount, limit)
         if shares == 0:
             return
         ps = self.pos[j]
@@ -398,8 +462,10 @@ class Backtest:
         self.open_trade[j].shares = total
         self.open_trade[j].entry_price = ps.entry_price
 
-    def _open(self, j: int, side: int, bar: int, px: float, amount: float) -> None:
-        shares = self._order(j, side, bar, px, amount)
+    def _open(
+        self, j: int, side: int, bar: int, px: float, amount: float, limit: float | None
+    ) -> None:
+        shares = self._order(j, side, bar, px, amount, limit)
         if shares == 0:
             return
         self.pos[j] = Position(j, side, shares, px, bar)
@@ -416,10 +482,10 @@ class Backtest:
         self.trades.append(tr)
         self.open_trade[j] = tr
 
-    def _sell(self, j: int, bar: int, px: float) -> None:
+    def _sell(self, j: int, bar: int, px: float, keep_trying: bool = True) -> None:
         ps = self.pos[j]
         shares = min(ps.shares, self._room(bar, j))
-        if shares < ps.shares:
+        if shares < ps.shares and keep_trying:
             ps.leaving = True
             self.slow_sales.add((j, ps.entry_bar))
         if shares <= 0:
@@ -520,8 +586,10 @@ class Backtest:
         self.open_trade[k] = tr
         for orders in self.pending.values():
             orders[:] = [
-                (kind, k if i == j and kind != "enter" else i, side, t)
-                for kind, i, side, t in orders
+                replace(o, symbol=k, limit=o.limit and o.limit / x.ratio)
+                if o.symbol == j and o.kind != "enter"
+                else o
+                for o in orders
             ]
         return True
 
@@ -577,6 +645,10 @@ class Backtest:
                 f"{len(self.waited)} sale(s) had no price on the day and waited for the next one: "
                 + ", ".join(first)
                 + (", ..." if len(self.waited) > 5 else "")
+            )
+        if self.limits_missed:
+            notes.append(
+                f"{self.limits_missed} of {self.limits_sent} orders with a limit never got their price"
             )
         if self.capped:
             notes.append(

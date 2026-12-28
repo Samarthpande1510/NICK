@@ -81,6 +81,7 @@ export default defineConfig({
             page('5. Read an error', 'start/read-an-error'),
             page('6. Run a backtest', 'start/backtest'),
             page('7. Make it yours', 'start/make-it-yours'),
+            page('Extra: six sneaky mistakes', 'start/six-mistakes'),
           ],
         },
         {
@@ -109,6 +110,7 @@ export default defineConfig({
             page('How much it moved', 'functions/moves'),
             page('Crossings and streaks', 'functions/crossings'),
             page('Compare stocks', 'functions/compare'),
+            page('How two things move together', 'functions/slopes'),
             page('Since the first day', 'functions/since-start'),
             page('Weeks and months', 'functions/weeks-months'),
             page('Small maths', 'functions/small-maths'),
