@@ -237,7 +237,8 @@ averages crossing, 10, 50, 200 and 500 stocks over 1, 5 and 15 years.
 ## Test 9: three strategies followed live, with pretend money
 
 Written on 28 December 2026, before the first recorded day. Known already: how the script behaves on past days from September to
-December 2026, which were used to test it, and the strategies' results on those days. No order is ever sent to a broker.
+December 2026 (28 December included), which were used to test it, and the strategies' results on those days. The first trades are at the open of
+29 December, which nobody has seen yet. No order is ever sent to a broker.
 
 **Question.** A backtest is run after the fact. If NICK really uses only what was known, then orders written down the evening before must be
 exactly the trades that a backtest shows later.
@@ -252,10 +253,10 @@ the one before. The public part is committed the same evening to `benchmarks/pap
 happen, and what each strategy is worth) and `orders.csv` (what it will buy and sell next, and the record's SHA-256). The full record has NSE's
 prices in it, so it stays private.
 
-**Version.** Every evening uses the code and strategies that were on `main` at 19:30 in India on 31 December 2026, so later changes to NICK
-can't change the test.
+**Version.** Every evening uses the code and strategies of the commit that first set this start date, so later changes to NICK can't change
+the test.
 
-**Time.** The first evening is 31 December 2026, for orders at the next open. The last is 30 June 2027. Everything is reported, also if the test stops early.
+**Time.** The first evening is 28 December 2026, for orders at the next open. The last is 30 June 2027. Everything is reported, also if the test stops early.
 
 **What we count.**
 - Evenings on time: the record was made before 9:00 in India on the next trading day. Late ones are kept, but their orders don't count.

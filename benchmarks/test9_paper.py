@@ -35,7 +35,7 @@ from nick.parser import parse
 
 HERE = Path(__file__).resolve().parent
 NAMES = ("trend", "breakout", "dip")
-FIRST = date(2026, 12, 31)
+FIRST = date(2026, 12, 28)
 CAPITAL = 1_000_000.0
 WARM_UP = timedelta(days=370)
 IST = timezone(timedelta(hours=5, minutes=30))
