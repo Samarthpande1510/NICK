@@ -233,10 +233,15 @@ CLEAN = sorted(
 )
 
 
+def named(p):
+    p.symbols[0] = "HDFCBANK"  # one of the strategies looks at it
+    return p
+
+
 @pytest.mark.parametrize("path", CLEAN, ids=lambda p: p.stem)
 def test_changing_the_future_never_changes_the_past(path):
     s = parse_one(path.read_text())
-    p = random_panel(np.random.default_rng(11), T=120, S=6)
+    p = named(random_panel(np.random.default_rng(11), T=120, S=6))
     k = 70
     base = Backtest(s, p).run()
     q = p.copy()
@@ -262,7 +267,7 @@ def test_the_future_test_catches_a_leaky_strategy():
         "exit when not up execute_at price(next_open)",
         n=6,
     )
-    p = random_panel(np.random.default_rng(11), T=120, S=6)
+    p = named(random_panel(np.random.default_rng(11), T=120, S=6))
     k = 70
     base = Backtest(s, p).run()
     q = p.copy()
@@ -332,11 +337,14 @@ def holdings(s, p, t, phase):
 def test_trades_do_not_change_when_the_future_does(path):
     s = parse_one(path.read_text())
     rng = np.random.default_rng(5)
-    p = random_panel(rng, T=120, S=5)
+    p = named(random_panel(rng, T=120, S=5))
     for f in ("open", "close"):
         p.fields[f][rng.random((p.T, p.S)) < 0.05] = math.nan
     for t in (70, 82, 95, 111):
         for event in (ExecEvent.OPEN, ExecEvent.CLOSE):
             q = perturb(p, t, event, rng)
             q.fields[event.keyword][t] = p.fields[event.keyword][t]  # the price it fills at
+            if any(r.limit for r in s.of_type(A.Rule)):  # these fill during the day
+                for f in ("open", "high", "low"):
+                    q.fields[f][t] = p.fields[f][t]
             assert holdings(s, p, t, event.keyword) == holdings(s, q, t, event.keyword)

@@ -40,6 +40,7 @@ def num_expr(scope: list[str], depth: int) -> st.SearchStrategy[A.Expr]:
         st.builds(lambda x, k: A.Lag(x, A.Num(k)), sub, st.integers(-2, 3)),
         st.builds(A.Binary, st.sampled_from(["+", "-", "*", "/"]), sub, sub),
         st.builds(A.Cond, bool_expr(scope, depth - 1), sub, sub),
+        st.builds(A.Of, sub, st.sampled_from(["S0", "S1", "S2"])),
         call(NUM_FUNCS, scope, depth - 1),
     )
 
@@ -131,9 +132,9 @@ def strategies(draw):
         scope.append(name)
     for _ in range(draw(st.integers(1, 2))):
         action = draw(st.sampled_from(["enter_long", "exit"]))
-        decls.append(
-            A.Rule(action, draw(bool_expr(scope, 2)), draw(st.sampled_from(list(ExecEvent))))
-        )
+        event = draw(st.sampled_from(list(ExecEvent)))
+        limit = draw(st.none() | num_expr(scope, 1))
+        decls.append(A.Rule(action, draw(bool_expr(scope, 2)), event, limit=limit))
     if not any(isinstance(d, A.Rule) and d.action == "enter_long" for d in decls):
         decls.append(
             A.Rule("enter_long", draw(bool_expr(scope, 1)), draw(st.sampled_from(list(ExecEvent))))

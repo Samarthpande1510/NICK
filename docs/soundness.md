@@ -22,7 +22,7 @@ The *market data* `D` is a finite set of data points, each with the moment it be
 | `high`, `low`, `close`, `volume`, `vwap` of day u | (u, close) |
 | index membership on day u | (u, pre-open) |
 | a split or dividend with ex-date u | (u, pre-open) |
-| a published row (company results, scores) with publication day u | (u, post-close) |
+| a published row (company results, scores, economic figures, insider deals) with publication day u | (u, post-close) |
 
 The list of trading days itself is public and the same in every `D` we compare.
 
@@ -79,9 +79,11 @@ the computed one only when it is later; an earlier one is error E005. ∎
 - **Membership** on day `u` is known at `(u, pre-open) = a@u`.
 - **Operators, `if` and pointwise functions** take values on day `u` with stamps no later than `a`. By induction the
   inputs are the same, so the output is.
+- **`e of "S"`** is the value of `e` for the stock S on the same day, put in S's own shares. The induction speaks about
+  all stocks at once, so S is included.
 - **`e[k]`** has stamp `a` moved by `-k` days, which on day `u` is the moment of `e` on day `u - k`. This holds for a
   negative `k` too.
-- **Trailing windows, `ema`, `relative_strength_index`, expanding functions, `ffill`, `bars_since`** read days `v <= u`
+- **Trailing windows, `ema`, `relative_strength_index`, `rolling_slope`, expanding functions, `ffill`, `bars_since`** read days `v <= u`
   only, and `a@v <= a@u < m`.
 - **Centered windows** of length `n` read up to day `u + (n-1) div 2`, and the stamp is moved ahead by that much.
   **`future(e, k)` and `lead(e, k)`** are the same with `k`.
@@ -100,12 +102,13 @@ the computed one only when it is later; an earlier one is error E005. ∎
 ## 4. Decisions
 
 **Theorem 1.** In an accepted strategy without `allow`, every rule that doesn't use `entry_price`, `bars_held` or `pnl`
-is look-ahead free. The same holds for `allocate ... by` and `best by`, at the earliest moment an entry can execute.
+is look-ahead free, and so is its limit price if it has one. The same holds for `allocate ... by` and `best by`, at the
+earliest moment an entry can execute.
 
 *Proof.* The checker accepts a rule only if the stamp of its condition, and of membership, is strictly before `E`. So
 `a@t < E(t)`. Every event is at the open or later, so `(t, pre-open) < E(t)` as well. Lemma 3 with `u = t` and
 `m = E(t)` gives the same condition, and the same membership for entries. The check for `allocate` and `best by` is the
-same one, with the earliest entry event. ∎
+same one, with the earliest entry event. A limit is checked against the moment its order goes in, so it is the same too. ∎
 
 **Why "strictly" matters.** With "at or before", today's close could trigger a trade at today's close.
 
@@ -116,6 +119,11 @@ A rule about an open position depends on earlier trades, so the claim has to cov
 **Theorem 2.** Take an accepted strategy without `allow`, a day `t` and a phase `p`, open or close. Suppose
 `D ~ D' before (t, p)` and the prices at `(t, p)` are the same. Then after the orders at `(t, p)` are filled, the cash,
 the positions and the list of trades are the same under `D` and `D'`.
+
+If the strategy has limits, an order sent at an open can fill until that day's close. For such a strategy the high and
+low of day `t` have to be the same as well. Whether your own order has filled is something you see during the day, so
+`entry_price` gets the stamp session, and a rule at the close may use it. The orders themselves don't depend on that
+day's high and low, by Theorem 1: which stocks to try, how many shares and at what limit are settled before the open.
 
 *Proof.* By induction over the moments at which orders fill. Before the first one the account is the starting capital.
 Between two of them the engine changes the account using only:
@@ -128,7 +136,7 @@ values they are the same by Theorem 1. `entry_price` and `bars_held` are known o
 the close. The checker gives them the stamp of the latest phase at which an entry can fill, and at least the close for
 `pnl`. When that is strictly before `(t, p)`, the position is the same by induction and the close by assumption.
 
-Filling uses the price at `(t, p)`, the same by assumption, the account, the ranking and weights from Theorem 1, and the
+Filling uses the price at `(t, p)`, and for a limit the high or low of day `t`, the same by assumption, the account, the ranking and weights from Theorem 1, and the
 average volume of earlier days. A held stock with no price at that moment is valued at its last price before it. ∎
 
 The trade itself does use the price at which it fills, for example to work out how many whole shares the money buys.

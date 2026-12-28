@@ -260,6 +260,27 @@ class Failure:
                 f"write `execute_at {new}`",
                 Fix.replace(f"write `{new}`", here, new),
             )
+        if tok == "limit" and self.accepts == {"PRICE"}:
+            return self._error(
+                "a limit goes inside `price(...)`",
+                "write `execute_at price(next_open, limit = close * 0.98)`",
+            )
+        if tok == "limit" and self.before is not None and self.before.type == "RPAR":
+            return self._error(
+                "a limit goes inside `price(...)`",
+                "write `price(next_open, limit = ...)`",
+            )
+        if self.accepts == {"LIMIT"}:
+            return self._error(
+                "the second part of `price(...)` is a limit",
+                "write `price(next_open, limit = close * 0.98)`",
+            )
+        if self.accepts == {"STRING"} and self.tok is not None and self.tok.type == "NAME":
+            return self._error(
+                "a stock's name goes in double quotes",
+                f'write `of "{tok}"`',
+                Fix.replace(f'write `"{tok}"`', here, f'"{tok}"'),
+            )
         if tok == "best":
             return self._error(
                 "`best by` is now the end of the `allocate` line",

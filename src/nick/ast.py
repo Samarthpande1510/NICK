@@ -102,7 +102,16 @@ class Cond:
     span: Span = field(default=NOSPAN, compare=False)
 
 
-Expr = Num | Bool | Str | Name | Lag | Call | Unary | Binary | Cond
+@dataclass(frozen=True, slots=True)
+class Of:
+    """`expr of "STOCK"`: the value for one named stock, whichever stock is being looked at."""
+
+    expr: Expr
+    stock: str
+    span: Span = field(default=NOSPAN, compare=False)
+
+
+Expr = Num | Bool | Str | Name | Lag | Of | Call | Unary | Binary | Cond
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,6 +178,11 @@ class Rule:
     in_holding: bool = False
     holding: tuple[str, ...] | None = None
     holding_span: Span = field(default=NOSPAN, compare=False)
+    limit: Expr | None = None
+
+    @property
+    def exprs(self) -> tuple[Expr, ...]:
+        return (self.cond,) if self.limit is None else (self.cond, self.limit)
 
     @property
     def on_leaving(self) -> bool:
@@ -315,7 +329,7 @@ def children(e: Expr) -> tuple[Expr, ...]:
             return (x, k)
         case Call(args=args, kwargs=kw):
             return tuple(args) + tuple(v for _, v in kw)
-        case Unary(operand=x):
+        case Unary(operand=x) | Of(expr=x):
             return (x,)
         case Binary(left=a, right=b):
             return (a, b)
@@ -353,6 +367,8 @@ def pretty(e: Expr, parent_prec: int = 0) -> str:
             return i
         case Lag(expr=x, k=k):
             return f"{pretty(x, 9)}[{pretty(k)}]"
+        case Of(expr=x, stock=s):
+            return f'{pretty(x, 9)} of "{s}"'
         case Call(fn=f, args=args, kwargs=kw):
             parts = [pretty(a) for a in args] + [f"{k}={pretty(v)}" for k, v in kw]
             return f"{f}({', '.join(parts)})"

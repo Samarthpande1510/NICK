@@ -1,6 +1,6 @@
 ---
 title: Functions that see the future
-description: The ten functions NICK knows only so it can stop you, and what to use instead.
+description: The twelve functions NICK knows only so it can stop you, and what to use instead.
 ---
 import Numbers from '../../../components/Numbers.astro';
 
@@ -18,6 +18,8 @@ In VS Code they’re red and underlined.
 | `demean(x)` | distance from the whole-history average | `x - sma(x, n)` |
 | `minmax(x)` | place between the lowest and highest ever | `rolling_rank(x, n)` |
 | `quantile(x, q)` | a level that `q` of all days stay below | `rolling_rank(x, n)`, compared with `q` |
+| `slope(y, x)` | how two things move together, fitted on the whole history | `rolling_slope(y, x, n)` or `expanding_slope(y, x)` |
+| `two_sided_ema(x, n)` | an average that also runs backward from the last day | `ema(x, n)` |
 | `bfill(x)` | fills a gap with the next value | `ffill(x)` |
 | `interpolate(x)` | draws a line across a gap | `ffill(x)` |
 
@@ -30,6 +32,10 @@ It’s easy to see that `future` cheats. `mean` is sneakier.
 `mean(close)` is 103.5 on day 1, although the price was only 100. It already includes days 5 and 6. If you’d bought on day 1 because the price was “below average”, you’d have used an average nobody could have worked out yet.
 
 `sma` only uses days that have already happened.
+
+## Why a line with no delay is cheating
+
+Every honest average is a bit late: it turns only after the price has turned. `two_sided_ema` runs over the prices forward, and then backward from the last day to the first, which cancels the delay. It turns on exactly the right day because it has already seen the days after it. Filters called “two-sided”, “zero-phase” or `filtfilt` do the same.
 
 ## Can I ever use them?
 

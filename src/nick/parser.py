@@ -43,7 +43,8 @@ def _span_meta(meta: Any) -> A.Span:
 
 
 class _Execute:
-    def __init__(self, event: ExecEvent, span: A.Span) -> None:
+    def __init__(self, event: ExecEvent, span: A.Span, limit: A.Expr | None) -> None:
+        self.limit = limit
         self.event = event
         self.span = span
 
@@ -83,6 +84,9 @@ class _ToAst(Transformer[Token, A.Program]):
 
     def lag(self, meta: Any, c: list[Any]) -> A.Expr:
         return A.Lag(c[0], c[1], _span_meta(meta))
+
+    def of_stock(self, meta: Any, c: list[Any]) -> A.Expr:
+        return A.Of(c[0], str(c[1])[1:-1], _span_meta(meta))
 
     def neg(self, meta: Any, c: list[Any]) -> A.Expr:
         x = c[0]
@@ -189,22 +193,23 @@ class _ToAst(Transformer[Token, A.Program]):
             declared = base.shift(-lag)
         return A.Signal(name, expr, declared, dspan, _span_meta(meta), _span_tok(c[0]))
 
-    def execute(self, meta: Any, c: list[Token]) -> _Execute:
-        return _Execute(ExecEvent.from_keyword(str(c[0])), _span_tok(c[0]))
+    def execute(self, meta: Any, c: list[Any]) -> _Execute:
+        return _Execute(ExecEvent.from_keyword(str(c[0])), _span_tok(c[0]), c[1])
 
     def entry(self, meta: Any, c: list[Any]) -> A.Decl:
         side, cond, ex = str(c[0]), c[1], c[2]
-        return A.Rule(f"enter_{side}", cond, ex.event, ex.span, _span_meta(meta))
+        return A.Rule(f"enter_{side}", cond, ex.event, ex.span, _span_meta(meta), limit=ex.limit)
 
     def exit(self, meta: Any, c: list[Any]) -> A.Decl:
         side, cond, ex = c[0], c[1], c[2]
         action = f"exit_{side}" if side is not None else "exit"
-        return A.Rule(action, cond, ex.event, ex.span, _span_meta(meta))
+        return A.Rule(action, cond, ex.event, ex.span, _span_meta(meta), limit=ex.limit)
 
     def leaving(self, meta: Any, c: list[Any]) -> A.Decl:
         ex, span = c[0], _span_meta(meta)
         word = A.Span(span.line, span.col, span.line, span.col + len(A.LEFT_UNIVERSE))
-        return A.Rule("exit", A.Name(A.LEFT_UNIVERSE, word), ex.event, ex.span, span)
+        cond = A.Name(A.LEFT_UNIVERSE, word)
+        return A.Rule("exit", cond, ex.event, ex.span, span, limit=ex.limit)
 
     def holding_names(self, meta: Any, c: list[Token]) -> tuple[str, ...]:
         return tuple(str(x) for x in c)

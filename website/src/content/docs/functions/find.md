@@ -57,6 +57,13 @@ signal typical_change = sma(returns(close, 1), 20)
 | a score from 0 to 1 among all stocks today | [`rank(x)`](../compare/#rank-place-among-all-stocks) |
 | the best 5 stocks | [`top(x, 5)`](../compare/#top-and-bottom) |
 
+### Compare two things
+
+| I want… | Use |
+| --- | --- |
+| how much one moves when the other does | [`rolling_slope(y, x, n)`](../slopes/#rolling_slope) |
+| another stock’s price | [`close of "HDFCBANK"`](../../language/prices/#another-stock-of) |
+
 ### Tidy up numbers
 
 | I want… | Use |

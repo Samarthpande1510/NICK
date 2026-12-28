@@ -84,6 +84,30 @@ entry long when open > close[1] * 1.02 execute_at price(close)
 entry long when close[1] > sma(close, 50)[1] execute_at price(open)
 ```
 
+## Only at my price: `limit`
+
+A **limit order** trades at the price you name or better, or not at all:
+
+```nick
+entry long when close > sma(close, 50) execute_at price(next_open, limit = close * 0.98)
+```
+
+This tries to buy tomorrow, but only if the stock gets 2% cheaper than today’s close.
+
+- The order goes in at that moment, and at an open it **waits until that day’s close**. Then it’s gone. If the rule is still true, a new one goes in the next day.
+- If the stock opens below your limit, you pay the lower price.
+- For a sale it works the other way: at your price or higher. This sells at a 10% profit:
+
+```nick
+exit when bars_held >= 0 execute_at price(next_open, limit = entry_price * 1.1)
+```
+
+- With `close` or `next_close`, only the closing price counts.
+- NICK chooses the stocks **before** it knows which orders fill, as you would have to.
+- If the price just touches your limit, NICK counts it as a trade. In real life you might miss it.
+
+You also have to know the limit in time. `limit = low[-1]` would buy at tomorrow’s lowest price, which nobody knows, so NICK stops you with [E002](../../errors/e002/).
+
 ## If a buy and a sale fire together
 
 Your entry and exit rules may both be true for the same stock on the same day. NICK won’t choose for you. The run finishes, then lists every such day as an error.

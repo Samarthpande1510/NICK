@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from nick import __version__
 from nick import ast as A
+from nick.avail import Phase
 from nick.checker import ProgramResult, check_program
 from nick.diagnostics import Diagnostic, Severity, docs_url
 from nick.editor import as_dict
@@ -180,6 +181,8 @@ def cmd_explain(args: argparse.Namespace) -> int:
                 f"  [{ok}] {what:<15} uses data known at {info.stamp}, trades at {info.event.stamp}"
             )
             print(f"         {A.pretty(info.rule.cond)}")
+            if info.rule.limit is not None:
+                print(f"         {_limit(info.rule)}")
         if res.assumptions:
             print("\nassumptions")
             for a in res.assumptions:
@@ -187,6 +190,12 @@ def cmd_explain(args: argparse.Namespace) -> int:
         print()
     _report(r, src, path)
     return 0 if r.ok else 1
+
+
+def _limit(r: A.Rule) -> str:
+    assert r.limit is not None
+    wait = ", waiting until that day's close" if r.event.stamp.phase is Phase.OPEN else ""
+    return f"only at {A.pretty(r.limit)} or better{wait}"
 
 
 def _pct(x: float) -> str:
@@ -320,6 +329,14 @@ def cmd_run(args: argparse.Namespace) -> int:
             print(
                 f"  timing       {what}: data known at {info.stamp}, trades at {info.event.stamp}"
             )
+            if info.rule.limit is not None:
+                print(f"  limit        {what}: {_limit(info.rule)}")
+        for d in s.of_type(A.Data):
+            if d.source not in panel.filings:
+                print(
+                    f"  note         `{d.name}` is empty: NICK has no numbers for {d.source} yet, "
+                    "it only checks their timing"
+                )
         for c in s.of_type(A.Cost):
             side = "" if c.side == "both" else f" on {c.side}"
             print(f"  cost         {c.name} {c.fraction * 100:g}%{side}")

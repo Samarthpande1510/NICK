@@ -1,0 +1,13 @@
+# expect: ok
+# A smooth line that only looks back.
+universe nifty { NIFTY50_PIT }
+
+strategy one_sided_filter on nifty {
+    entry long when crosses_above(close, ema(close, 5)) execute_at price(next_open)
+    allocate 10 stocks equally best by volume[1]
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
+}

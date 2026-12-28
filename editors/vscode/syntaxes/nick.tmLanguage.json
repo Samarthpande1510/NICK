@@ -306,7 +306,7 @@
           "name": "keyword.control.statement.nick"
         },
         {
-          "match": "\\b(execute_at|conflict|equally|stocks|short|times|long|sell|when|buy|by|to|up)\\b",
+          "match": "\\b(execute_at|conflict|equally|stocks|short|times|long|sell|when|buy|by|of|to|up)\\b",
           "name": "keyword.control.rule.nick"
         },
         {
@@ -326,11 +326,11 @@
     "function": {
       "patterns": [
         {
-          "match": "\\b(interpolate|quantile|demean|future|minmax|zscore|bfill|lead|mean|std)\\b(?=\\s*\\()",
+          "match": "\\b(two_sided_ema|interpolate|quantile|demean|future|minmax|zscore|bfill|slope|lead|mean|std)\\b(?=\\s*\\()",
           "name": "support.function.builtin.leaky.nick"
         },
         {
-          "match": "\\b(relative_strength_index|inverse_volatility|expanding_zscore|expanding_mean|rolling_zscore|crosses_above|crosses_below|expanding_std|rolling_rank|log_returns|rolling_max|rolling_min|rolling_std|rolling_sum|bars_since|if_missing|cs_demean|cs_zscore|magnitude|climbing|dropping|momentum|resample|between|returns|bottom|cummax|cummin|cumsum|middle|ffill|clip|rank|sign|sqrt|ema|exp|log|max|min|sma|top|wma|if)\\b(?=\\s*\\()",
+          "match": "\\b(relative_strength_index|inverse_volatility|expanding_zscore|expanding_slope|expanding_mean|rolling_zscore|crosses_above|crosses_below|expanding_std|rolling_slope|rolling_rank|log_returns|rolling_max|rolling_min|rolling_std|rolling_sum|bars_since|if_missing|cs_demean|cs_zscore|magnitude|climbing|dropping|momentum|resample|between|returns|bottom|cummax|cummin|cumsum|middle|ffill|clip|rank|sign|sqrt|ema|exp|log|max|min|sma|top|wma|if)\\b(?=\\s*\\()",
           "name": "support.function.builtin.nick"
         }
       ]

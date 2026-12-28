@@ -1,0 +1,13 @@
+# expect: E003
+# A smooth line with no delay, because it also runs backward from the end.
+universe nifty { NIFTY50_PIT }
+
+strategy two_sided_filter on nifty {
+    entry long when crosses_above(close, two_sided_ema(close, 5)) execute_at price(next_open)
+    allocate 10 stocks equally best by volume[1]
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
+}

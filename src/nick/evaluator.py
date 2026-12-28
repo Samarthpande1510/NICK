@@ -113,6 +113,11 @@ class Evaluator:
     def _int(self, e: A.Expr) -> int:
         return int(self._const(e))
 
+    def column(self, stock: str) -> int:
+        if stock not in self.p.symbols:
+            raise EvalError(f'there are no prices for "{stock}"')
+        return self.p.symbols.index(stock)
+
     def member(self, t: int) -> Vec:
         if not (0 <= t < self.T):
             return np.zeros(self.S)
@@ -208,6 +213,8 @@ class Evaluator:
                     math.nan,
                     np.where(cv > 0.5, self._at_bar(a, t), self._at_bar(b, t)),
                 )
+            case A.Of(expr=x, stock=s):
+                return self._full(float(self._at_bar(x, t)[self.column(s)]))
             case A.Call():
                 return self._call(e, t)
         raise EvalError(f"cannot evaluate {e!r}")
@@ -678,13 +685,17 @@ class Evaluator:
         return week_id(d) if period == "W" else month_id(d)
 
     def decisions_at(self, t: int) -> tuple[list[Vec], Vec | None]:
+        """For each rule 1 where it fires, or its limit price if it has one."""
         out: list[Vec] = []
         for r in self.s.of_type(A.Rule):
             c = self.value(r.cond, t)
             fire = np.nan_to_num(c) > 0.5
             if r.action.startswith("enter"):
                 fire = fire & (self.member(t) > 0.5)
-            out.append(fire.astype(np.float64))
+            order = fire.astype(np.float64)
+            if r.limit is not None:
+                order *= np.nan_to_num(self.value(r.limit, t))
+            out.append(order)
         size: Vec | None = None
         for z in self.s.of_type(A.Size):
             if z.weight is not None:

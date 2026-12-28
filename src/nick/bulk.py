@@ -76,6 +76,8 @@ class Bulk:
                 cv = self._eval(c)
                 picked = np.where(cv > 0.5, self._eval(a), self._eval(b))
                 return np.where(np.isnan(cv), np.nan, picked)
+            case A.Of(expr=x, stock=s):
+                return np.repeat(self._eval(x)[:, [self.ev.column(s)]], self.S, axis=1)
             case A.Call():
                 with np.errstate(all="ignore"):
                     return self._call(e)

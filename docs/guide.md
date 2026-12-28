@@ -46,14 +46,18 @@ error[NICK-E001]: enter long rule uses a value that is not known until close of 
 | trading at the bar that produced the signal | `close > sma(close, 20)` traded `at close` | E001 |
 | reading ahead | `future(close, 1)`, `close[-1]` | E002 |
 | full-sample statistics | `zscore(close)`, `minmax(volume)`, `quantile(r, 0.05)` | E003 |
+| a model or pair ratio fitted on every year | `slope(close, close of "HDFCBANK")` | E003 |
+| two-sided filters | `two_sided_ema(close, 10)` | E003 |
+| a limit order at a later price | `price(next_open, limit = low[-1])` | E002 |
 | centered windows | `sma(close, 21, center = true)` | E004 |
-| revised data, back-adjusted prices | `fundamentals_latest.eps`, `adj_close` | E006 |
+| revised data, back-adjusted prices | `fundamentals_latest.eps`, `economy_latest.inflation`, `adj_close` | E006 |
 | fundamentals dated by period end | `known_at(period_end)` | E007 |
+| insider deals used before they were disclosed | `known_at(trade_date)` | E007 |
 | survivorship | today's NIFTY 50 list applied to 2010 | E008 |
 | back-filling gaps | `bfill(volume)`, `interpolate(close)` | E010 |
 | start-labelled resampling | `resample(close, "W", "last", align = "start")` | E011 |
 
-It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](../corpus) for 31 leaky and 27 clean strategies, and [`docs/spec.md`](spec.md) for the full language.
+It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](../corpus) for 39 leaky and 33 clean strategies, and [`docs/spec.md`](spec.md) for the full language.
 
 ## Install
 

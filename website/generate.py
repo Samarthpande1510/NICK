@@ -68,6 +68,10 @@ OVER_TIME = {
     "cummax": ({"close": CLOSE}, ["cummax(close)", "cummin(close)"]),
     "expanding_mean": ({"close": CLOSE}, ["expanding_mean(close)", "expanding_std(close)"]),
     "expanding_zscore": ({"close": CLOSE}, ["expanding_zscore(close)"]),
+    "slope": (
+        {"close": [2, 4, 6, 9, 12, 15], "open": [1, 2, 3, 4, 5, 6]},
+        ["rolling_slope(close, open, 3)", "expanding_slope(close, open)"],
+    ),
     "lag": ({"close": CLOSE}, ["close[1]", "close[2]"]),
     "ffill": (
         {"close": [100, MISSING, MISSING, 104, 105]},

@@ -808,6 +808,14 @@ class _Checker:
                 return self.timed_lag(e)
             case A.Call():
                 return self.timed_call(e)
+            case A.Of(expr=x, stock=s):
+                t = self.timed(x)
+                if self._report:
+                    self.assumptions.append(
+                        f"{s} was picked by name; NICK can't tell if you chose it knowing how it did"
+                    )
+                here = Reason(f"`{A.pretty(e)}`", e.span, None, t.reason)
+                return Timed(t.ty, t.stamp, here, None, t.lead)
             case A.Unary(op=op, operand=x):
                 t = self.timed(x)
                 want = Ty.BOOL if op == "not" else Ty.NUM
@@ -928,8 +936,14 @@ class _Checker:
                     e.span,
                     help=f"add `{i}` to the list after `rule_when_holding`",
                 )
-        fills = [x.event for x in self.s.of_type(A.Rule) if x.action.startswith("enter")]
-        stamp = max((Avail.at(0, ev.stamp.phase) for ev in fills), default=ALWAYS)
+        entries = [x for x in self.s.of_type(A.Rule) if x.action.startswith("enter")]
+        # an order with a limit can fill at any time of the day
+        fills = [
+            Phase.SESSION if x.limit is not None and x.event.stamp.phase is Phase.OPEN
+            else x.event.stamp.phase
+            for x in entries
+        ]  # fmt: skip
+        stamp = max((Avail.at(0, phase) for phase in fills), default=ALWAYS)
         text = f"`{i}` is known once the entry fills"
         if i == "pnl":
             close = Avail.at(0, Phase.CLOSE)
@@ -1158,14 +1172,21 @@ class _Checker:
         for r in self.s.of_type(A.Rule):
             self._rule = r
             t = self.timed(r.cond)
+            price = self.timed(r.limit) if r.limit is not None else None
             self._rule = None
             self.expect(t, Ty.BOOL, r.cond.span, "a rule's condition")
             stamp, reason = t.stamp, t.reason
             if mstamp > stamp:
                 stamp, reason = mstamp, mreason
             lead = t.lead if stamp == t.stamp else 0
-            infos.append(RuleInfo(r, stamp, r.event))
+            known = stamp if price is None else stamp.join(price.stamp)
+            infos.append(RuleInfo(r, known, r.event))
             self.decide(stamp, reason, r.event, r.cond, f"{r.title} rule", lead, r)
+            if r.limit is not None and price is not None:
+                self.expect(price, Ty.NUM, r.limit.span, "a limit price")
+                self.decide(
+                    price.stamp, price.reason, r.event, r.limit, "limit price", price.lead, r
+                )
         for z in self.s.of_type(A.Size):
             self.check_size(z, infos)
         for b in self.s.of_type(A.Best):
@@ -1186,7 +1207,7 @@ class _Checker:
             block = [x for x in self.s.of_type(A.Rule) if x.holding_span == r.holding_span]
             used: set[str] = set()
             for x in block:
-                used |= {n.ident for n in A.walk(x.cond) if isinstance(n, A.Name)}
+                used |= {n.ident for e in x.exprs for n in A.walk(e) if isinstance(n, A.Name)}
             for name in r.holding:
                 if name not in POSITION_VALUES:
                     self.err(
@@ -1276,7 +1297,7 @@ class _Checker:
         """Changes every `old` on the line, since one left over would be the same mistake."""
         exprs = [x.expr for x in self.s.of_type(A.Signal)]
         exprs += [x.expr for x in self.s.of_type(A.Best)]
-        exprs += [r.cond for r in self.s.of_type(A.Rule)]
+        exprs += [e for r in self.s.of_type(A.Rule) for e in r.exprs]
         exprs += [z.weight for z in self.s.of_type(A.Size) if z.weight is not None]
         spans = {
             _word_span(n, old)
@@ -1335,7 +1356,8 @@ class _Checker:
         rules = self.check_decisions()
         used: set[str] = set()
         for r in self.s.of_type(A.Rule):
-            self._collect_names(r.cond, used)
+            for e in r.exprs:
+                self._collect_names(e, used)
         for z in self.s.of_type(A.Size):
             if z.weight is not None:
                 self._collect_names(z.weight, used)

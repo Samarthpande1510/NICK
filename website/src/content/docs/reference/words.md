@@ -31,6 +31,8 @@ description: Short, plain explanations of the words you’ll meet.
 
 **Index.** A list of stocks followed as a group. The NIFTY 50 is one.
 
+**Limit order.** An order to trade at a price you name or better, or not at all.
+
 **Long.** You own it, and earn when it goes up.
 
 **Look-ahead bias.** Using something in a test that you couldn’t have known at the time. The mistake NICK exists to catch.

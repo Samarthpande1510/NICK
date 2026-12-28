@@ -49,6 +49,8 @@
     "cost": "Cost per trade, inside `assume`: `cost 0.1%` or `cost 10 bps`.",
     "when": "Starts the condition of a rule.",
     "execute_at": "`execute_at price(<event>)`: when the rule trades. The condition may use only values known strictly before it.",
+    "limit": "`execute_at price(next_open, limit = close * 0.98)`: trade only at this price or better. Sent at an open, the order waits until that day's close. The limit too must be known before the order goes in.",
+    "of": "`close of \"HDFCBANK\"`: the value for one named stock, whichever stock the rule is looking at.",
     "long": "Buy, expecting the price to rise.",
     "short": "Sell short, expecting the price to fall.",
     "allow": "Accept a known data problem openly; it is reported with the results. One of: adjusted_prices, restatements, survivorship."
@@ -464,6 +466,25 @@
       "leaky": false,
       "fix": null
     },
+    "rolling_slope": {
+      "signature": "rolling_slope(y, x, n)",
+      "args": [
+        "y",
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "series",
+        "window length"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "How much y moves when x moves by 1, over the last n bars (least squares).",
+      "leaky": false,
+      "fix": null
+    },
     "returns": {
       "signature": "returns(x, n)",
       "args": [
@@ -673,6 +694,23 @@
       "leaky": false,
       "fix": null
     },
+    "expanding_slope": {
+      "signature": "expanding_slope(y, x)",
+      "args": [
+        "y",
+        "x"
+      ],
+      "kinds": [
+        "series",
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "expanding window",
+      "doc": "How much y moves when x moves by 1, over all bars up to t.",
+      "leaky": false,
+      "fix": null
+    },
     "bars_since": {
       "signature": "bars_since(c)",
       "args": [
@@ -813,6 +851,40 @@
       "doc": "The q-quantile of x over the whole dataset.",
       "leaky": true,
       "fix": "use rolling_rank(x, n) and compare it with q"
+    },
+    "slope": {
+      "signature": "slope(y, x)",
+      "args": [
+        "y",
+        "x"
+      ],
+      "kinds": [
+        "series",
+        "series"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "full sample",
+      "doc": "How much y moves when x moves by 1, fitted on the whole dataset.",
+      "leaky": true,
+      "fix": "use rolling_slope(y, x, n) or expanding_slope(y, x)"
+    },
+    "two_sided_ema": {
+      "signature": "two_sided_ema(x, n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "window length"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "full sample",
+      "doc": "ema run forward and then backward over the whole dataset, so it has no delay.",
+      "leaky": true,
+      "fix": "use ema(x, n), which only uses past bars"
     },
     "bfill": {
       "signature": "bfill(x)",
@@ -1072,6 +1144,40 @@
         "e_score": "value",
         "s_score": "value",
         "g_score": "value"
+      }
+    },
+    "economy": {
+      "doc": "Figures about the whole country as first released; a revision is a new row.",
+      "point_in_time": true,
+      "columns": {
+        "period_end": "event time",
+        "release_date": "publication time",
+        "inflation": "value",
+        "gdp_growth": "value",
+        "unemployment": "value",
+        "industrial_production": "value"
+      }
+    },
+    "economy_latest": {
+      "doc": "Figures about the whole country as they stand today, after all revisions.",
+      "point_in_time": false,
+      "columns": {
+        "period_end": "event time",
+        "release_date": "publication time",
+        "inflation": "value",
+        "gdp_growth": "value",
+        "unemployment": "value",
+        "industrial_production": "value"
+      }
+    },
+    "insider_trades": {
+      "doc": "Dealings by a company's own directors and staff, below zero for a sale, with the date each one was made public.",
+      "point_in_time": true,
+      "columns": {
+        "trade_date": "event time",
+        "disclosure_date": "publication time",
+        "shares": "value",
+        "value": "value"
       }
     }
   },

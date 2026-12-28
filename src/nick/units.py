@@ -145,6 +145,9 @@ class Units:
                 return PLAIN if self.of(x) == PLAIN else None
             case A.Cond(cond=c, then=a, other=b):
                 return _match([self._of(a), self._of(b)]) if self.of(c) == PLAIN else None
+            case A.Of(expr=x):
+                # the other stock's splits come on other days
+                return PLAIN if self.of(x) == PLAIN else None
             case A.Call(fn=fn, args=args):
                 return self._call(fn, args)
         return PLAIN

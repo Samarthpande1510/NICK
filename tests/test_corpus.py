@@ -43,7 +43,9 @@ def test_checker_verdict(path: Path):
 
 @pytest.fixture(scope="module")
 def panel():
-    return random_panel(np.random.default_rng(20261219), T=80, S=4)
+    p = random_panel(np.random.default_rng(20261219), T=80, S=4)
+    p.symbols = ["HDFCBANK", "ITC", "TCS", "WIPRO"]
+    return p
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)

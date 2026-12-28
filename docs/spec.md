@@ -68,7 +68,7 @@ strategy  := "strategy" NAME "on" NAME "{" decl* "}"
 decl      := constant | allow | data | signal | rule | leaving | holding | allocate | assume | conflict | add
 conflict  := "on" "conflict" ("exit" | "entry")
 add       := "add" "up" "to" expr "times"
-leaving   := "exit_when_leaving_universe" "execute_at" "price" "(" EVENT ")"
+leaving   := "exit_when_leaving_universe" execute
 holding   := "rule_when_holding" ["(" NAME ("," NAME)* ")"] "{" exit_rule* "}"
 constant  := ("int" | "float" | "bool") NAME "=" expr
 allow     := "allow" NAME
@@ -76,7 +76,8 @@ data      := "data" NAME "=" NAME "." NAME ["known_at" "(" NAME ["+" INT] ")"]
 signal    := "signal" NAME ["@" EVENTNAME ["[" INT "]"]] "=" expr
 rule      := "entry" ("long" | "short") "when" expr execute
            | "exit" ["long" | "short"] "when" expr execute
-execute   := "execute_at" "price" "(" ("open" | "close" | "next_open" | "next_close") ")"
+execute   := "execute_at" "price" "(" EVENT ["," "limit" "=" expr] ")"
+EVENT     := "open" | "close" | "next_open" | "next_close"
 allocate  := "allocate" expr "stocks" ("by" expr | "equally") "best" "by" expr
 assume    := "assume" "{" (cost | impact | filllimit | cash | short | delisting)* "}"
 cost      := "cost" [NAME] NUMBER ("%" | "bps") ["on" ("buy" | "sell")]
@@ -95,13 +96,13 @@ sum       := product (("+" | "-") product)*
 product   := unary (("*" | "/") unary)*
 unary     := "-" unary | power
 power     := postfix ["**" unary]
-postfix   := atom ("[" expr "]")*
+postfix   := atom ("[" expr "]" | "of" STRING)*
 atom      := NUMBER | STRING | "true" | "false" | NAME
            | NAME "(" [arg ("," arg)*] ")" | "(" expr ")"
 arg       := expr | NAME "=" expr
 ```
 
-Comparisons do not chain; use `between(x, low, high)`. Binary operators are left-associative except `**`, which is right-associative and binds tighter than unary minus (`-2 ** 2` is `-(2 ** 2)`). `x[k]` is `x` lagged by `k` bars. `if(c, a, b)` is the conditional.
+Comparisons do not chain; use `between(x, low, high)`. Binary operators are left-associative except `**`, which is right-associative and binds tighter than unary minus (`-2 ** 2` is `-(2 ** 2)`). `x[k]` is `x` lagged by `k` bars. `x of "TCS"` is the value of `x` for the stock TCS, whichever stock the rule is looking at. A name with no prices stops the backtest, and the result says that the stock was picked by name, because the checker can't tell whether it was chosen with hindsight. `if(c, a, b)` is the conditional.
 
 **Position values.** `entry_price` (the price the entry filled at), `bars_held` (bars since the fill) and `pnl` (profit as a fraction of the entry price) exist only in `exit` rules. Using one in a signal or an entry rule is error E100. They are known from the entry's fill event; `pnl` also needs the bar's close. `rule_when_holding { ... }` groups exit rules that use them. Its optional list, such as `rule_when_holding (entry_price, bars_held)`, is checked: a value used but not listed is error E105, and one listed but not used is warning W002.
 
@@ -110,6 +111,8 @@ Comparisons do not chain; use `between(x, low, high)`. Binary operators are left
 **Leaving the universe.** `exit_when_leaving_universe execute_at price(<event>)` sells a held stock once it is no longer a member. It needs a trade time like every rule, may appear once (E104), and uses membership, known at the pre-open. Without it, a stock that leaves is kept until another exit fires. On a universe that is today's list it can never fire, which is warning W002.
 
 **Fills.** Only whole shares are bought: the money is divided by the price and rounded down, and the rest stays in cash. A split changes the number of shares on its ex-date; a leftover part of a share, and every dividend, is paid in cash. If a stock has no price at the fill, a sale waits for the next bar's price at the same moment, and a buy is dropped. The report counts buys that couldn't afford one share, dropped buys and sales that waited.
+
+**Limits.** `execute_at price(next_open, limit = close * 0.98)` trades only at the limit or better: at most the limit to buy, at least the limit to sell. An order sent at an open waits until that day's close and is then gone. It fills at the opening price if that is already good enough, and at the limit if the day's low (to buy) or high (to sell) reaches it. An order sent at a close looks only at the closing price. Touching the limit counts as a fill, which is a little generous. The limit is checked like the condition: it must be known strictly before the moment the order goes in, not before it fills. The number of shares is set by the limit. When more stocks qualify than there is room for, `best by` chooses before anyone knows which orders will fill. During a day buys are filled before sales with a limit, so money from such a sale can't pay for a buy on the same day. A limit moves with a split, and a missing limit sends no order. An entry with a limit at an open makes `entry_price` and `bars_held` known during the session, so an exit at that day's close may use them.
 
 **Assumptions about the market.** Everything the result assumes about the outside world sits in one `assume { ... }` block. `best by`, one `cost` and `cash earns` are required (E105), because a result without them isn't accurate; `0%` has to be written out. The other lines are optional. A strategy without `allocate` is E105 too. A money line outside the block is error E106, with the block to write instead.
 
@@ -155,10 +158,11 @@ Each expression has a value type (number or bool) and a stamp. Writing `A(e)` fo
 | `e1 op e2`, `f(e1, ..., en)` pointwise, `if(c, a, b)` | `max(A(e1), ..., A(en))` |
 | `e[k]`, k a compile-time integer | `A(e)` shifted back k bars |
 | trailing window `sma(e, n)`, `rolling_*`, `relative_strength_index`, `returns`, `crosses_*`... | `A(e)` |
+| `e of "STOCK"` | `A(e)` |
 | centered window (`center = true`) | `A(e)` shifted ahead `(n−1) div 2` bars |
 | expanding (`cumsum`, `expanding_*`, `ffill`, `bars_since`) | `A(e)` |
 | `future(e, k)`, `lead(e, k)` | `A(e)` shifted ahead k bars |
-| full sample (`zscore`, `mean`, `std`, `demean`, `minmax`, `quantile`) | never |
+| full sample (`zscore`, `mean`, `std`, `demean`, `minmax`, `quantile`, `slope`, `two_sided_ema`) | never |
 | back-fill (`bfill`, `interpolate`) | never |
 | cross-section (`rank`, `cs_zscore`, `cs_demean`, `top`, `bottom`) | `max(A(e), membership)` |
 | `resample(e, P, how)` (align end) | `A(e)` |
@@ -204,6 +208,7 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 | `rolling_min` | series, window length; center= | number | causal window | Lowest of the last n bars. |
 | `rolling_max` | series, window length; center= | number | causal window | Highest of the last n bars. |
 | `rolling_zscore` | series, window length; center= | number | causal window | (x - mean) / std over the last n bars. |
+| `rolling_slope` | series, series, window length | number | causal window | How much y moves when x moves by 1, over the last n bars (least squares). |
 | `rolling_rank` | series, window length | number | causal window | Percentile of x within its last n bars, in [0, 1]. |
 | `relative_strength_index` | series, window length | number | causal window | Relative strength index (Wilder). |
 | `returns` | series, window length | number | causal window | x / x[n] - 1. |
@@ -218,6 +223,7 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 | `cummin` | series | number | expanding window | Running minimum. |
 | `expanding_mean` | series | number | expanding window | Mean of all bars up to t. |
 | `expanding_std` | series | number | expanding window | Std. dev. of all bars up to t. |
+| `expanding_slope` | series, series | number | expanding window | How much y moves when x moves by 1, over all bars up to t. |
 | `expanding_zscore` | series | number | expanding window | (x - mean) / std using all bars up to t. |
 | `bars_since` | bool series | number | expanding window | Bars since cond was last true. |
 | `future` | series, bar count | number | reads ahead | x, k bars ahead. |
@@ -228,6 +234,8 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 | `demean` | series | number | full sample | x minus its full-sample mean. |
 | `minmax` | series | number | full sample | Scale x to [0, 1] with the full-sample min and max. |
 | `quantile` | series, constant number | number | full sample | The q-quantile of x over the whole dataset. |
+| `slope` | series, series | number | full sample | How much y moves when x moves by 1, fitted on the whole dataset. |
+| `two_sided_ema` | series, window length | number | full sample | ema run forward and then backward over the whole dataset, so it has no delay. |
 | `bfill` | series | number | back-fill | Fill gaps with the next valid value. |
 | `interpolate` | series | number | back-fill | Linear interpolation between the previous and next valid values. |
 | `rank` | series | number | cross-section | Percentile rank across the universe, in [0, 1]. |
@@ -265,7 +273,7 @@ The claim NICK makes is: if `nk check` accepts a strategy, it is look-ahead free
 
 The proof on paper is in [soundness.md](soundness.md). It is about the rules, so the code is tested as well:
 
-- `tests/test_corpus.py`: 31 leaky and 27 clean strategies. The checker gives the expected verdict on all 58, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
+- `tests/test_corpus.py`: 39 leaky and 33 clean strategies. The checker gives the expected verdict on all 72, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
 - `tests/test_soundness.py`: Hypothesis generates random strategies from the whole language. Whenever the checker accepts one, the oracle perturbs all not-yet-known data and the decisions must not change.
 - `tests/test_engine.py`: every clean strategy is backtested twice, with different data from some moment on. Cash and positions at that moment must be equal.
 - `benchmarks/`: 25 look-ahead mistakes published by other people, and the same trades compared with two other tools.
