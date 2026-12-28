@@ -27,8 +27,8 @@ STATEMENTS = [
     "rule_when_holding",
     "exit_when_leaving_universe",
     "allocate",
+    "assume",
     "cost",
-    "best",
     "add",
     "fill at most",
     "cash earns",
@@ -265,7 +265,7 @@ def grammar() -> dict[str, object]:
                     {"match": r"\b(" + words(TYPES) + r")\b", "name": "storage.type.nick"},
                     {
                         "match": r"\b("
-                        + words([s for s in STATEMENTS if " " not in s])
+                        + words([s for s in STATEMENTS if " " not in s] + ["best"])
                         + r"|on)\b",
                         "name": "keyword.control.statement.nick",
                     },
