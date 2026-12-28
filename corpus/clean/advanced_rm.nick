@@ -1,0 +1,27 @@
+universe test { NIFTY50_PIT }
+
+strategy rm on test {
+    signal move = returns(close,1)
+    signal market = move - cs_demean(move)
+
+     signal together = sma(move * market, 252) - sma(move, 252) * sma(market, 252)
+     signal beta = together/ rolling_std(market, 252)**2
+     signal own = move - beta * market
+
+    signal strength = sma(own[21], 231) / rolling_std(own[21], 231)
+    signal place = rank(strength)
+
+    signal level = cumsum(market)
+    signal calm = level > sma(level, 200)
+
+    entry long when place > 0.8 and calm execute_at price(next_open)
+    exit when place < 0.6 execute_at price(next_open)
+    exit when not calm execute_at price(next_open)
+    exit_when_leaving_universe execute_at price(next_open)
+
+    allocate 10 stocks by inverse_volatility(rolling_std(move, 60))
+    best by strength
+    cost 0.15%
+    cash earns 6%
+
+}
