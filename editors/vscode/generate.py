@@ -7,9 +7,11 @@ import sys
 from pathlib import Path
 
 from nick.avail import ANNOTATION_NAMES
-from nick.builtins import BUILTINS, HOWS, PERIOD_MAX_BARS, STRATEGY_FUNCTIONS, Arg, Builtin, Timing
+from nick.builtins import BUILTINS, HOWS, PERIOD_MAX_BARS, STRATEGY_FUNCTIONS, Timing
 from nick.catalog import DATASETS, MARKET_FIELDS, Environment
 from nick.checker import ALLOWABLE, POSITION_VALUES
+from nick.words import EVENTS as EVENT_HELP
+from nick.words import KEYWORDS, PHRASES as PHRASE_HELP, arg_names, signature
 
 HERE = Path(__file__).resolve().parent
 
@@ -58,36 +60,9 @@ LEAKY = {Timing.LEAD, Timing.FULL_SAMPLE, Timing.BACKFILL}
 STATEMENT_START = r"(?=\}|\b(?:" + "|".join(s.replace(" ", r"\s+") for s in STATEMENTS) + r")\b)"
 NAME = r"[A-Za-z_][A-Za-z0-9_]*"
 
-_ARG_NAMES = {
-    Arg.SERIES: "x",
-    Arg.BOOL_SERIES: "c",
-    Arg.WINDOW: "n",
-    Arg.BARS: "k",
-    Arg.CONST: "c",
-    Arg.PERIOD: "period",
-    Arg.HOW: "how",
-}
-
 
 def words(ws: list[str] | set[str]) -> str:
     return "|".join(sorted(ws, key=lambda w: (-len(w), w)))
-
-
-def arg_names(b: Builtin) -> list[str]:
-    names = [_ARG_NAMES[a] for a in b.args]
-    if names.count("x") > 1:
-        letters = iter("abcdef")
-        names = [next(letters) if n == "x" else n for n in names]
-    if b.name == "clip":
-        names = ["x", "lo", "hi"]
-    if b.name == "quantile":
-        names = ["x", "q"]
-    return names
-
-
-def signature(b: Builtin) -> str:
-    parts = arg_names(b) + [f"{k} = ..." for k, _ in b.optional]
-    return f"{b.name}({', '.join(parts)})"
 
 
 def grammar() -> dict[str, object]:
@@ -422,6 +397,9 @@ def hover_data() -> dict[str, object]:
     }
     return {
         "statements": STATEMENTS,
+        "keywords": KEYWORDS,
+        "phrases": PHRASE_HELP,
+        "events": EVENT_HELP,
         "functions": funcs,
         "fields": fields,
         "datasets": datasets,

@@ -1,14 +1,14 @@
 {
   "name": "nick-lang",
   "displayName": "NICK",
-  "description": "NICK strategy language: colours, outline, hover help and look-ahead errors from nk check.",
-  "version": "0.7.0",
+  "description": "NICK strategy language: colours, live look-ahead errors with fixes, timing hints and a formatter.",
+  "version": "0.8.0",
   "icon": "icons/logo.png",
   "publisher": "samarth",
   "license": "AGPL-3.0-or-later",
   "repository": { "type": "git", "url": "https://github.com/Samarthpande1510/NICK" },
   "engines": { "vscode": "^1.85.0" },
-  "categories": ["Programming Languages", "Linters", "Snippets"],
+  "categories": ["Programming Languages", "Linters", "Formatters", "Snippets"],
   "main": "./src/extension.js",
   "activationEvents": [],
   "contributes": {
@@ -31,12 +31,17 @@
         "nick.command": {
           "type": "string",
           "default": "",
-          "description": "Path to the nk command. Empty means .venv/bin/nk in the workspace, then nk on PATH."
+          "description": "Path to the nk command. Empty means the nk in the workspace's .venv, then nk on PATH."
         },
         "nick.checkOnType": {
           "type": "boolean",
           "default": true,
-          "description": "Run nk check while you type, not only on save."
+          "description": "Check while you type, not only on save."
+        },
+        "nick.timingHints": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show in grey when each signal is known and when each rule trades."
         }
       }
     },
@@ -44,6 +49,12 @@
       { "command": "nick.explain", "title": "NICK: Explain timing of this strategy" }
     ],
     "configurationDefaults": {
+      "[nick]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "samarth.nick-lang",
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
+      },
       "editor.tokenColorCustomizations": {
         "textMateRules": [
           { "scope": "keyword.control.statement.nick", "settings": { "foreground": "#C586C0", "fontStyle": "bold" } },
