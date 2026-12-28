@@ -16,7 +16,7 @@
 If a backtest looks too good, it may be using tomorrow's prices by accident.<br>
 NICK finds that mistake **before the backtest runs**, and shows you the line.
 
-[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Test results](#-does-it-work) · [Guide](docs/guide.md) · [Break it](#-break-it)
+[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Test results](#-does-it-work) · [Docs](https://samarthpande1510.github.io/NICK/) · [Break it](#-break-it)
 
 <img src="docs/assets/demo.gif" alt="nk check finds a look-ahead mistake, and after one word is changed it passes" width="760">
 
@@ -180,9 +180,10 @@ the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus)
 
 | | |
 | --- | --- |
+| [**Docs site**](https://samarthpande1510.github.io/NICK/) | seven short lessons for beginners, and every function and error |
 | [Guide](docs/guide.md) | commands, data, costs and every option |
 | [Language spec](docs/spec.md) | every keyword and built-in, and when each value is known |
-| [Example strategies](corpus) | 23 clean and 30 leaky ones |
+| [Example strategies](corpus) | 26 clean and 30 leaky ones |
 | [Benchmarks](benchmarks/README.md) | how it was tested, and the limits |
 | [Proof](docs/soundness.md) | why an accepted strategy can't look ahead |
 
