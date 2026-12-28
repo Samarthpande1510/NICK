@@ -466,6 +466,27 @@
       "leaky": false,
       "fix": null
     },
+    "average_true_range": {
+      "signature": "average_true_range(high, low, close, n)",
+      "args": [
+        "high",
+        "low",
+        "close",
+        "n"
+      ],
+      "kinds": [
+        "series",
+        "series",
+        "series",
+        "window length"
+      ],
+      "options": [],
+      "result": "number",
+      "timing": "causal window",
+      "doc": "Average true range of high, low and close over the last n bars (Wilder).",
+      "leaky": false,
+      "fix": null
+    },
     "rolling_slope": {
       "signature": "rolling_slope(y, x, n)",
       "args": [

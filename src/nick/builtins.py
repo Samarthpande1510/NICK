@@ -141,6 +141,16 @@ _ALL: list[Builtin] = [
         extra_lookback=1,
     ),
     Builtin(
+        "average_true_range",
+        (S, S, S, W),
+        Ty.NUM,
+        Timing.WINDOW,
+        "Average true range of high, low and close over the last n bars (Wilder).",
+        (),
+        1,
+        extra_lookback=1,
+    ),
+    Builtin(
         "rolling_slope",
         (S, S, W),
         Ty.NUM,

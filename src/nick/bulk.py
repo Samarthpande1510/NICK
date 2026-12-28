@@ -154,6 +154,9 @@ class Bulk:
             return self._ema(self._eval(args[0]), 2.0 / (self.ev._int(args[1]) + 1))
         if fn == "relative_strength_index":
             return self._rsi(self._eval(args[0]), self.ev._int(args[1]))
+        if fn == "average_true_range":
+            h, lo, c = (self._eval(a) for a in args[:3])
+            return self._atr(h, lo, self._back(c, 1), self.ev._int(args[3]))
         if fn == "ffill":
             v = self._eval(args[0])
             day = np.where(np.isnan(v), 0, np.arange(self.T)[:, None])
@@ -279,6 +282,20 @@ class Bulk:
                 gain[gaps[t]] = loss[gaps[t]] = days[gaps[t]] = 0
             r = np.where(loss == 0, 100.0, 100 - 100 / (1 + gain / loss))
             out[t] = np.where(days < n, np.nan, r)
+        return out
+
+    def _atr(self, h: FloatArr, lo: FloatArr, c1: FloatArr, n: int) -> FloatArr:
+        tr = np.maximum(h - lo, np.maximum(np.abs(h - c1), np.abs(lo - c1)))
+        gaps = np.isnan(tr)
+        out = self._full(np.nan)
+        avg, days = np.zeros(self.S), np.zeros(self.S)
+        for t in range(1, self.T):
+            k = np.minimum(days + 1, n)
+            avg = avg + (tr[t] - avg) / k
+            days = k
+            if gaps[t].any():
+                avg[gaps[t]] = days[gaps[t]] = 0
+            out[t] = np.where(days < n, np.nan, avg)
         return out
 
     def _members(self) -> Iterator[tuple[int, FloatArr]]:

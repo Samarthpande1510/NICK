@@ -22,6 +22,7 @@ FORMULAS = [
     "ema(log(close), 4)",
     "ema(close, 4) / close",
     "relative_strength_index(close, 5)",
+    "average_true_range(high, low, close, 5)",
     "rank(momentum(close, 5))",
     "rank(returns(close, 5))",
     "top(close[2], 2)",

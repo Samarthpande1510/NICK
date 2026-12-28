@@ -211,6 +211,7 @@ Execution events: `open` = open of t, `close` = close of t, `next_open` = open o
 | `rolling_slope` | series, series, window length | number | causal window | How much y moves when x moves by 1, over the last n bars (least squares). |
 | `rolling_rank` | series, window length | number | causal window | Percentile of x within its last n bars, in [0, 1]. |
 | `relative_strength_index` | series, window length | number | causal window | Relative strength index (Wilder). |
+| `average_true_range` | series, series, series, window length | number | causal window | Average true range of high, low and close over the last n bars (Wilder). |
 | `returns` | series, window length | number | causal window | x / x[n] - 1. |
 | `log_returns` | series, window length | number | causal window | log(x / x[n]). |
 | `momentum` | series, window length | number | causal window | x - x[n]. |
