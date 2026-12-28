@@ -25,6 +25,8 @@ ALLOWABLE = {
     "adjusted_prices": Code.E006,
 }
 
+MEMBERS_HELP = "add `members(members.csv)` with the columns symbol, start and end"
+
 _INF_SHIFT = 10**6
 
 POSITION_VALUES = {
@@ -294,14 +296,18 @@ class _Checker:
         leaving = [r for r in rules if r.on_leaving]
         for r in leaving[1:]:
             self.err(Code.E104, f"`{A.LEFT_UNIVERSE}` is declared twice", r.span)
-        info = self.env.universes.get(universes[0].name) if universes else None
+        info = self.env.info(universes[0]) if universes else None
         if leaving and info is not None and not info.point_in_time:
             self.diags.add(
                 Diagnostic(
                     Code.W002,
-                    f"`{A.LEFT_UNIVERSE}` never fires: `{info.name}` uses today's members for every date",
+                    f"`{A.LEFT_UNIVERSE}` never fires: `{info.name}` uses "
+                    + ("the same stocks" if universes[0].files else "today's members")
+                    + " for every date",
                     leaving[0].span,
-                    help="use a point-in-time universe such as NIFTY50_PIT",
+                    help=MEMBERS_HELP
+                    if universes[0].files
+                    else "use a point-in-time universe such as NIFTY50_PIT",
                     severity=Severity.WARNING,
                 )
             )
@@ -443,7 +449,9 @@ class _Checker:
         self.data[d.name] = (d, stamp, reason)
 
     def declare_universe(self, u: A.Universe) -> None:
-        info = self.env.universes.get(u.name)
+        info = self.env.info(u)
+        if u.files:
+            self.assumptions.append(self.own_prices(u))
         if info is None:
             self.err(
                 Code.E100,
@@ -460,12 +468,16 @@ class _Checker:
             return
         if Code.E008 in self.allowed:
             self.assumptions.append(
-                f"{u.name} uses today's members for all past dates (survivorship bias)"
+                f"{u.name} has the same stocks on every past date (survivorship bias)"
+                if u.files
+                else f"{u.name} uses today's members for all past dates (survivorship bias)"
             )
             self.diags.add(
                 Diagnostic(
                     Code.W001,
-                    f"{u.name} uses today's members for every past date",
+                    f"{u.name} "
+                    + ("has the same stocks on" if u.files else "uses today's members for")
+                    + " every past date",
                     u.span,
                     notes=(
                         "results will be biased upward by survivorship; this is reported with the results",
@@ -480,19 +492,38 @@ class _Checker:
             return
         self.err(
             Code.E008,
-            f"universe `{u.name}` is today's member list, which is not known in the past",
+            f"`{u.name}` doesn't say which stocks you could have picked on each past date"
+            if u.files
+            else f"universe `{u.name}` is today's member list, which is not known in the past",
             u.span,
             "survivorship bias",
             notes=(
                 (
+                    "if you chose these stocks today, the ones that shrank or closed down are "
+                    "probably missing"
+                )
+                if u.files
+                else (
                     "choosing stocks by whether they are in the index today uses knowledge of "
                     "which companies survived and grew"
                 ),
             ),
-            help="use a point-in-time universe such as NIFTY50_PIT, or write "
-            "`allow survivorship` to accept and report the bias",
+            help=(MEMBERS_HELP if u.files else "use a point-in-time universe such as NIFTY50_PIT")
+            + ", or write `allow survivorship` to accept and report the bias",
         )
         self.membership = (MEMBERSHIP_STAMP, Reason("membership (error reported)", u.span))
+
+    def own_prices(self, u: A.Universe) -> str:
+        if "adjusted_prices" in self.allowed.get(Code.E006, []):
+            return f"{u.name} has prices changed for later splits; assumed not to matter"
+        known = [k for k in ("splits", "dividends") if u.file(k) is not None]
+        missing = [k for k in ("splits", "dividends") if u.file(k) is None]
+        out = f"{u.name} has the prices as they were traded, not changed for later splits"
+        if known and missing:
+            out += f"; no {missing[0]} are listed"
+        elif missing:
+            out += "; no splits or dividends are listed"
+        return out
 
     def const_value(self, e: A.Expr) -> float | bool | None:
         match e:
@@ -1240,6 +1271,27 @@ def missing_lines(s: A.Strategy) -> list[Diagnostic]:
     return out
 
 
+def _own_file_errors(u: A.UniverseDef) -> list[Diagnostic]:
+    out = []
+    kinds: set[str] = set()
+    for f in u.files:
+        if f.kind in kinds:
+            out.append(Diagnostic(Code.E104, f"`{f.kind}` is written twice", f.span))
+        kinds.add(f.kind)
+        if not f.path.strip():
+            out.append(Diagnostic(Code.E106, f"`{f.kind}` needs a file name", f.span))
+    if u.files and "prices" not in kinds:
+        out.append(
+            Diagnostic(
+                Code.E105,
+                f"universe `{u.name}` has no prices",
+                u.span,
+                help="add `prices(my_prices.csv)`",
+            )
+        )
+    return out
+
+
 def check_program(program: A.Program, env: Environment | None = None) -> ProgramResult:
     env = env or Environment()
     diags: list[Diagnostic] = []
@@ -1248,6 +1300,7 @@ def check_program(program: A.Program, env: Environment | None = None) -> Program
         if u.name in seen:
             diags.append(Diagnostic(Code.E104, f"universe `{u.name}` is declared twice", u.span))
         seen[u.name] = u.span
+        diags.extend(_own_file_errors(u))
     used = {s.on for s in program.strategies}
     for u in program.universes:
         if u.name not in used:

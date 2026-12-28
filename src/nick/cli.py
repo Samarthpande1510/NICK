@@ -6,14 +6,20 @@ import argparse
 import json
 import math
 import sys
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from nick import __version__
 from nick import ast as A
 from nick.checker import ProgramResult, check_program
 from nick.diagnostics import Diagnostic
 from nick.parser import ParseError, parse
+
+if TYPE_CHECKING:
+    from nick.data.nifty import Dataset
+    from nick.panel import Panel
 
 DATA = Path("data/nifty50")
 
@@ -155,8 +161,61 @@ def _money(x: float) -> str:
     return f"{x:,.0f}"
 
 
-def cmd_run(args: argparse.Namespace) -> int:
+@dataclass
+class _Source:
+    ds: Dataset
+    panel: Panel
+    where: str
+    when: str = ""
+    notes: list[str] = field(default_factory=list)
+
+
+def _market_source(chosen: str | None) -> _Source:
     from nick.data import nifty
+
+    if chosen is None:
+        data = DATA if (DATA / "prices.parquet").exists() else nifty.SAMPLE
+    else:
+        data = nifty.SAMPLE if chosen == "sample" else Path(chosen)
+    if data.suffix.lower() == ".csv":
+        raise FileNotFoundError(
+            f"`--data` doesn't take a CSV file; name it in the strategy file instead: "
+            f"`universe my_stocks {{ prices({data.name}) }}`"
+        )
+    if not (data / "prices.parquet").exists():
+        raise FileNotFoundError(
+            f"no data at {data}: run `nk data download` first, or try `--data sample`"
+        )
+    ds = nifty.load(data)
+    if "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("dividends") != "as paid":
+        print("warning: old dividends are too small in this download, run `nk data download` again")
+    elif "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("prices_from") != "nse":
+        print("note: prices are Yahoo's, which have mistakes; `nk data nse` takes them from NSE")
+    if ds.meta.get("sample"):
+        return _Source(ds, nifty.to_panel(ds), "NICK's practice prices, all made up")
+    when = f", downloaded {str(ds.meta.get('downloaded_at', '?'))[:10]}"
+    return _Source(ds, nifty.to_panel(ds), str(data), when)
+
+
+def _own_source(u: A.Universe, folder: Path) -> _Source:
+    from nick.data import nifty, own
+
+    def at(kind: str) -> Path | None:
+        name = u.file(kind)
+        return folder / name if name else None
+
+    prices = at("prices")
+    assert prices is not None
+    ds, notes = own.read(own.Files(prices, at("members"), at("splits"), at("dividends")))
+    issues = ds.meta["issues"]
+    notes += [f"check {i}" for i in issues[:5]]
+    if len(issues) > 5:
+        notes.append(f"and {len(issues) - 5} more to check: `nk data check {prices}`")
+    return _Source(ds, nifty.to_panel(ds), str(prices), notes=notes)
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    from nick.data.own import CsvError
     from nick.engine import Backtest
     from nick.evaluator import EvalError
 
@@ -172,22 +231,28 @@ def cmd_run(args: argparse.Namespace) -> int:
         _report(r, src, path)
         print("not run: fix the errors above first")
         return 1
-    if args.data is None:
-        data = DATA if (DATA / "prices.parquet").exists() else nifty.SAMPLE
-    else:
-        data = nifty.SAMPLE if args.data == "sample" else Path(args.data)
-    if not (data / "prices.parquet").exists():
-        print(f"no data at {data}: run `nk data download` first, or try `--data sample`")
-        return 2
-    ds = nifty.load(data)
-    sample = bool(ds.meta.get("sample"))
-    where = "NICK's practice prices, all made up" if sample else str(data)
-    when = "" if sample else f", downloaded {str(ds.meta.get('downloaded_at', '?'))[:10]}"
-    if "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("dividends") != "as paid":
-        print("warning: old dividends are too small in this download, run `nk data download` again")
-    elif "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("prices_from") != "nse":
-        print("note: prices are Yahoo's, which have mistakes; `nk data nse` takes them from NSE")
-    panel = nifty.to_panel(ds)
+    chosen = [x.strategy for x in r.results if args.strategy in (None, x.strategy.name)]
+    if not chosen:
+        print(f"there is no strategy named {args.strategy} in {path}")
+        return 1
+    sources: dict[str, _Source] = {}
+    market: _Source | None = None
+    for s in chosen:
+        uni = s.of_type(A.Universe)[0]
+        if s.on in sources:
+            continue
+        try:
+            if uni.files:
+                sources[s.on] = _own_source(uni, path.parent)
+            else:
+                market = market or _market_source(args.data)
+                sources[s.on] = market
+        except (CsvError, OSError) as e:
+            print(f"not run: {e}")
+            return 2
+    if args.data is not None and market is None:
+        print("note: `--data` isn't used here, because the universe names its own files")
+    sample = market is not None and bool(market.ds.meta.get("sample"))
     start = date.fromisoformat(args.start) if args.start else None
     end = date.fromisoformat(args.end) if args.end else None
     code = 0
@@ -195,11 +260,16 @@ def cmd_run(args: argparse.Namespace) -> int:
         s = res.strategy
         if args.strategy and s.name != args.strategy:
             continue
-        uni = s.of_type(A.Universe)
-        print(f"strategy {s.name} on {s.on} ({uni[0].name if uni else '?'})")
+        source = sources[s.on]
+        panel = source.panel
+        print(f"strategy {s.name} on {s.on} ({s.of_type(A.Universe)[0].name})")
+        stocks = "1 stock" if panel.S == 1 else f"{panel.S} stocks"
         print(
-            f"  data         {where}: {panel.S} stocks, {panel.dates[0]} to {panel.dates[-1]}{when}"
+            f"  data         {source.where}: {stocks}, "
+            f"{panel.dates[0]} to {panel.dates[-1]}{source.when}"
         )
+        for n in source.notes:
+            print(f"  note         {n}")
         try:
             out = Backtest(s, panel, capital=args.capital, start=start, end=end).run()
         except EvalError as e:
@@ -258,13 +328,13 @@ def cmd_run(args: argparse.Namespace) -> int:
             print(f"    short fees     {_money(out.borrow_paid)}")
         for n in out.notes:
             print(f"  note         {n}")
-        known = _membership_known_until(ds)
+        known = _membership_known_until(source.ds)
         if known is not None and out.dates[-1] > known:
             print(
                 f"  note         the membership history only goes up to {known}; after that the index is assumed "
                 "unchanged, so later joins and exits are missing"
             )
-        if sample:
+        if source.ds.meta.get("sample"):
             print("  note         made-up prices, so this says nothing about real markets")
         folder = Path(args.out) / s.name
         _save(out, folder)
@@ -277,7 +347,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 def _membership_known_until(ds: object) -> date | None:
     m = getattr(ds, "membership", None)
-    if m is None or m.is_empty():
+    if m is None or m.is_empty() or getattr(ds, "meta", {}).get("own"):
         return None
     until = getattr(ds, "meta", {}).get("membership_until")
     if until:
@@ -410,17 +480,30 @@ def cmd_data_nse(args: argparse.Namespace) -> int:
 
 
 def cmd_data_check(args: argparse.Namespace) -> int:
-    from nick.data import nifty
+    from nick.data import nifty, own
 
-    ds = nifty.load(Path(args.path))
+    path = Path(args.path)
+    mine = path.suffix.lower() == ".csv" or (path.is_dir() and not (path / "meta.json").exists())
+    if mine:
+        try:
+            ds, notes = own.read(own.Files(path))
+        except (own.CsvError, OSError) as e:
+            print(f"error: {e}")
+            return 2
+        for n in notes:
+            print(f"note: {n}")
+    else:
+        ds = nifty.load(path)
     issues = nifty.validate(ds.prices, ds.actions)
     print(
         f"{ds.prices.height} rows, {ds.prices['symbol'].n_unique()} symbols, "
         f"{ds.prices['date'].min()!s} to {ds.prices['date'].max()!s}"
     )
-    print(
-        f"downloaded {ds.meta.get('downloaded_at')}, point-in-time membership: {ds.point_in_time_membership}"
-    )
+    if not mine:
+        print(
+            f"downloaded {ds.meta.get('downloaded_at')}, "
+            f"point-in-time membership: {ds.point_in_time_membership}"
+        )
     for i in issues[:50]:
         print(f"  {i.symbol} {i.date}: {i.problem}")
     if len(issues) > 50:
@@ -481,7 +564,7 @@ def main(argv: list[str] | None = None) -> int:
     dn.add_argument("path", nargs="?", default=str(DATA))
     dn.add_argument("--cache", default="data/nse_cache", help="where to keep the daily files")
     dn.set_defaults(fn=cmd_data_nse)
-    dc = dsub.add_parser("check", help="validate a downloaded dataset")
+    dc = dsub.add_parser("check", help="look for odd prices in a download or in your own CSV")
     dc.add_argument("path", nargs="?", default=str(DATA))
     dc.set_defaults(fn=cmd_data_check)
 

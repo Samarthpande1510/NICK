@@ -59,6 +59,8 @@ nk data check
 
 To add newer days later, run the first two again.
 
+`nk data check price.csv` looks for odd prices in [your own file](../../language/universe/#your-own-prices).
+
 ## `nk --version`
 
 Shows which version you have.

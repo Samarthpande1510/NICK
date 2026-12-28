@@ -144,7 +144,14 @@ class _ToAst(Transformer[Token, A.Program]):
             return A.Cond(args[0], args[1], args[2], span)
         return A.Call(fn, tuple(args), tuple(kwargs), span)
 
-    def universe_def(self, meta: Any, c: list[Token]) -> A.UniverseDef:
+    def own_file(self, meta: Any, c: list[Token]) -> A.OwnFile:
+        return A.OwnFile(str(c[0]), str(c[1]).strip('"'), _span_meta(meta))
+
+    def universe_def(self, meta: Any, c: list[Any]) -> A.UniverseDef:
+        own = tuple(x for x in c[1:] if isinstance(x, A.OwnFile))
+        if own:
+            main = next((f for f in own if f.kind == "prices"), own[0])
+            return A.UniverseDef(str(c[0]), main.path, _span_meta(meta), main.span, own)
         return A.UniverseDef(str(c[0]), str(c[1]), _span_meta(meta), _span_tok(c[1]))
 
     def constant(self, meta: Any, c: list[Any]) -> A.Param:
@@ -282,7 +289,11 @@ class _ToAst(Transformer[Token, A.Program]):
                 u = bases.get(s.on)
                 if u is not None:
                     s = A.Strategy(
-                        s.name, (A.Universe(u.base, u.base_span), *s.decls), s.span, s.on, s.on_span
+                        s.name,
+                        (A.Universe(u.base, u.base_span, u.files), *s.decls),
+                        s.span,
+                        s.on,
+                        s.on_span,
                     )
                 strats.append(s)
         return A.Program(unis, tuple(strats))
@@ -314,6 +325,8 @@ class _BadAnnotation(Exception):
 
 
 _READABLE = {
+    "OWN_FILE": "`prices(my_file.csv)`",
+    "FILE_NAME": "a file name",
     "NAME": "a name",
     "NUMBER": "a number",
     "INT": "a whole number",
@@ -379,6 +392,23 @@ def _expected(e: UnexpectedInput) -> str:
     return "expected " + ", ".join(words)
 
 
+def _own_file_help(e: UnexpectedToken) -> str | None:
+    """Hints for `universe name { prices(my.csv), members(who.csv) }`."""
+    want = set(e.expected or ())
+    before = e.token_history[-1] if e.token_history else None
+    if before is None:
+        return None
+    if before.type == "OWN_FILE":
+        return f"put the file name in brackets: `{before}(my_file.csv)`"
+    if before.type == "FILE_NAME" and want == {"RPAR"}:
+        return "a file name with a space or a bracket goes in double quotes"
+    if e.token.type == "LPAR" and want == {"RBRACE"}:
+        return "for your own files write `prices(my_file.csv)`"
+    if e.token.type == "OWN_FILE" and "COMMA" in want:
+        return "put a comma between the files"
+    return None
+
+
 def parse_one(source: str) -> A.Strategy:
     return parse(source).strategy()
 
@@ -411,6 +441,14 @@ def parse(source: str) -> A.Program:
                     help=f"write `execute_at price({tok})`",
                 )
             ) from None
+        elif help_ := _own_file_help(e):
+            raise ParseError(
+                Diagnostic(Code.E106, f"unexpected `{tok}`", _span_tok(tok), "here", help=help_)
+            ) from None
+        elif tok.type == "FILE_NAME":
+            span = _span_tok(tok)
+            span = A.Span(span.line, span.col, span.line, span.col + 1)
+            msg = f"unexpected character `{str(tok)[0]}`"
         elif str(tok) == "best":
             raise ParseError(
                 Diagnostic(

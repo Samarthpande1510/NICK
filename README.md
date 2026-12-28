@@ -162,6 +162,22 @@ because we aren't allowed to share them.
 </details>
 
 <details>
+<summary><b>📂 Backtest it on your own prices</b></summary>
+
+<br>
+
+Any daily prices work, such as small companies, US stocks or crypto. Name the files in the universe block:
+
+```
+universe mine { prices(price.csv), members(member.csv) }
+```
+
+`price.csv` needs the columns `date, symbol, open, high, low, close, volume`. `member.csv` says when each stock was in your
+list, with `symbol, start, end`. [All the details](docs/guide.md#your-own-prices)
+
+</details>
+
+<details>
 <summary><b>🎨 Get the VS Code extension</b></summary>
 
 <br>
@@ -204,7 +220,7 @@ the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus)
 | [**Docs site**](https://samarthpande1510.github.io/NICK/) | seven short lessons for beginners, and every function and error |
 | [Guide](docs/guide.md) | commands, data, costs and every option |
 | [Language spec](docs/spec.md) | every keyword and built-in, and when each value is known |
-| [Example strategies](corpus) | 26 clean and 30 leaky ones |
+| [Example strategies](corpus) | 27 clean and 31 leaky ones |
 | [Benchmarks](benchmarks/README.md) | how it was tested, and the limits |
 | [Proof](docs/soundness.md) | why an accepted strategy can't look ahead |
 
@@ -215,7 +231,8 @@ the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus)
 - [x] How much look-ahead changes results on real data
 - [x] On [PyPI](https://pypi.org/project/Nick/)
 - [ ] VS Code Marketplace
-- [ ] More markets
+- [x] Your own prices from CSV files, for any market
+- [ ] More markets built in
 
 ## 🤝 Contributing
 

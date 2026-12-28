@@ -41,7 +41,7 @@ class Evaluator:
         self.data = {d.name: d for d in strategy.of_type(A.Data)}
         uni = strategy.of_type(A.Universe)
         self.universe = uni[0].name if uni else "NIFTY50_PIT"
-        info = self.env.universes.get(self.universe)
+        info = self.env.info(uni[0]) if uni else self.env.universes.get(self.universe)
         self.pit_universe = bool(info and info.point_in_time)
         self._cache: dict[tuple[int, int, int], Vec] = {}
         self._busy: set[tuple[int, int, int]] = set()

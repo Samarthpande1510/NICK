@@ -146,3 +146,9 @@ test("snippets use the current syntax", () => {
   const all = JSON.stringify(require("../snippets/nick.json"));
   assert.ok(!/execute_at (?!price\()/.test(all));
 });
+
+test("a universe with your own files", () => {
+  const src = "universe mine { prices(data/small.csv), members(signal.csv) }\nstrategy a on mine {\n}\n";
+  assert.deepStrictEqual(lib.statements(src).map((s) => s.keyword), ["universe", "strategy"]);
+  assert.match(lib.hover("members", src), /first day it is out/);
+});

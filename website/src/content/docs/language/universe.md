@@ -20,7 +20,7 @@ strategy trend on nifty {
 }
 ```
 
-## The two you can use
+## The two that come with NICK
 
 | Name | Which stocks | Use it? |
 | --- | --- | --- |
@@ -49,4 +49,45 @@ exit_when_leaving_universe execute_at price(next_open)
 
 ## If you write several
 
-You may declare several universes and use them for different strategies. For now they’ll all be the NIFTY 50. More markets are planned.
+You may declare several universes and use them for different strategies, such as the NIFTY 50 for one and your own stocks for another.
+
+## Your own prices
+
+You can use any daily prices you have in a CSV file, such as small companies, US stocks or crypto. A CSV is a plain table that Excel and Google Sheets can save. Put it next to your `.nick` file and name it here:
+
+```nick
+universe mine { prices(price.csv), members(member.csv) }
+```
+
+A file name with a space goes in double quotes: `prices("my prices.csv")`.
+
+**`price.csv`** has one row per stock per day:
+
+```text
+date,symbol,open,high,low,close,volume
+2024-01-01,ACME,100,104,99,103,25000
+2024-01-02,ACME,103,105,101,102,18000
+```
+
+**`member.csv`** says when each stock was on your list. `end` is the first day it was off the list. Leave it empty if the stock is still on it.
+
+```text
+symbol,start,end
+ACME,2020-01-01,
+OLDCO,2020-01-01,2022-06-15
+```
+
+If you leave out `members`, you get [E008](../../errors/e008/), because NICK can’t know which failed companies are missing from your file. You can accept that with [`allow survivorship`](../allow/).
+
+Two more files are optional:
+
+| File | Columns | Example |
+| --- | --- | --- |
+| `splits(split.csv)` | `date, symbol, ratio` | `2` means one share became two |
+| `dividends(dividend.csv)` | `date, symbol, amount` | money paid per share |
+
+:::caution[Use the prices people really paid]
+Many websites change old prices after a split. Those prices contain news from the future. Look for a setting like “unadjusted”. NICK can’t always tell, so it writes in the result what it assumed.
+:::
+
+To look for mistakes in a file, type `nk data check price.csv`.

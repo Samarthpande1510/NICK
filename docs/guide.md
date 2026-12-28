@@ -52,7 +52,7 @@ error[NICK-E001]: enter long rule uses a value that is not known until close of 
 | back-filling gaps | `bfill(volume)`, `interpolate(close)` | E010 |
 | start-labelled resampling | `resample(close, "W", "last", align = "start")` | E011 |
 
-It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](../corpus) for 30 leaky and 26 clean strategies, and [`docs/spec.md`](spec.md) for the full language.
+It stays precise where a blunter checker would not: `future(close, 1)[1]` is today's close and is accepted, `future(open, 1)` is fine for a trade at the next close, and a centered window lagged by half its width is accepted. See [`corpus/`](../corpus) for 31 leaky and 27 clean strategies, and [`docs/spec.md`](spec.md) for the full language.
 
 ## Install
 
@@ -82,6 +82,7 @@ nk explain corpus/clean/c16_breakout.nick
 nk data download --start 2010-01-01      # NIFTY 50 daily, into data/nifty50
 nk data nse                              # then take every price from NSE's own daily files
 nk data check
+nk data check small.csv                  # look for mistakes in your own prices
 ```
 
 `nk data download` uses the NIFTY 50 membership history in `src/nick/data/nifty50_membership.csv`, so each past date
@@ -107,6 +108,36 @@ next price; a buy with no price is dropped. The notes in the report count both. 
 until an exit rule fires, or sold at once with `exit_when_leaving_universe execute_at price(next_open)`. If an entry and an exit
 fire for the same stock on the same day, the run lists every such day as an error unless `on conflict exit` or
 `on conflict entry` says which wins.
+
+### Your own prices
+
+Name your CSV files in the universe block. This works for any daily market: small companies, US stocks, crypto.
+
+```
+universe small_companies {
+    prices(small.csv),
+    members(members.csv),
+    splits(splits.csv),
+    dividends(dividends.csv)
+}
+```
+
+| File | Columns | |
+| --- | --- | --- |
+| `prices` | `date, symbol, open, high, low, close, volume` | One row per stock per day. Without a `symbol` column the file is one stock, named after the file. A folder works too, with one file per stock. |
+| `members` | `symbol, start, end` | When each stock was in your universe. `end` is the first day it is out, or empty if it still is in. |
+| `splits` | `date, symbol, ratio` | `2` means one share became two. |
+| `dividends` | `date, symbol, amount` | Money per share. |
+
+Only `prices` is needed, but without `members` you have to write `allow survivorship`. Columns can be in any order, extra
+ones are ignored, and common names like `Ticker` or `Vol` work. NICK stops with the line number when it can't read a
+date or a number, when a date could be day first or month first, and when a stock has two rows for one day.
+
+Use prices as they were really traded. Many sites change old prices for later splits, and `Adj Close` always is. NICK never
+reads `Adj Close`, and it refuses a splits file when the prices don't move on the day of the split. If you have no splits
+file it can't tell, so the result says what it assumed. A market with prices on weekends counts 365 days in a year instead of 252.
+
+### Costs and other assumptions
 
 The `assume` block holds what the backtest assumes about the outside world. `cost` and `cash earns` are required, and so is
 `best by` on the `allocate` line; write `0%` if you want none. The rest is optional:

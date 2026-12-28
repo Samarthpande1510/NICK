@@ -1,0 +1,13 @@
+# expect: E008
+# The file has only the companies that are still around today.
+universe small_companies { prices(small.csv) }
+
+strategy own_files_no_members on small_companies {
+    entry long when close > sma(close, 50) execute_at price(next_open)
+    allocate 5 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.3%
+        cash earns 6%
+    }
+}

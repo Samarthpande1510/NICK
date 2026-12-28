@@ -14,7 +14,6 @@ from nick.catalog import Environment
 from nick.evaluator import Evaluator
 from nick.panel import BoolArr, Ending, FloatArr, Panel
 
-TRADING_DAYS = 252
 VOLUME_DAYS = 20
 QUIET_DAYS = 60
 
@@ -61,6 +60,7 @@ class Result:
     costs_paid: float = 0.0
     interest: float = 0.0
     borrow_paid: float = 0.0
+    days_a_year: int = 252
 
     @property
     def ok(self) -> bool:
@@ -71,11 +71,13 @@ class Result:
         if len(eq) < 2 or eq[0] <= 0:
             return {}
         rets = eq[1:] / eq[:-1] - 1
-        years = len(rets) / TRADING_DAYS
+        years = len(rets) / self.days_a_year
         total = eq[-1] / eq[0] - 1
         cagr = (eq[-1] / eq[0]) ** (1 / years) - 1 if years > 0 and eq[-1] > 0 else math.nan
-        vol = float(np.std(rets, ddof=1) * math.sqrt(TRADING_DAYS)) if len(rets) > 1 else math.nan
-        mean = float(np.mean(rets) * TRADING_DAYS)
+        vol = (
+            float(np.std(rets, ddof=1) * math.sqrt(self.days_a_year)) if len(rets) > 1 else math.nan
+        )
+        mean = float(np.mean(rets) * self.days_a_year)
         peak = np.maximum.accumulate(eq)
         drawdown = float(np.min(eq / peak - 1))
         closed = [t for t in self.trades if t.pnl is not None]
@@ -580,6 +582,7 @@ class Backtest:
             self.costs_paid,
             self.interest,
             self.borrow_paid,
+            self.p.days_a_year,
         )
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import enum
 from dataclasses import dataclass, field
 
+from nick import ast as A
 from nick.avail import NEVER, Avail, Phase
 
 
@@ -135,3 +136,8 @@ class Environment:
             ),
         }
     )
+
+    def info(self, u: A.Universe) -> UniverseInfo | None:
+        if u.files:
+            return UniverseInfo(u.name, u.file("members") is not None, "Your own files.")
+        return self.universes.get(u.name)

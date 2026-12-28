@@ -35,6 +35,19 @@ strategy a on banks { ... }
 strategy b on large_caps { ... }
 ```
 
+A universe can also be your own CSV files. Paths start from the folder of the `.nick` file, and a name with a space goes in double quotes:
+
+```
+universe small_companies {
+    prices(small.csv),
+    members(members.csv),
+    splits(splits.csv),
+    dividends(dividends.csv)
+}
+```
+
+Only `prices` is required (E105), and each may appear once (E104). With `members` the universe is point-in-time. Without it every stock in the file counts as a member on every date, which is survivorship bias: E008, unless the strategy says `allow survivorship`. The checker doesn't open the files; `nk run` does. It can't see whether prices were changed for later splits, so the result states the assumption that they weren't. Say `allow adjusted_prices` if they were.
+
 Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast = 20`, `float threshold = 1.5`, `bool use_filter = true`. An `int` must hold a whole number. Each strategy is checked on its own. `nk check sma_cross.nick` accepts the example. `nk explain sma_cross.nick` prints when each signal is known and when each rule trades.
 
 ## 2. Lexical structure
@@ -43,13 +56,14 @@ Inside a strategy, `int`, `float` and `bool` declare named constants: `int fast 
 - Whitespace, including newlines, is not significant. Every statement starts with a keyword, so a long expression may span several lines.
 - A file holds `universe` blocks and `strategy` blocks, in any number. Each strategy names the universe it trades with `on`; a strategy without a declared universe does not compile.
 - Names: `[A-Za-z_][A-Za-z0-9_]*`, excluding the reserved words `strategy universe on int float bool allow data signal entry exit when execute_at rule_when_holding exit_when_leaving_universe allocate stocks by equally cost and or not true false known_at long short`.
-- Numbers: `20`, `0.5`, `1e-3`. Strings: `"W"` (used only for options).
+- Numbers: `20`, `0.5`, `1e-3`. Strings: `"W"` (used only for options and file names).
 
 ## 3. Grammar
 
 ```
 file      := (universe | strategy)*
-universe  := "universe" NAME "{" NAME "}"
+universe  := "universe" NAME "{" (NAME | own_file ("," own_file)* [","]) "}"
+own_file  := ("prices" | "members" | "splits" | "dividends") "(" (FILE_NAME | STRING) ")"
 strategy  := "strategy" NAME "on" NAME "{" decl* "}"
 decl      := constant | allow | data | signal | rule | leaving | holding | allocate | assume | conflict | add
 conflict  := "on" "conflict" ("exit" | "entry")
@@ -251,7 +265,7 @@ The claim NICK makes is: if `nk check` accepts a strategy, it is look-ahead free
 
 The proof on paper is in [soundness.md](soundness.md). It is about the rules, so the code is tested as well:
 
-- `tests/test_corpus.py`: 30 leaky and 26 clean strategies. The checker gives the expected verdict on all 56, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
+- `tests/test_corpus.py`: 31 leaky and 27 clean strategies. The checker gives the expected verdict on all 58, and the dynamic oracle witnesses a leak in every leaky strategy whose error is a real information leak.
 - `tests/test_soundness.py`: Hypothesis generates random strategies from the whole language. Whenever the checker accepts one, the oracle perturbs all not-yet-known data and the decisions must not change.
 - `tests/test_engine.py`: every clean strategy is backtested twice, with different data from some moment on. Cash and positions at that moment must be equal.
 - `benchmarks/`: 25 look-ahead mistakes published by other people, and the same trades compared with two other tools.

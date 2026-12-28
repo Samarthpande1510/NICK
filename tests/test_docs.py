@@ -45,7 +45,8 @@ def whole_file(code: str) -> str:
     if "strategy " not in code:
         rule = "entry long when close > 1 execute_at price(next_open)\n"
         rest = "allocate 10 stocks equally best by volume assume { cost 0.1% cash earns 6% }"
-        code += "strategy s on nifty {\n" + rule + rest + "}\n"
+        name = re.findall(r"^universe (\w+)", code, re.MULTILINE)[0]
+        code += f"strategy s on {name} {{\n" + rule + rest + "}\n"
     return code
 
 

@@ -130,9 +130,20 @@ class Data:
 
 
 @dataclass(frozen=True, slots=True)
+class OwnFile:
+    kind: str
+    path: str
+    span: Span = field(default=NOSPAN, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
 class Universe:
     name: str
     span: Span = field(default=NOSPAN, compare=False)
+    files: tuple[OwnFile, ...] = ()
+
+    def file(self, kind: str) -> str | None:
+        return next((f.path for f in self.files if f.kind == kind), None)
 
 
 LEFT_UNIVERSE = "exit_when_leaving_universe"
@@ -266,6 +277,7 @@ class UniverseDef:
     base: str
     span: Span = field(default=NOSPAN, compare=False)
     base_span: Span = field(default=NOSPAN, compare=False)
+    files: tuple[OwnFile, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
