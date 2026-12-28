@@ -234,6 +234,78 @@ averages crossing, 10, 50, 200 and 500 stocks over 1, 5 and 15 years.
 
 **Pass:** none, this is a measurement. "NICK is better" may only be said of a part where these numbers show it.
 
+## Test 9: planted mistakes, and which rules of the checker matter
+
+Written on 28 December 2026 and committed before any of it was run. Already known: the results of tests 1, 6 and 8. This is
+mutation testing: take strategies without a mistake, plant one mistake at a time, and see what is caught. It answers two
+questions that test 1 can't, because its 25 mistakes were kept only if NICK could write them.
+
+**The strategies.** Every clean strategy in `corpus/clean` without an `allow` line or its own files, the 25 fixed versions of
+test 1, and the 9 strategies of test 3. A strategy that the oracle finds a leak in, or that NICK rejects, is reported.
+
+**The mistakes.** Each kind is planted at every place where it fits, one place at a time:
+
+1. an order fills one moment earlier (next close, next open, close, open)
+2. an order fills one day earlier
+3. a lag is dropped: `x[k]` becomes `x`
+4. a lag has the wrong sign: `x[k]` becomes `x[-k]`
+5. a price is read one day ahead: `close` becomes `close[-1]`
+6. a window is centered
+7. a trailing average, deviation or z-score becomes the one over the whole history
+8. a gap in a price is filled from later values
+9. a week or month is labelled at its start
+10. today's index members are used for every date
+11. `close` becomes `adj_close`
+12. a published figure is dated by the end of its period
+
+The same program made twice is counted once. A planted change is not always a mistake (`high[1]` read one day later may still be
+in the past), so the oracle decides: a program **leaks** if it finds a leak on every day of two random panels of 90 days, one
+with weekend sessions, with 4 tries each. Otherwise it counts as "no leak found", which is not proof that there is none.
+
+**What is compared**, on the same programs:
+
+- NICK's checker.
+- Running again on shorter data, as in test 2: old answers are compared with those from data that stops earlier.
+- A word search: refuse a program with a negative lag, `future`, `lead`, a centered window, a whole-history function, a
+  back-fill or `align = "start"`. It stands for a linter that knows every suspicious word but not when data is known.
+
+**Taking rules away.** The checker is run again with one rule missing at a time. The rule is taken away by showing the checker
+the harmless twin of what it covers: (a) "strictly before" becomes "at or before", (b) reading ahead, (c) centered windows, (d) whole-history
+functions, (e) back-fills, (f) periods labelled at the start, (g) today's members, (h) revised data and adjusted prices, (i) the
+publication date. Two coarser clocks are tried too: whole days with no open or close, once with "before" and once with "at or
+before"; and a checker that also refuses every look forward even if a later lag cancels it. They run on the planted programs, the clean ones and 4,000 new
+random strategies from the generator of test 1 (seeds not used before).
+
+**What is measured.** Leaking programs caught, and programs refused although no leak was found, with 95% Wilson ranges.
+
+**Pass:** NICK accepts no program that leaks. Everything else is a measurement. Every leaking program that NICK accepts would be listed.
+
+## Test 10: when exactly does the advantage disappear?
+
+Written on 28 December 2026 and committed before any of it was run. Known: the results of test 5, so also that filling at the same open
+changes a lot. Same data (the `_dates` files), settings and 8 strategies as part B of test 5.
+
+**The ladder.** Only the moment of the fill changes: the open of the day whose close decides, that same close, the next open, the
+next close, and so on to the open and close five days after the decision. The first two are look-ahead. All others are honest, only later.
+We report the return per year at each step.
+
+**Expected:** a jump between the last look-ahead step and the first honest one, or between the two look-ahead steps, that is larger
+than every step between two honest ones. We count in how many of the 8 strategies the largest single step touches a look-ahead fill.
+
+**Why the direction differs.** Test 5 explained it in words: the mistake credits the strategy with the price move of the day that gave the
+signal. Here it is measured. From the trades of the honest version: the average move from the open of the signal day to the next open, for
+entries minus for exits, with the sign turned for shorts. If the explanation is right, its sign is the sign of the change in test 5. We count
+in how many of the 8 it is.
+
+**Pass:** none, this is a measurement.
+
+## Test 11: are the results of test 5 just luck?
+
+Written on 28 December 2026 and committed before any of it was run. Test 5 gave a range for each of 31 strategies, with no correction for
+making 31 comparisons. Here each one gets a p-value: the same paired block resampling with 10,000 resamples, centered on zero,
+two-sided, for the difference in mean daily log return. Holm's method corrects for 31 comparisons. Blocks are 20 days, and 5 and 60 as a check.
+The number that stay clear at 5% after the correction is reported next to the number in test 5, whichever is larger.
+
 ## Limits we already know
 
 - The same person chose the examples and wrote the NICK versions. A second reader should check the labels before the
@@ -313,3 +385,4 @@ averages crossing, 10, 50, 200 and 500 stocks over 1, 5 and 15 years.
   and the new engine, and every trade and every day's value was identical. Test 3 was run again too, with no difference.
 - **28 December 2026, test 8, speed.** The plan times one strategy. Because the engine was changed while looking at
   that strategy, all 8 strategies of part C were timed as well, on 200 stocks over 15 years (median of 5).
+- **28 December 2026.** Tests 9, 10 and 11 added, before writing or running any of them.
