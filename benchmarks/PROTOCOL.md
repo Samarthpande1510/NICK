@@ -162,6 +162,34 @@ NICK and gets the same results. This is a test on examples that we didn't choose
 change every week, so the results only hold for these commits. Before the paper is sent anywhere, their authors should be
 asked to check their column.
 
+## Test 8: NICK against weir, head to head
+
+Written on 28 December 2026 and committed before any of it was run. Known already: the results of test 6, both languages'
+documentation, and NICK's own speed in test 4. The aim is to find where each tool is better. Whatever comes out is reported, also
+where NICK loses. weir is the same commit as in test 6, with its Rust engine. NICK is the commit that this plan is in.
+
+**A. When a trade may happen.** 6 kinds of data (today's open, high, low, close and volume, and yesterday's close), 4 moments to
+trade (today's open, today's close, the next open, the next close), entry and exit: 48 combinations. The right answer follows from
+the calendar: a trade is fine when its data is known strictly before it. For each tool we count the honest ones that can be written and
+are accepted without a warning, the honest ones that can't, and the cheating ones that are accepted, warned about, refused or impossible to
+write. NICK was designed around these moments, so this part suits it, and the write-up must say so.
+
+**B. Random rules.** 5,000 random rules from a new generator, fixed seed 2028, made only from things both languages have: prices,
+volume, shifts back and forward, arithmetic, comparisons, and/or/not, trailing and centred windows, running and whole-history statistics,
+and back-fill. All trade at the next open. In weir every input is declared as a plain ratio, so its checks on units, which NICK doesn't have, can't
+count against it. The truth comes from a third program that uses neither tool: it computes the rule in numpy, changes everything after
+a day, and sees whether that day's answer changes. For each tool: leaking rules that it accepts, and rules it refuses although
+no leak was found. Finding no leak is not proof that there is none, so the second number is an upper limit. An error that is not about look-ahead is counted apart.
+
+**C. The same trades.** The 8 strategies of test 3 that trade at the next open, with room for all 10 stocks, so that
+choosing stocks can't matter. We compare stock, side, days and prices. Share counts are not compared, because weir gives each stock
+its own money. The three that need something else in weir are written with its own features.
+
+**D. Speed.** One core, median of 7 runs, prices already in memory. Checking: 10, 100 and 1,000 signals that build on each other. Backtesting: two
+averages crossing, 10, 50, 200 and 500 stocks over 1, 5 and 15 years.
+
+**Pass:** none, this is a measurement. "NICK is better" may only be said of a part where these numbers show it.
+
 ## Limits we already know
 
 - The same person chose the examples and wrote the NICK versions. A second reader should check the labels before the
@@ -215,3 +243,4 @@ asked to check their column.
   "lookahead" in it, so the script took the reply for a look-ahead error, and one gave an unrelated warning about weights.
 - **28 December 2026, test 6.** Two checks were added that were not planned: every fixed version is run again with all later prices
   changed, and the 4 mistakes in the data are given to weir without saying what the data is.
+- **28 December 2026.** Test 8 added, before running any of it. (Test 7 is the check against an NSE index.)
