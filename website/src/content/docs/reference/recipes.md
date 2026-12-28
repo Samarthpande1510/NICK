@@ -37,6 +37,36 @@ strategy trend on nifty {
 }
 ```
 
+## A stop-loss that fits each stock
+
+A 10% fall is a lot for a calm stock and an ordinary week for a jumpy one. This one sells after a fall of two normal days’ moves, measured with [`average_true_range`](../../functions/swings/#average_true_range-how-far-it-moves-in-a-day).
+
+```nick title="atr_stop.nick"
+universe nifty { NIFTY50_PIT }
+
+strategy atr_stop on nifty {
+    signal trend = sma(close, 50)
+    signal atr   = average_true_range(high, low, close, 14)
+
+    entry long when crosses_above(close, trend) execute_at price(next_open)
+    exit when crosses_below(close, trend) execute_at price(next_open)
+
+    rule_when_holding {
+        exit when close < entry_price - 2 * atr execute_at price(next_open)
+    }
+
+    on conflict exit
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
+}
+```
+
+If you paid ₹500 and the ATR is ₹10, it sells the morning after a close below ₹480.
+
 ## Breakout
 
 Buy a stock that closes above its highest price of the last 50 days. Sell when it closes below its lowest price of the last 20.

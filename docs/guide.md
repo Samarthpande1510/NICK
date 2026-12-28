@@ -83,6 +83,7 @@ Strategy files use the `.nick` extension.
 ```
 nk check corpus/clean/c01_sma_cross.nick
 nk run corpus/clean/c01_sma_cross.nick    # backtest on data/nifty50; --start, --end, --capital, --data
+nk run corpus/clean/c01_sma_cross.nick --format json   # the same results for a program to read
 nk explain corpus/clean/c16_breakout.nick
 nk fmt my_strategy.nick                   # tidy the layout; --check only looks
 nk lsp                                    # language server, started by your editor
@@ -115,6 +116,10 @@ next price; a buy with no price is dropped. The notes in the report count both. 
 until an exit rule fires, or sold at once with `exit_when_leaving_universe execute_at price(next_open)`. If an entry and an exit
 fire for the same stock on the same day, the run lists every such day as an error unless `on conflict exit` or
 `on conflict entry` says which wins.
+
+`--format json` prints the same results as JSON: the period, the numbers in `results` (percentages as decimals, `null` for
+a number that doesn't exist), the `assumptions` and the `notes`. A file that doesn't pass the check gives `"ok": false` with its errors in
+`diagnostics`, and the command ends with 1. It saves the same two CSV files.
 
 ### Your own prices
 

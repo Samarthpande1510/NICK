@@ -110,6 +110,11 @@ TOGETHER = [
     ("expanding_slope", 'expanding_slope(close, close of "BANK")'),
     ("rolling_slope, 3 days", 'rolling_slope(close, close of "BANK", 3)'),
 ]
+ATR = {
+    "high": [101, 103, 106, 112, 109],
+    "low": [99, 100, 101, 107, 102],
+    "close": [100, 102, 105, 110, 103],
+}
 FALL = [100, 99, 98, 97, 96, 95, 99, 104]
 
 WEEK = [100, 102, 109, 104, 108, 106, 107, 103, 111, 105]
@@ -197,6 +202,13 @@ def examples() -> dict[str, object]:
         for f in ("two_sided_ema(close, 5)", "ema(close, 5)")
     ]
     out["two_sided_ema"] = some_days(rows, [5, 6, 7, 8])
+    p = panel(days[:5], {k: [[x] for x in v] for k, v in ATR.items()})
+    rows = [(k, [show(x) for x in v], False) for k, v in ATR.items()]
+    rows += [
+        (name, [r[0] for r in work_out(f"average_true_range(high, low, close, {n})", p)], True)
+        for name, n in (("true range", 1), ("ATR, n = 3", 3))
+    ]
+    out["average_true_range"] = some_days(rows, [1, 2, 3, 4, 5])
     days = [monday + timedelta(days=d) for d in (0, 1, 2, 3, 4, 7, 8, 9, 10, 11)]
     p = panel(days, {"close": [[x] for x in WEEK]})
     formulas = ['resample(close, "W", "last")', 'resample(close, "W", "max")']

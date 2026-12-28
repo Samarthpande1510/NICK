@@ -104,7 +104,7 @@ assume {
 | | |
 | --- | --- |
 | [Averages](../../functions/averages/) | `sma(x, n)` `ema(x, n)` `wma(x, n)` |
-| [Highs, lows, swings](../../functions/swings/) | `rolling_max(x, n)` `rolling_min(x, n)` `rolling_std(x, n)` `rolling_sum(x, n)` `rolling_zscore(x, n)` `rolling_rank(x, n)` |
+| [Highs, lows, swings](../../functions/swings/) | `rolling_max(x, n)` `rolling_min(x, n)` `rolling_std(x, n)` `rolling_sum(x, n)` `rolling_zscore(x, n)` `rolling_rank(x, n)` `average_true_range(high, low, close, n)` |
 | [How much it moved](../../functions/moves/) | `returns(x, n)` `momentum(x, n)` `log_returns(x, n)` `relative_strength_index(x, n)` |
 | [Crossings, streaks](../../functions/crossings/) | `crosses_above(a, b)` `crosses_below(a, b)` `climbing(x, n)` `dropping(x, n)` `bars_since(condition)` |
 | [Compare stocks](../../functions/compare/) | `rank(x)` `top(x, k)` `bottom(x, k)` `cs_zscore(x)` `cs_demean(x)` |
@@ -120,4 +120,5 @@ assume {
 nk check file.nick      # does it look ahead?
 nk explain file.nick    # when is everything known?
 nk run file.nick        # backtest it
+nk run file.nick --format json   # the results for your own program
 ```

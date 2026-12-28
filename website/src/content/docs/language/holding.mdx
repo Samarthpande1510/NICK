@@ -29,6 +29,8 @@ rule_when_holding {
 
 This sells a stock when you’re down 10%, or up 25%, or after 60 trading days, whichever comes first. The names for these are a **stop-loss**, a **profit target** and a **time limit**.
 
+A fixed 10% is tight for a jumpy stock and loose for a calm one. For a stop-loss that fits each stock, use [`average_true_range`](../../functions/swings/#average_true_range-how-far-it-moves-in-a-day).
+
 The block is there to keep your file tidy. The same rules also work outside it.
 
 ## Say which ones you use

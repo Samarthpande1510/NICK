@@ -32,7 +32,7 @@ signal jumpiness = rolling_std(returns(close, 1), 20)
 allocate 10 stocks by inverse_volatility(jumpiness) best by returns(close, 60)
 ```
 
-`inverse_volatility(x)` is 1 ÷ x, so a stock that’s half as jumpy gets twice the money.
+`inverse_volatility(x)` is 1 ÷ x, so a stock that’s half as jumpy gets twice the money. You can also measure jumpiness with `average_true_range(high, low, close, 14) / close`. The `/ close` turns rupees into a share of the price, so cheap and expensive stocks compare fairly.
 
 If the formula gives zero, a negative number or nothing, that stock gets no money.
 
