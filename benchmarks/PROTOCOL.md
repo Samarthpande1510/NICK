@@ -116,6 +116,50 @@ chosen by `best by momentum(close, 20)[1]`.
 result worse. What we expect: mistakes that read the next days' prices inflate results a lot, and averages over the whole
 history much less.
 
+## Test 6: does our data rebuild a real index?
+
+Written on 28 December 2026, before our data was compared with any value of this index. Already seen: the index's own levels
+on a few days and the returns in its November 2026 factsheet.
+
+**The index.** NIFTY50 Equal Weight: the members of the NIFTY 50 with the same money in each. NSE has published it since April
+2017. It uses the same prices, dividends, splits and member list as our data, so a wrong one shows up as a gap. NICK can't
+rebalance stocks it already holds, so `test6_index.py` does the sums. This tests the data, not the language or the engine.
+
+**Data.** The same three files as test 5. The index's daily closes come from NSE's daily index files
+(`ind_close_all_ddmmyyyy.csv`), from the first one that has it in April 2017 to 24 December 2026. They are the price version.
+The version with dividends isn't in those files. For now it is checked against the returns in NSE's factsheet of 30 November
+2026, and day by day if its history is downloaded later. No index values are put in the repo, only our differences.
+
+**NSE's rules**, from the June 2026 methodology document and the press releases of 1 August 2018, 23 February 2021 and 28 June 2022:
+
+- Equal weights every quarter. The number of shares is set with the closes 3 trading days before the change. The change is
+  made before the open of the last trading day of March, June, September and December. Until the end of 2020 it was the first
+  trading day after that month's futures expiry (the last Thursday, or the trading day before if that is a holiday).
+- Equal weights also when a member changes in between. We use the member dates in our data as they are, right or wrong.
+- Weights drift with prices between these days.
+- Splits, bonuses and rights issues don't move the index. Ordinary dividends lower the price version. A dividend counts as
+  special, and doesn't, from 10% of the price, from 1 August 2018 from 5%, and from 29 June 2022 from 2%. NSE takes the price
+  on the day of the announcement. We don't have that day, so we take the close before the ex-date.
+- The version with dividends adds the ordinary ones on the ex-date, spread over the whole index.
+
+**Known differences.** After a demerger NSE holds the new company until its third day of trading. We put its value back in the old
+company at the open, as NICK does. Tata Motors' second share class (DVR), which shared Tata Motors' weight while it was in
+the index, is not in our data.
+
+**What is measured.** The return per year of both and the gap, for the whole period and for each calendar year. The size of
+the daily differences: the median, the largest, and their standard deviation times the square root of 252 (tracking error).
+
+**Pass**, all three, on the price version:
+
+1. The gap over the whole period is at most 0.25 percentage points a year.
+2. The gap in every calendar year is at most 1 percentage point.
+3. The tracking error is at most 0.5% a year.
+
+With dividends: the gap to the factsheet's 5-year return is at most 0.25 points a year.
+
+**Where the gap comes from.** Every day that differs by more than 0.05 points is listed with its cause, or as unexplained. If
+the cause is an error in our data, the result before the fix is the main one, and the result after it is given next to it.
+
 ## Limits we already know
 
 - The same person chose the examples and wrote the NICK versions. A second reader should check the labels before the
@@ -159,3 +203,4 @@ history much less.
   money lines go in an `assume` block. The strategies here were rewritten with `best by 1` (every stock ties, so the
   choice is by name, as before) and `cash earns 0%`. Tests 1 and 3 were run again and every number is the same. For test
   5, 13 of the runs were repeated with the old and the new version and gave the same final value to the last digit.
+- **28 December 2026.** Test 6 added, before any comparison.
