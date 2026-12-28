@@ -162,6 +162,50 @@ NICK and gets the same results. This is a test on examples that we didn't choose
 change every week, so the results only hold for these commits. Before the paper is sent anywhere, their authors should be
 asked to check their column.
 
+## Test 7: does our data rebuild a real index?
+
+Written on 28 December 2026, before our data was compared with any value of this index. Already seen: the index's own levels
+on a few days and the returns in its November 2026 factsheet.
+
+**The index.** NIFTY50 Equal Weight: the members of the NIFTY 50 with the same money in each. NSE has published it since April
+2017. It uses the same prices, dividends, splits and member list as our data, so a wrong one shows up as a gap. NICK can't
+rebalance stocks it already holds, so `test7_index.py` does the sums. This tests the data, not the language or the engine.
+
+**Data.** The same three files as test 5. The index's daily closes come from NSE's daily index files
+(`ind_close_all_ddmmyyyy.csv`), from the first one that has it in April 2017 to 24 December 2026. They are the price version.
+The version with dividends isn't in those files. For now it is checked against the returns in NSE's factsheet of 30 November
+2026, and day by day if its history is downloaded later. No index values are put in the repo, only our differences.
+
+**NSE's rules**, from the June 2026 methodology document and the press releases of 1 August 2018, 23 February 2021 and 28 June 2022:
+
+- Equal weights every quarter. The number of shares is set with the closes 3 trading days before the change. The change is
+  made before the open of the last trading day of March, June, September and December. Until the end of 2020 it was the first
+  trading day after that month's futures expiry (the last Thursday, or the trading day before if that is a holiday).
+- Equal weights also when a member changes in between. We use the member dates in our data as they are, right or wrong.
+- Weights drift with prices between these days.
+- Splits, bonuses and rights issues don't move the index. Ordinary dividends lower the price version. A dividend counts as
+  special, and doesn't, from 10% of the price, from 1 August 2018 from 5%, and from 29 June 2022 from 2%. NSE takes the price
+  on the day of the announcement. We don't have that day, so we take the close before the ex-date.
+- The version with dividends adds the ordinary ones on the ex-date, spread over the whole index.
+
+**Known differences.** After a demerger NSE holds the new company until its third day of trading. We put its value back in the old
+company at the open, as NICK does. Tata Motors' second share class (DVR), which shared Tata Motors' weight while it was in
+the index, is not in our data.
+
+**What is measured.** The return per year of both and the gap, for the whole period and for each calendar year. The size of
+the daily differences: the median, the largest, and their standard deviation times the square root of 252 (tracking error).
+
+**Pass**, all three, on the price version:
+
+1. The gap over the whole period is at most 0.25 percentage points a year.
+2. The gap in every calendar year is at most 1 percentage point.
+3. The tracking error is at most 0.5% a year.
+
+With dividends: the gap to the factsheet's 5-year return is at most 0.25 points a year.
+
+**Where the gap comes from.** Every day that differs by more than 0.05 points is listed with its cause, or as unexplained. If
+the cause is an error in our data, the result before the fix is the main one, and the result after it is given next to it.
+
 ## Test 8: NICK against weir, head to head
 
 Written on 28 December 2026 and committed before any of it was run. Known already: the results of test 6, both languages'
@@ -244,3 +288,22 @@ averages crossing, 10, 50, 200 and 500 stocks over 1, 5 and 15 years.
 - **28 December 2026, test 6.** Two checks were added that were not planned: every fixed version is run again with all later prices
   changed, and the 4 mistakes in the data are given to weir without saying what the data is.
 - **28 December 2026.** Test 8 added, before running any of it. (Test 7 is the check against an NSE index.)
+- **28 December 2026.** Test 7 added, before any comparison. It was called test 6 in that commit (a284d1f), but another test
+  already had that number.
+- **28 December 2026, test 7, after the first run.** It passed. Two more runs were added to find where the gap comes from:
+  one with 8 dates in our member list corrected, and one that also leaves out the rebalance NSE put off in March 2020 and sets
+  weights with prices from 5 trading days before the change until 2020. The 5 days were picked by trying 1 to 6. The first run stays the main
+  result. The frozen dataset was not changed.
+- **28 December 2026, test 8, random rules, after trying 200 and 400 of them.** The third program first compared only the
+  final yes or no, so a rule whose two sides are far apart hid its leak. It now compares the numbers on both sides of every comparison.
+  Its market also had no missing prices, so a back-fill never had anything to fill; now 5% are missing. It
+  makes 12 tries for each rule. The rules themselves did not change.
+- **28 December 2026, test 8, same trades.** Our weir versions that track a position by hand could buy again on the day of a sale,
+  which gave 20 differences. That was our mistake, not weir's, and is fixed.
+- **28 December 2026, test 8, speed.** In the planned run NICK's backtests were up to 17 times slower than weir's, and about 2 times
+  slower on the largest markets. NICK's engine was then made faster and the test was run again, so the newer numbers are for a later commit than the
+  plan says. Both are kept (`test8_speed_before.csv`). `tests/test_bulk.py` checks that the fast way gives exactly the
+  reference evaluator's numbers. Before the change was kept, about 1,000 random strategies and all clean corpus files were backtested with the old
+  and the new engine, and every trade and every day's value was identical. Test 3 was run again too, with no difference.
+- **28 December 2026, test 8, speed.** The plan times one strategy. Because the engine was changed while looking at
+  that strategy, all 8 strategies of part C were timed as well, on 200 stocks over 15 years (median of 5).
