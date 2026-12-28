@@ -219,12 +219,6 @@
     border-radius: 6px;
   }
 
-  .sl-link-button.secondary {
-    border-color: var(--moon);
-    color: var(--moon);
-    border-radius: 6px;
-  }
-
   .sl-link-button.minimal {
     color: var(--moon);
   }

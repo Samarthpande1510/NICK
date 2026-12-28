@@ -70,7 +70,6 @@ export default defineConfig({
         },
       },
       sidebar: [
-        page('Try it in your browser', 'playground'),
         {
           label: 'Learn NICK',
           items: [
@@ -145,6 +144,10 @@ export default defineConfig({
             page('What NICK can’t do', 'reference/limits'),
             page('Where the idea comes from', 'reference/credits'),
           ],
+        },
+        {
+          label: 'Playground',
+          items: [page('Try it in your browser', 'playground')],
         },
       ],
     }),
