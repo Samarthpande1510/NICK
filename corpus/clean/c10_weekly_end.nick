@@ -4,6 +4,10 @@ universe nifty { NIFTY50_PIT }
 strategy weekly_end on nifty {
     signal wk @close = resample(close, "W", "last")
     entry long when crosses_above(close, wk) execute_at price(next_open)
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }

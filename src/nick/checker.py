@@ -1196,6 +1196,50 @@ class ProgramResult:
         return "\n\n".join(d.render(source, filename) for d in self.all_diagnostics)
 
 
+def missing_lines(s: A.Strategy) -> list[Diagnostic]:
+    """Lines a backtest can't be trusted without, so every strategy has to write them."""
+    out: list[Diagnostic] = []
+    sizes = s.of_type(A.Size)
+    if not sizes:
+        out.append(
+            Diagnostic(
+                Code.E105,
+                f"`{s.name}` doesn't say how to split the money",
+                s.span,
+                help="add `allocate 10 stocks equally best by returns(close, 60)`",
+            )
+        )
+    elif not s.of_type(A.Best):
+        out.append(
+            Diagnostic(
+                Code.E105,
+                "`allocate` needs `best by`",
+                sizes[0].span,
+                notes=("it decides which stocks to buy when more qualify than you have room for",),
+                help="for example `allocate 10 stocks equally best by returns(close, 60)`",
+            )
+        )
+    lines = [
+        ("cost", "cost 0.1%", s.of_type(A.Cost)),
+        ("cash earns", "cash earns 6%", s.of_type(A.CashEarns)),
+    ]
+    missing = [(name, line) for name, line, found in lines if not found]
+    if missing:
+        names = " and ".join(f"`{name}`" for name, _ in missing)
+        block = "\n".join(["assume {", *("    " + line for _, line in missing), "}"])
+        how = f"add this:\n{block}" if len(missing) == 2 else f"add `{missing[0][1]}` to `assume`"
+        out.append(
+            Diagnostic(
+                Code.E105,
+                f"`{s.name}` doesn't say {names}",
+                s.span,
+                notes=("a result without them isn't accurate; if it is nothing, write 0%",),
+                help=how,
+            )
+        )
+    return out
+
+
 def check_program(program: A.Program, env: Environment | None = None) -> ProgramResult:
     env = env or Environment()
     diags: list[Diagnostic] = []
@@ -1229,7 +1273,11 @@ def check_program(program: A.Program, env: Environment | None = None) -> Program
                 help="add `strategy name on universe { ... }`",
             )
         )
-    return ProgramResult(program, diags, [check(s, env) for s in program.strategies])
+    results = [check(s, env) for s in program.strategies]
+    for r in results:
+        r.diagnostics[:0] = missing_lines(r.strategy)
+        r.diagnostics.sort(key=lambda d: (d.severity.value != "error", d.span.line, d.span.col))
+    return ProgramResult(program, diags, results)
 
 
 __all__ = ["CheckResult", "ProgramResult", "RuleInfo", "check", "check_program", "join_all"]

@@ -5,6 +5,10 @@ strategy relative_strength on nifty {
     signal r @close = relative_strength_index(close, 14)
     entry long when r < 30 execute_at price(next_open)
     exit when r > 70 execute_at price(next_open)
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }

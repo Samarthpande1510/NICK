@@ -4,6 +4,10 @@ universe nifty_today { NIFTY50 }
 
 strategy survivorship on nifty_today {
     entry long when close > sma(close, 50) execute_at price(next_open)
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by volume[1]
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }

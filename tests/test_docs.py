@@ -32,10 +32,20 @@ def whole_file(code: str) -> str:
     if not re.search(r"^universe ", code, re.MULTILINE):
         if not re.search(r"^\s*entry ", code, re.MULTILINE):
             code += "entry long when close > 1 execute_at price(next_open)\n"
+        if "allocate " not in code:
+            code += "allocate 10 stocks equally best by volume[1]\n"
+        if "assume {" not in code:
+            code += "assume {\n}\n"
+        for line in ("cost 0.1%", "cash earns 6%"):
+            word = line.rsplit(" ", 1)[0]
+            if not re.search(rf"\b{word} (?!impact)", code):
+                code = code.replace("assume {", "assume { " + line, 1)
         code = "strategy s on nifty {\n" + code + "}\n"
         return "universe nifty { NIFTY50_PIT }\n" + code
     if "strategy " not in code:
-        code += "strategy s on nifty { entry long when close > 1 execute_at price(next_open) }\n"
+        rule = "entry long when close > 1 execute_at price(next_open)\n"
+        rest = "allocate 10 stocks equally best by volume assume { cost 0.1% cash earns 6% }"
+        code += "strategy s on nifty {\n" + rule + rest + "}\n"
     return code
 
 

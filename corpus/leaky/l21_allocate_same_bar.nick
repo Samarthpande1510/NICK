@@ -5,6 +5,10 @@ universe nifty { NIFTY50_PIT }
 strategy size_same_bar on nifty {
     signal volatility = rolling_std(returns(close, 1), 20)
     entry long when close[1] > open[1] execute_at price(close)
-    allocate 10 stocks by inverse_volatility(volatility)
-    cost 0.1%
+    allocate 10 stocks by inverse_volatility(volatility) best by volume[1]
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }

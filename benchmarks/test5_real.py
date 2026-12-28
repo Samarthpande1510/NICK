@@ -45,9 +45,9 @@ def part_a(case, which: str, setting: str) -> str:  # type: ignore[no-untyped-de
     text = re.sub(r"allocate 4 stocks", f"allocate {n} stocks", text)
     extra = [] if "on conflict" in text else ["on conflict exit"]
     if setting == "10 stocks":
-        extra.append("best by momentum(close, 20)[1]")
+        text = text.replace("best by 1", "best by momentum(close, 20)[1]")
     if setting != "no costs":
-        extra.append("cost 0.1%")
+        text = text.replace("cost 0%", "cost 0.1%")
     return text.rstrip().removesuffix("}") + "".join(f"    {x}\n" for x in extra) + "}\n"
 
 
@@ -60,7 +60,7 @@ def part_b(name: str, which: str, setting: str) -> str:
     if which == "leaky":
         text = text.replace("price(next_open)", "price(open)")
     if setting == "no costs":
-        text = "\n".join(x for x in text.splitlines() if not x.strip().startswith("cost "))
+        text = re.sub(r"cost .* cash", "cost 0% cash", text)
     return text
 
 

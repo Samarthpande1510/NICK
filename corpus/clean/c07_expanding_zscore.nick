@@ -3,6 +3,10 @@ universe nifty { NIFTY50_PIT }
 
 strategy expanding_zscore on nifty {
     entry long when expanding_zscore(returns(close, 1)) < -2 execute_at price(next_open)
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }

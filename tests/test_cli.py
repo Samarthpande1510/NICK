@@ -11,10 +11,14 @@ universe all_today { NIFTY50 }
 
 strategy a on banks {
     entry long when close[1] > open[1] execute_at price(next_open)
+    allocate 5 stocks equally best by volume
+    assume { cost 0% cash earns 0% }
 }
 
 strategy b on all_today {
     entry long when rank(close[1]) > 0.5 execute_at price(open)
+    allocate 5 stocks equally best by volume[1]
+    assume { cost 0% cash earns 0% }
 }
 """
 
@@ -138,7 +142,7 @@ def test_run_reports_conflicts(tmp_path, capsys):
         "universe u { NIFTY50_PIT }\nstrategy c on u {\n"
         "entry long when close > 0 execute_at price(next_open)\n"
         "exit when close > 0 execute_at price(next_open)\n"
-        "allocate 2 stocks equally\n}\n"
+        "allocate 2 stocks equally best by close assume { cost 0% cash earns 0% }\n}\n"
     )
     assert main(["run", str(f), "--data", str(data), "--out", str(tmp_path / "r")]) == 1
     assert "on conflict exit" in capsys.readouterr().out
@@ -209,12 +213,12 @@ def test_membership_note_uses_builtin_coverage():
     assert _membership_known_until(old) == date(2025, 8, 31)
 
 
-def test_best_by_removes_the_picked_by_name_note(tmp_path, capsys):
+def test_best_by_that_ties_is_noted(tmp_path, capsys):
     data = tmp_path / "data"
     _dataset(data)
     src = (CORPUS / "clean/c04_gap_at_close.nick").read_text().replace("10 stocks", "1 stocks")
     f = tmp_path / "gap.nick"
-    for extra, noted in (("", True), ("best by momentum(close, 20)[1]\n", False)):
-        f.write_text(src.replace("    cost", extra + "    cost"))
+    for extra, noted in (("best by 1", True), ("best by momentum(close, 20)[1]", False)):
+        f.write_text(src.replace("best by momentum(close, 20)[1]", extra))
         assert main(["run", str(f), "--data", str(data), "--out", str(tmp_path / "r")]) == 0
         assert ("picked by name" in capsys.readouterr().out) is noted

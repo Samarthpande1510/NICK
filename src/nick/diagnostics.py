@@ -87,7 +87,9 @@ class Diagnostic:
         for n in self.notes:
             lines.append(f"  = note: {n}")
         if self.help:
-            lines.append(f"  = help: {self.help}")
+            first, *rest = self.help.splitlines()
+            lines.append(f"  = help: {first}")
+            lines += [" " * 10 + x for x in rest]
         return "\n".join(lines)
 
 

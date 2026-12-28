@@ -155,3 +155,7 @@ history much less.
   that were never paid. All are in `src/nick/data/nifty50_events.csv`. Only `actions.parquet` changed, and its SHA-256 is
   now 37f932cb5b5546eccbedfd49ffb66e076974c87d4d0919c606432aa6a6b4e318. Test 5 was run again with the same script and
   settings. The first results are kept in `results/test5_real_first_data.csv`. This is the frozen dataset for the paper.
+- **28 December 2026, all tests.** NICK's syntax changed: `best by`, `cost` and `cash earns` are now required, and the
+  money lines go in an `assume` block. The strategies here were rewritten with `best by 1` (every stock ties, so the
+  choice is by name, as before) and `cash earns 0%`. Tests 1 and 3 were run again and every number is the same. For test
+  5, 13 of the runs were repeated with the old and the new version and gave the same final value to the last digit.

@@ -13,6 +13,10 @@ strategy sma_cross on nifty {
     entry long when crosses_above(fast_ma, slow_ma) execute_at price(next_open)
     exit       when crosses_below(fast_ma, slow_ma) execute_at price(next_open)
 
-    allocate 10 stocks by inverse_volatility(volatility)
-    cost 0.1%
+    allocate 10 stocks by inverse_volatility(volatility) best by momentum(close, 20)[1]
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }

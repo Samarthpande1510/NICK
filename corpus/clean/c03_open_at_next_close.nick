@@ -4,6 +4,10 @@ universe nifty { NIFTY50_PIT }
 
 strategy open_at_next_close on nifty {
     entry long when future(open, 1) > close * 1.02 execute_at price(next_close)
-    allocate 10 stocks equally
-    cost 0.1%
+    allocate 10 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.1%
+        cash earns 6%
+    }
 }
