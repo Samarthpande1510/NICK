@@ -224,3 +224,86 @@ def test_best_by_that_ties_is_noted(tmp_path, capsys):
         f.write_text(src.replace("best by momentum(close, 20)[1]", extra))
         assert main(["run", str(f), "--data", str(data), "--out", str(tmp_path / "r")]) == 0
         assert ("picked by name" in capsys.readouterr().out) is noted
+
+
+def test_run_json(tmp_path, capsys):
+    import json
+
+    data = tmp_path / "data"
+    _dataset(data)
+    out = tmp_path / "results"
+    f = tmp_path / "two_clean.nick"
+    f.write_text(
+        "universe u { NIFTY50_PIT }\n"
+        "strategy first on u {\n"
+        "    entry long when close[1] > open[1] execute_at price(next_open)\n"
+        "    exit when close[1] < open[1] execute_at price(next_open)\n"
+        "    allocate 2 stocks equally best by volume[1]\n"
+        "    assume { cost 0% cash earns 0% }\n"
+        "}\n"
+        "strategy second on u {\n"
+        "    entry long when close[1] < 0 execute_at price(next_open)\n"
+        "    allocate 2 stocks equally best by volume[1]\n"
+        "    assume { cost 0% cash earns 0% }\n"
+        "}\n"
+    )
+    assert main(["run", str(f), "--data", str(data), "--out", str(out), "--format", "json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is True
+    assert payload["file"] == str(f)
+    assert [s["name"] for s in payload["strategies"]] == ["first", "second"]
+
+    first, second = payload["strategies"]
+    assert first["ok"] is True
+    assert first["universe"] == "u"
+    assert first["capital"] == 1_000_000.0
+    assert first["period"]["days"] == 400
+    assert Path(first["saved"]["equity"]).exists()
+    assert Path(first["saved"]["trades"]).exists()
+    expected_keys = {
+        "final_value",
+        "total_return",
+        "cagr",
+        "volatility",
+        "sharpe",
+        "max_drawdown",
+        "trades",
+        "win_rate",
+        "costs_paid",
+        "interest",
+        "short_fees",
+    }
+    assert set(first["results"]) == expected_keys
+    assert isinstance(first["results"]["trades"], int)
+    # No trades triggered in `second`: NaN metrics serialize as JSON null
+    assert second["results"]["trades"] == 0
+    assert second["results"]["win_rate"] is None
+    assert second["results"]["sharpe"] is None
+
+    # JSON numbers agree with text output for the same strategy
+    assert main(["run", str(f), "--data", str(data), "--out", str(out), "--strategy", "first"]) == 0
+    text = capsys.readouterr().out
+    assert f"final value    {first['results']['final_value']:,.0f}" in text
+    assert f"total return   {first['results']['total_return'] * 100:.1f}%" in text
+    assert f"trades         {first['results']['trades']}" in text
+
+    # Error cases still emit valid JSON and preserve exit codes
+    assert (
+        main(
+            [
+                "run",
+                str(CORPUS / "leaky/l02_future_function.nick"),
+                "--data",
+                str(data),
+                "--format",
+                "json",
+            ]
+        )
+        == 1
+    )
+    leaky = json.loads(capsys.readouterr().out)
+    assert leaky["ok"] is False and leaky["diagnostics"]
+
+    assert main(["run", str(f), "--data", str(tmp_path / "missing"), "--format", "json"]) == 2
+    missing = json.loads(capsys.readouterr().out)
+    assert missing["ok"] is False and "nk data download" in missing["error"]
