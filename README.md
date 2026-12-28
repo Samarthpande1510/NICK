@@ -182,6 +182,8 @@ list, with `symbol, start, end`. [All the details](docs/guide.md#your-own-prices
 
 <br>
 
+Errors while you type with fixes you can click, timing hints, and tidying on save.
+
 It isn't in the Marketplace yet. For now, build it from a clone (you need Node.js):
 
 ```bash
@@ -189,6 +191,8 @@ git clone https://github.com/Samarthpande1510/NICK && cd NICK/editors/vscode
 npx @vscode/vsce package --allow-missing-repository -o nick.vsix
 code --install-extension nick.vsix
 ```
+
+NICK works in Neovim, Helix and other editors too, through `nk lsp`. [How to set it up](https://samarthpande1510.github.io/NICK/reference/editors/)
 
 </details>
 

@@ -26,6 +26,7 @@ error[NICK-E100]: unknown name `clsoe`
 4 |     entry long when clsoe > 100 execute_at price(next_open)
   |                     ^^^^^
   = help: did you mean `close`?
+  = try:  entry long when close > 100 execute_at price(next_open)
 ```
 
 **Fix:** correct the spelling. Remember that `Close` and `close` are different. If it’s a signal, check that you’ve made it.
@@ -50,7 +51,7 @@ error[NICK-E101]: `sma` takes 2 argument(s), got 1
   |
 4 |     entry long when close > sma(close) execute_at price(next_open)
   |                             ^^^^^^^^^^
-  = help: sma(series, window length)
+  = help: sma(series, window length): simple moving average.
 ```
 
 **Fix:** `sma` also needs the number of days, as in `sma(close, 20)`. [Find a function](../../functions/find/) shows what each one needs.
@@ -75,6 +76,7 @@ error[NICK-E102]: a rule's condition must be a bool, found a number
   |
 4 |     entry long when close execute_at price(next_open)
   |                     ^^^^^
+  = help: compare it with something, such as `> 0`
 ```
 
 **Fix:** compare it with something, as in `close > 100`.
@@ -168,14 +170,15 @@ strategy mistake on nifty {
 
 ```text output
 error[NICK-E106]: this rule needs a trade time before `allocate`
- --> mistake.nick:5:5
+ --> mistake.nick:4:32
   |
-5 |     allocate 10 stocks equally best by returns(close, 60)[1]
-  |     ^^^^^^^^ here
+4 |     entry long when close > 100
+  |                                ^ missing here
   = help: write `... when <condition> execute_at price(next_open)`
+  = try:  entry long when close > 100 execute_at price(next_open)
 ```
 
-**Fix:** look at the marked place **and just before it**. NICK only notices a problem when the next word doesn’t fit, so the real mistake is often one line up. Here, the rule on line 4 has no `execute_at`.
+**Fix:** look at the marked place **and just before it**. NICK only notices a problem when the next word doesn’t fit, so the real mistake can be a little earlier. Here, the rule on line 4 has no `execute_at`. If there’s a `try` line, you can copy it.
 
 Other usual causes:
 

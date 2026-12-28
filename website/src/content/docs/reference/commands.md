@@ -45,6 +45,30 @@ You can use several together:
 nk run my_first.nick --start 2023-07-01 --end 2024-06-30 --capital 500000
 ```
 
+## `nk fmt`: tidy it up
+
+```bash
+nk fmt my_first.nick
+```
+
+Fixes the spaces and the empty lines in your file, so that every NICK file looks alike. It never changes what the strategy does, and it keeps your comments. If the file has a typing mistake, it leaves it alone and shows you the mistake.
+
+```nick frame="none" skip
+// before
+signal fast=sma( close,20 )
+signal average   = sma(close,50)
+
+// after
+signal fast    = sma(close, 20)
+signal average = sma(close, 50)
+```
+
+`nk fmt --check my_first.nick` only says if something would change.
+
+## `nk lsp`: for your editor
+
+You never type this one. Your editor starts it to show errors while you type. [Set up your editor](../editors/)
+
 ## `nk data`: get real prices
 
 ```bash

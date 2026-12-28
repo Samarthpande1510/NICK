@@ -45,6 +45,7 @@ error[NICK-E001]: exit rule uses a value that is not known until close of t
   = note: because: `crosses_below(fast, slow)` <- signal `fast` <- `sma(close, 20)` <- `close` is known at the close of each bar
   = note: `close` is known at the close of each bar (line 5, column 23)
   = help: execute_at price(next_open), or lag the signal by one bar with [1]
+  = try:  exit when crosses_below(fast, slow) execute_at price(next_open)
 ```
 
 ## Read it in this order
@@ -54,6 +55,7 @@ error[NICK-E001]: exit rule uses a value that is not known until close of t
 3. **The `^^^^` marks** point at the exact part.
 4. **`note`** lines explain why. Follow the last one: it all comes from `close`, which you only learn at the close.
 5. **`help`** suggests a fix. Often you can stop reading here.
+6. **`try`** shows your line with the fix already in it.
 
 Our averages need today’s closing price. We asked to sell *at* today’s closing price. We can’t do both.
 
