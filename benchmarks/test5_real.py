@@ -33,7 +33,7 @@ DAYS = 252
 FILES = {
     "prices.parquet": "51fa773c4bec2f8c1d29a47885b982877ba2cc47bc203aea3e9b79dc92386ab9",
     "actions.parquet": "37f932cb5b5546eccbedfd49ffb66e076974c87d4d0919c606432aa6a6b4e318",
-    "membership.parquet": "e3f7e7f7f4534034105c46572c654e902d51a05bd54f0edbbf421ba5a5351aa8",
+    "membership.parquet": "d0f7efdd92d8b1fbf8febe4edb9cfd2c2909cbcc57b244d281c2625d9a35d463",
 }
 SETTINGS = ("main", "no costs", "first half", "second half", "10 stocks")
 PANEL: Panel

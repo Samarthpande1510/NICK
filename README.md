@@ -205,7 +205,7 @@ NICK works in Neovim, Helix and other editors too, through `nk lsp`. [How to set
 | 4,106 random strategies that NICK accepted, attacked by changing the future | **0 leaks found** |
 | 9 strategies, also written for vectorbt and Backtrader | **the same trades in all three** |
 
-**On real NIFTY 50 prices**, a breakout strategy that loses 1.4% a year "makes" 66.0% a year if you forget one shift. We
+**On real NIFTY 50 prices**, a breakout strategy that loses 1.6% a year "makes" 66.1% a year if you forget one shift. We
 tried the same mistake in 8 strategies: 5 looked better than they are, and 3 looked worse.
 
 On those same 25 mistakes, vectorbt gave no warning. It doesn't promise to, so you wouldn't know.

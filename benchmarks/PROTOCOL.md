@@ -209,3 +209,9 @@ the cause is an error in our data, the result before the fix is the main one, an
   one with 8 dates in our member list corrected, and one that also leaves out the rebalance NSE put off in March 2020 and sets
   weights with prices from 5 trading days before the change until 2020. The 5 days were picked by trying 1 to 6. The first run stays the main
   result. The frozen dataset was not changed.
+- **28 December 2026, test 5, before running it again.** Test 7 found wrong dates in the member list. All changes since 2009
+  were compared with NSE's press releases and news of the time. In this dataset 16 dates were wrong, by 1 to 31 days, and one more
+  fell on a weekend, where it makes no difference. NICK's list and the dataset are corrected. Only `membership.parquet`
+  changed, and its SHA-256 is now d0f7efdd92d8b1fbf8febe4edb9cfd2c2909cbcc57b244d281c2625d9a35d463. Test 5 is run again with
+  the same script and settings and both results are reported. The ones before this change stay in
+  `results/test5_real_old_dates.csv`. This is now the frozen dataset for the paper.
