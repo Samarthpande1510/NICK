@@ -1,0 +1,37 @@
+---
+import Moon from './Moon.astro';
+const { n } = Astro.props;
+const total = 7;
+---
+
+<p class="lesson">
+  <span class="phases" aria-hidden="true">
+    {Array.from({ length: total }, (_, i) => (
+      <span class:list={[{ later: i + 1 > n }]}><Moon lit={(i + 1) / total} size={i + 1 === n ? 34 : 18} /></span>
+    ))}
+  </span>
+  <span>Lesson {n} of {total}</span>
+</p>
+
+<style>
+  .lesson {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1rem;
+    color: var(--dusk);
+    font-style: italic;
+  }
+  .phases {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .phases span {
+    display: flex;
+    margin: 0;
+  }
+  .later {
+    opacity: 0.3;
+  }
+</style>

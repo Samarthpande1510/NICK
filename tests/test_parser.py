@@ -2,6 +2,7 @@ import pytest
 
 from nick import ast as A
 from nick.avail import Avail, ExecEvent, Phase
+from nick.diagnostics import Code
 from nick.parser import ParseError, parse, parse_one
 
 PRE = "universe u { U }\nstrategy t on u {\n"
@@ -24,8 +25,8 @@ strategy sma_cross on nifty {
     entry long when crosses_above(fast_ma, slow_ma) execute_at price(next_open)
     exit when crosses_below(fast_ma, slow_ma)
          execute_at price(next_open)
-    allocate 10 stocks by inverse_volatility(rolling_std(returns(close, 1), 20))
-    cost 0.1%
+    allocate 10 stocks by inverse_volatility(rolling_std(returns(close, 1), 20)) best by volume
+    assume { cost 0.1% cash earns 6% }
 }
 """
 
@@ -42,7 +43,9 @@ def test_parses_full_strategy():
         "Rule",
         "Rule",
         "Size",
+        "Best",
         "Cost",
+        "CashEarns",
     ]
     p = s.of_type(A.Param)
     assert p[0].type_name == "int" and p[1].type_name == "float"
@@ -107,7 +110,7 @@ def test_data_declaration():
 
 
 def test_cost_in_bps():
-    assert body("cost 10 bps").of_type(A.Cost)[0].fraction == pytest.approx(0.001)
+    assert body("assume { cost 10 bps }").of_type(A.Cost)[0].fraction == pytest.approx(0.001)
 
 
 @pytest.mark.parametrize(
@@ -153,7 +156,7 @@ def test_old_execute_at_spelling_points_to_new_one():
 
 
 def test_cost_parts():
-    s = body("cost brokerage 0.03%\ncost stt 0.1% on sell\ncost slippage 5 bps\ncost 0.01%")
+    s = body("assume { cost brokerage 0.03% cost stt 0.1% on sell cost slippage 5 bps cost 0.01% }")
     got = [(c.name, c.side, round(c.fraction, 6)) for c in s.of_type(A.Cost)]
     assert got == [
         ("brokerage", "both", 0.0003),
@@ -176,3 +179,33 @@ def test_price_form_parses():
 
     r = body("entry long when close > 1 execute_at price(next_close)").of_type(A.Rule)[0]
     assert r.event is ExecEvent.from_keyword("next_close")
+
+
+def test_old_money_lines_show_the_new_block():
+    with pytest.raises(ParseError) as ei:
+        body(
+            "allocate 5 stocks equally\nbest by close\ncost stt 0.1% on sell  # tax\nfill at most 5% of volume"
+        )
+    d = ei.value.diagnostic
+    assert "`assume` block" in d.message and d.span.line == PRE.count("\n") + 3
+    want = (
+        "assume {\n    cost stt 0.1% on sell\n    fill at most 5% of volume\n    cash earns 6%\n}"
+    )
+    assert want in d.help
+    with pytest.raises(ParseError) as ei:
+        body("cost 1%\nassume { cash earns 5% }")
+    assert "assume {\n    cash earns 5%\n    cost 1%\n}" in ei.value.diagnostic.help
+
+
+def test_old_best_by_line():
+    s = body("allocate 5 stocks equally\nbest by close")
+    assert A.pretty(s.of_type(A.Best)[0].expr) == "close"
+    with pytest.raises(ParseError) as ei:
+        body("best by close\nallocate 5 stocks equally")
+    assert "end of the `allocate` line" in ei.value.diagnostic.message
+
+
+def test_one_assume_block():
+    with pytest.raises(ParseError) as ei:
+        body("assume { cost 1% }\nassume { cash earns 5% }")
+    assert ei.value.diagnostic.code is Code.E104

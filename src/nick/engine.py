@@ -286,7 +286,7 @@ class Backtest:
             return []
         t = cands[0][2]
         rank = self._ranks.get(t)
-        if rank is None:
+        if rank is None or len({float(rank[c[0]]) for c in cands}) == 1:
             self.picked_by_name += 1
             return sorted(cands, key=lambda c: self.p.symbols[c[0]])[:n]
         return sorted(
@@ -538,8 +538,8 @@ class Backtest:
         notes: list[str] = []
         if self.picked_by_name:
             notes.append(
-                f"on {self.picked_by_name} day(s) more stocks qualified than free slots and there "
-                "is no `best by`, so stocks were picked by name"
+                f"on {self.picked_by_name} day(s) more stocks qualified than free slots and "
+                "`best by` gave them all the same score, so stocks were picked by name"
             )
         if self.too_small:
             notes.append(

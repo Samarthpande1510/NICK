@@ -163,7 +163,7 @@
           "name": "entity.name.variable.data.nick"
         }
       },
-      "end": "(?=\\}|\\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding|exit_when_leaving_universe|allocate|cost|best|add|fill\\s+at\\s+most|cash\\s+earns|short\\s+costs|delisting\\s+loses)\\b)",
+      "end": "(?=\\}|\\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding|exit_when_leaving_universe|allocate|assume|cost|add|fill\\s+at\\s+most|cash\\s+earns|short\\s+costs|delisting\\s+loses)\\b)",
       "patterns": [
         {
           "include": "#comment"
@@ -282,7 +282,7 @@
           "name": "storage.type.nick"
         },
         {
-          "match": "\\b(exit_when_leaving_universe|rule_when_holding|allocate|strategy|universe|signal|allow|entry|float|best|bool|cost|data|exit|add|int|on)\\b",
+          "match": "\\b(exit_when_leaving_universe|rule_when_holding|allocate|strategy|universe|assume|signal|allow|entry|float|best|bool|cost|data|exit|add|int|on)\\b",
           "name": "keyword.control.statement.nick"
         },
         {

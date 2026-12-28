@@ -1,0 +1,54 @@
+---
+title: How much it moved
+description: returns, momentum and the relative strength index.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+## `returns`: change as a percentage
+
+`returns(x, n)` is how much `x` changed over `n` days, as a decimal. `0.04` means up 4%, and `-0.1` means down 10%.
+
+<Numbers id="returns" />
+
+This is the one to use when you compare stocks, because a percentage is fair to cheap and expensive ones alike.
+
+```nick
+signal strength = returns(close, 120)
+entry long when rank(strength) > 0.8 execute_at price(next_open)
+```
+
+## `momentum`: change in rupees
+
+`momentum(x, n)` is today’s value minus the value `n` days ago.
+
+<Numbers id="momentum" />
+
+A ₹50 rise is huge for a ₹100 stock and tiny for a ₹5,000 one. So use this to ask “is it up or down?”, not to compare stocks.
+
+```nick
+entry long when crosses_above(momentum(close, 60), 0) execute_at price(next_open)
+```
+
+## `relative_strength_index`: rose or fell too fast
+
+Traders call it **RSI**. `relative_strength_index(x, n)` compares the size of recent rises with recent falls and gives a number from 0 to 100. The usual `n` is 14.
+
+- Near 100: almost only rises lately.
+- Near 0: almost only falls.
+- Around 50: balanced.
+
+<Numbers id="relative_strength_index" />
+
+People often call a stock “oversold” below 30 and “overbought” above 70. Those are habits, not laws.
+
+```nick
+signal rsi = relative_strength_index(close, 14)
+entry long when crosses_above(rsi, 30) execute_at price(next_open)
+exit when rsi > 70 execute_at price(next_open)
+```
+
+## `log_returns`: for the mathematically curious
+
+`log_returns(x, n)` is the natural logarithm of today ÷ `n` days ago. For small changes it’s almost the same as `returns`. Its trick is that you can add them up: a week’s log return is the sum of its daily ones. If that doesn’t matter to you, use `returns`.
+
+<Numbers id="log_returns" />

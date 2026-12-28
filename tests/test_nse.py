@@ -197,8 +197,9 @@ def test_demerger_is_paid_out_and_merger_ends_the_stock(tmp_path):
         progress=False,
     )
     assert new.meta["failed"] == []
-    assert new.actions["kind"].to_list() == ["demerger"]
-    assert new.actions["value"].to_list() == [80.0]
+    acts = new.actions.filter(pl.col("kind") != "dividend")
+    assert acts["kind"].to_list() == ["demerger"]
+    assert acts["value"].to_list() == [80.0]
     p = to_panel(new)
     act = p.actions[0]
     assert act.split == 1.0 and act.ratio == pytest.approx(140 / 60)
@@ -209,7 +210,15 @@ def test_demerger_is_paid_out_and_merger_ends_the_stock(tmp_path):
 
 def test_events_are_complete():
     ev = read_events()
-    assert set(ev["kind"]) == {"split", "bonus", "demerger", "rights", "merged", "delisted"}
+    assert set(ev["kind"]) == {
+        "split",
+        "bonus",
+        "demerger",
+        "rights",
+        "merged",
+        "delisted",
+        "dividend",
+    }
     assert ev.filter((pl.col("kind") == "merged") & pl.col("into").is_null()).is_empty()
     assert ev.filter((pl.col("kind") == "delisted") & pl.col("cash").is_null()).is_empty()
     shares = ev.filter(pl.col("kind").is_in(["split", "bonus"]))
@@ -217,3 +226,5 @@ def test_events_are_complete():
     rights = ev.filter(pl.col("kind") == "rights")
     assert rights["ratio"].null_count() == 0 and rights["cash"].null_count() == 0
     assert ev.select("symbol", "date", "kind").is_unique().all()
+    dividends = ev.filter(pl.col("kind") == "dividend")
+    assert (dividends["cash"] >= 0).all() and dividends["ratio"].null_count() == len(dividends)

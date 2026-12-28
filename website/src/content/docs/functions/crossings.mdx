@@ -1,0 +1,47 @@
+---
+title: Crossings and streaks
+description: Catch the exact day something happens, count days in a row, or count days since.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+These answer yes or no, except `bars_since`, which gives a number of days.
+
+## `crosses_above` and `crosses_below`
+
+`crosses_above(a, b)` is true **only on the day** `a` moves from at or below `b` to above it. `crosses_below(a, b)` is the opposite.
+
+<Numbers id="crosses_above" />
+
+Compare the first row of answers with the last. `close > 100` stays true for as long as the price is above 100. `crosses_above` is true just once, on the day it happens.
+
+```nick
+entry long when crosses_above(close, sma(close, 50)) execute_at price(next_open)
+exit when crosses_below(close, sma(close, 50)) execute_at price(next_open)
+```
+
+**Which should I use to buy?** With `>`, you may buy a stock long after it started rising, whenever you have room. With `crosses_above`, you only buy at the start.
+
+## `climbing` and `dropping`
+
+`climbing(x, n)` is true when `x` went up on each of the last `n` days. `dropping(x, n)` is true when it went down on each of them.
+
+<Numbers id="climbing" />
+
+```nick
+entry long when dropping(close, 3) execute_at price(next_open)
+```
+
+This buys after three falling days in a row, hoping for a bounce.
+
+## `bars_since`: days since it happened
+
+`bars_since(condition)` counts the trading days since the condition was last true. It’s 0 on the day itself.
+
+<Numbers id="bars_since" />
+
+```nick
+signal big_day = volume > 3 * sma(volume, 20)
+entry long when bars_since(big_day) <= 5 and close > sma(close, 50) execute_at price(next_open)
+```
+
+This buys only if there was a very busy day within the last five.

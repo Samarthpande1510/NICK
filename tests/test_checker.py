@@ -147,7 +147,7 @@ def test_window_over_self_is_circular():
         ),
         ("exit when close > 0 execute_at price(next_open)\n", "E105"),
         ("allow lookahead\nentry long when close > 0 execute_at price(next_open)\n", "E106"),
-        ("entry long when close > 0 execute_at price(next_open)\ncost 150%\n", "E106"),
+        ("entry long when close > 0 execute_at price(next_open)\nassume { cost 150% }\n", "E106"),
         ('entry long when resample(close, "D", "last") > 0 execute_at price(next_open)\n', "E106"),
     ],
 )
@@ -237,6 +237,9 @@ def test_renamed_builtins(old, new):
     assert codes(rule.format(cond)) == set()
 
 
+END = "    allocate 5 stocks equally best by volume[1] assume { cost 0% cash earns 0% }\n"
+
+
 def program(src: str):
     from nick.checker import check_program
     from nick.parser import parse as parse_program
@@ -246,7 +249,9 @@ def program(src: str):
 
 def test_strategy_needs_a_declared_universe():
     r = program(
-        "strategy t on nifty {\n    entry long when close[1] > 0 execute_at price(open)\n}\n"
+        "strategy t on nifty {\n    entry long when close[1] > 0 execute_at price(open)\n"
+        + END
+        + "}\n"
     )
     [d] = r.errors
     assert d.code is Code.E100 and "unknown universe `nifty`" in d.message
@@ -255,7 +260,9 @@ def test_strategy_needs_a_declared_universe():
 
 def test_universe_base_must_exist():
     r = program(
-        "universe u { SP500 }\nstrategy t on u {\n    entry long when close[1] > 0 execute_at price(open)\n}\n"
+        "universe u { SP500 }\nstrategy t on u {\n    entry long when close[1] > 0 execute_at price(open)\n"
+        + END
+        + "}\n"
     )
     [d] = r.errors
     assert d.code is Code.E100 and (d.span.line, d.span.col) == (1, 14)
@@ -390,12 +397,37 @@ BASE = "signal s = close\nentry long when s > 1 execute_at price(next_open)\nall
 
 
 def test_cost_parts_may_differ_by_side():
-    assert not run(BASE + "cost stt 0.1% on sell\ncost stt 0.05% on buy").errors
+    assert not run(BASE + "assume { cost stt 0.1% on sell cost stt 0.05% on buy }").errors
 
 
 @pytest.mark.parametrize(
     "costs",
-    ["cost 0.1%\ncost 0.2%", "cost stt 0.1%\ncost stt 0.1% on sell", "cost x 1%\ncost x 2%"],
+    [
+        "assume { cost 0.1% cost 0.2% }",
+        "assume { cost stt 0.1% cost stt 0.1% on sell }",
+        "assume { cost x 1% cost x 2% }",
+    ],
 )
 def test_same_cost_part_twice_is_an_error(costs):
     assert "E104" in {d.code.name for d in run(BASE + costs).errors}
+
+
+def test_every_strategy_says_what_a_result_depends_on():
+    start = "universe u { NIFTY50_PIT }\nstrategy t on u {\nentry long when close > 1 execute_at price(next_open)\n"
+    allocate = "allocate 5 stocks equally best by volume\n"
+
+    def wrong(rest):
+        return [(d.code, d.message + (d.help or "")) for d in program(start + rest + "}\n").errors]
+
+    assert not wrong(allocate + "assume { cost 0% cash earns 0% }")
+    assert not wrong(allocate + "assume { cost stt 0.1% on sell cash earns 6% }")
+    [(code, text)] = wrong(allocate + "assume { cost 0.1% }")
+    assert code is Code.E105 and "add `cash earns 6%` to `assume`" in text
+    [(_, text)] = wrong(allocate + "assume { cost impact 10 bps at 1% of volume cash earns 6% }")
+    assert "add `cost 0.1%`" in text
+    [(_, text)] = wrong(allocate)
+    assert "assume {\n    cost 0.1%\n    cash earns 6%\n}" in text
+    [(_, text)] = wrong("allocate 5 stocks equally assume { cost 0% cash earns 0% }")
+    assert "`allocate` needs `best by`" in text
+    [(_, text)] = wrong("assume { cost 0% cash earns 0% }")
+    assert "how to split the money" in text

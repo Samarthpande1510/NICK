@@ -1,0 +1,90 @@
+---
+title: Maths and comparing
+description: Plus, minus, bigger, smaller, and, or, not and if.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+## Maths
+
+| You write | It means | Example |
+| --- | --- | --- |
+| `+` `-` | add, take away | `high - low` |
+| `*` `/` | multiply, divide | `close / open` |
+| `**` | to the power of | `1.1 ** 2` is 1.21 |
+| `( )` | do this part first | `(high + low) / 2` |
+
+`*` and `/` happen before `+` and `-`, as at school. When in doubt, add brackets.
+
+## Percentages are written as decimals
+
+A 5% rise is `0.05`, and a 100% rise is `1`.
+
+```nick
+signal rise = close / close[1] - 1
+entry long when rise > 0.05 execute_at price(next_open)
+```
+
+The `%` sign only works in the money lines, such as `cost 0.1%`.
+
+## Comparing
+
+The answer is always yes or no.
+
+| You write | It means |
+| --- | --- |
+| `a > b` | a is more than b |
+| `a >= b` | a is more than b, or the same |
+| `a < b` | a is less than b |
+| `a <= b` | a is less than b, or the same |
+| `a == b` | a and b are the same (two equals signs) |
+| `a != b` | a and b are different |
+
+One `=` gives something a name. Two `==` compare.
+
+To check that something lies between two numbers, use `between`. You can’t write `1 < x < 5`.
+
+```nick
+signal calm = between(returns(close, 1), -0.01, 0.01)
+```
+
+## Joining conditions
+
+| You write | True when |
+| --- | --- |
+| `a and b` | both are true |
+| `a or b` | at least one is true |
+| `not a` | a is false |
+
+```nick
+signal rising = close > sma(close, 50)
+signal quiet = volume < sma(volume, 20)
+entry long when rising and not quiet execute_at price(next_open)
+```
+
+`and` is done before `or`, so use brackets when you mix them: `(a or b) and c`.
+
+## Choosing with `if`
+
+`if(condition, a, b)` gives `a` when the condition is true, and `b` when it isn’t.
+
+<Numbers id="if" />
+
+```nick
+signal score = if(close > sma(close, 200), returns(close, 20), 0)
+```
+
+If either `a` or `b` uses the future, NICK stops you, even if that side is rarely chosen.
+
+## When a number is missing
+
+A stock has no price on a day it didn’t trade, and a 50-day average doesn’t exist until day 50. Any maths with a missing number gives a missing number. Comparing one always gives “no”.
+
+:::caution[Careful with `not`]
+`not` turns that “no” into a “yes”. So `not (close > sma(close, 50))` is true for the first 49 days, when there is no average yet. Write `close <= sma(close, 50)` instead, which stays “no”.
+:::
+
+[Functions for missing values](../../functions/missing/) show how to fill the gaps.
+
+## Yes or no isn’t a number
+
+You can’t add up conditions or write `rising == 1`. Use the condition directly, as in `when rising`. If you need a number, use `if(rising, 1, 0)`.

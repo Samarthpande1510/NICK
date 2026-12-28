@@ -1,0 +1,83 @@
+---
+title: When is it known?
+description: The one idea behind NICK, that every value has a moment when you learn it.
+---
+import Lesson from '../../../components/Lesson.astro';
+import Art from '../../../components/Art.astro';
+import CanIUseIt from '../../../components/CanIUseIt.astro';
+
+<Lesson n={4} />
+
+<Art name="moon" alt="A painted night sky with a full moon and one bright star" />
+
+This is the most important page here. Everything in NICK rests on one question: **did you already know this when you traded?**
+
+## A day has moments
+
+For NICK, every trading day has five moments, always in this order:
+
+1. **Before the market opens.** You know everything up to yesterday, and which stocks are in the index today.
+2. **The open.** You learn today’s first price, `open`.
+3. **During the day.** Prices move, but you can’t be sure of the day’s high, low or total volume until it’s over.
+4. **The close.** You learn `close`, `high`, `low` and `volume`.
+5. **After the close.** Companies often publish their results now.
+
+## The rule
+
+> You can only use what you knew **before** the moment you trade.
+
+“Before” is strict. If you learn the closing price at the close, you can’t also use it to trade at the close. In real life those two things happen at the same instant, so you’d be too late.
+
+## Try it
+
+Pick something you want to use and a time to trade.
+
+<CanIUseIt />
+
+These answers come from NICK’s own checker.
+
+## The four times you can trade
+
+You choose one at the end of every rule:
+
+| You write | You trade at | So you can use |
+| --- | --- | --- |
+| `price(open)` | today’s open | everything up to yesterday |
+| `price(close)` | today’s close | yesterday, and today’s `open` |
+| `price(next_open)` | tomorrow’s open | all of today |
+| `price(next_close)` | tomorrow’s close | all of today |
+
+**When you aren’t sure, use `price(next_open)`.** You look at today’s finished prices in the evening and trade the next morning. That’s also the easiest one to follow in real life.
+
+## Looking back with [1]
+
+Put `[1]` after something to mean “one day earlier”:
+
+```nick
+signal yesterday = close[1]
+signal last_week = close[5]
+```
+
+`close[1]` is yesterday’s closing price, and `close[5]` is the one from 5 trading days ago. You always know those, so you can use them for any trade.
+
+## Ask NICK to show you
+
+`nk explain` prints when everything in your file is known:
+
+```bash
+nk explain my_first.nick
+```
+
+```text
+signals (known at)
+  fast  close of t
+  slow  close of t
+
+rules
+  [ok ] enter long      uses data known at close of t, trades at open of t+1
+         crosses_above(fast, slow)
+  [ok ] exit            uses data known at close of t, trades at open of t+1
+         crosses_below(fast, slow)
+```
+
+NICK writes **t** for today and **t+1** for tomorrow. So our strategy uses data known at today’s close and trades at tomorrow’s open. The knowledge comes first, so it’s `ok`.

@@ -44,7 +44,7 @@ def chain(n: int) -> str:
     return (
         f"universe u {{ NIFTY50_PIT }}\nstrategy big on u {{\n    {body}\n"
         f"    entry long when s{n - 1} > close execute_at price(next_open)\n"
-        "    allocate 10 stocks equally\n}\n"
+        "    allocate 10 stocks equally best by volume\n    assume { cost 0% cash earns 0% }\n}\n"
     )
 
 

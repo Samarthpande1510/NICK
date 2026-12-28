@@ -20,9 +20,12 @@ strategy stop_loss on nifty {
     }
 
     on conflict exit
-    allocate 10 stocks equally
-    best by strength
-    cost brokerage 0.03%
-    cost stt 0.1% on sell
-    cost slippage 5 bps
+    allocate 10 stocks equally best by strength
+
+    assume {
+        cost brokerage 0.03%
+        cost stt 0.1% on sell
+        cost slippage 5 bps
+        cash earns 6%
+    }
 }

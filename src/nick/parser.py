@@ -48,6 +48,17 @@ class _KnownAt:
         self.k = k
 
 
+class _Assume:
+    def __init__(self, decls: list[A.Decl], span: A.Span) -> None:
+        self.decls = decls
+        self.span = span
+
+
+class _OldLine:
+    def __init__(self, decl: A.Decl) -> None:
+        self.decl = decl
+
+
 @v_args(meta=True)
 class _ToAst(Transformer[Token, A.Program]):
     def number(self, meta: Any, c: list[Token]) -> A.Expr:
@@ -195,11 +206,19 @@ class _ToAst(Transformer[Token, A.Program]):
         r: A.Decl = c[0]
         return r
 
-    def allocate_by(self, meta: Any, c: list[Any]) -> A.Decl:
-        return A.Size(c[0], c[1], _span_meta(meta))
+    def allocate_by(self, meta: Any, c: list[Any]) -> list[A.Decl]:
+        size = A.Size(c[0], c[1], _span_meta(meta))
+        return [size, c[2]] if c[2] is not None else [size]
 
-    def allocate_equally(self, meta: Any, c: list[Any]) -> A.Decl:
-        return A.Size(c[0], None, _span_meta(meta))
+    def allocate_equally(self, meta: Any, c: list[Any]) -> list[A.Decl]:
+        size = A.Size(c[0], None, _span_meta(meta))
+        return [size, c[1]] if c[1] is not None else [size]
+
+    def assume(self, meta: Any, c: list[Any]) -> _Assume:
+        return _Assume(c, _span_meta(meta))
+
+    def old_line(self, meta: Any, c: list[Any]) -> _OldLine:
+        return _OldLine(c[0])
 
     def conflict_exit(self, meta: Any, c: list[Any]) -> A.Decl:
         return A.OnConflict("exit", _span_meta(meta))
@@ -239,8 +258,16 @@ class _ToAst(Transformer[Token, A.Program]):
 
     def strategy(self, meta: Any, c: list[Any]) -> A.Strategy:
         decls: list[A.Decl] = []
+        blocks = [d for d in c[2:] if isinstance(d, _Assume)]
+        old = [d.decl for d in c[2:] if isinstance(d, _OldLine)]
+        if old:
+            raise _OutsideAssume(old, [d for b in blocks for d in b.decls])
+        if len(blocks) > 1:
+            raise _TwoBlocks(blocks[1].span)
         for d in c[2:]:
-            if isinstance(d, list):
+            if isinstance(d, _Assume):
+                decls.extend(d.decls)
+            elif isinstance(d, list):
                 decls.extend(d)
             else:
                 decls.append(d)
@@ -268,6 +295,17 @@ def _fraction(num: Any, unit: Any) -> float:
 class _Positional(Exception):
     def __init__(self, expr: A.Expr) -> None:
         self.expr = expr
+
+
+class _OutsideAssume(Exception):
+    def __init__(self, old: list[A.Decl], inside: list[A.Decl]) -> None:
+        self.old = old
+        self.inside = inside
+
+
+class _TwoBlocks(Exception):
+    def __init__(self, span: A.Span) -> None:
+        self.span = span
 
 
 class _BadAnnotation(Exception):
@@ -308,6 +346,18 @@ _READABLE = {
     "BY": "`by`",
     "EQUALLY": "`equally`",
 }
+
+
+def _assume_block(e: _OutsideAssume, source: str) -> str:
+    """The block to write instead, made from the lines already in the file."""
+    lines = source.splitlines()
+    decls = [*e.inside, *e.old]
+    text = [lines[d.span.line - 1][d.span.col - 1 : d.span.end_col - 1] for d in decls]
+    if not any(isinstance(d, A.Cost) for d in decls):
+        text.insert(0, "cost 0.1%")
+    if not any(isinstance(d, A.CashEarns) for d in decls):
+        text.append("cash earns 6%")
+    return "\n".join(["assume {", *("    " + t for t in text), "}"])
 
 
 def _expected(e: UnexpectedInput) -> str:
@@ -361,6 +411,16 @@ def parse(source: str) -> A.Program:
                     help=f"write `execute_at price({tok})`",
                 )
             ) from None
+        elif str(tok) == "best":
+            raise ParseError(
+                Diagnostic(
+                    Code.E106,
+                    "`best by` is now the end of the `allocate` line",
+                    _span_tok(tok),
+                    "here",
+                    help="write `allocate 10 stocks equally best by <formula>`",
+                )
+            ) from None
         elif str(tok) == "execute":
             raise ParseError(
                 Diagnostic(
@@ -372,13 +432,27 @@ def parse(source: str) -> A.Program:
                 )
             ) from None
         elif set(e.expected or ()) == {"EXECUTE_AT"}:
+            before = e.token_history[-1] if e.token_history else ""
+            leaving = str(before) == A.LEFT_UNIVERSE
+            what = f"`{A.LEFT_UNIVERSE}`" if leaving else "this rule"
+            line = A.LEFT_UNIVERSE if leaving else "... when <condition>"
             raise ParseError(
                 Diagnostic(
                     Code.E106,
-                    f"`{A.LEFT_UNIVERSE}` needs a trade time before `{tok}`",
+                    f"{what} needs a trade time before `{tok}`",
                     _span_tok(tok),
                     "here",
-                    help=f"write `{A.LEFT_UNIVERSE} execute_at price(next_open)`",
+                    help=f"write `{line} execute_at price(next_open)`",
+                )
+            ) from None
+        elif tok.type == "CMP_OP" and "NUMBER" not in (e.expected or ()):
+            raise ParseError(
+                Diagnostic(
+                    Code.E106,
+                    "comparisons can't be chained",
+                    _span_tok(tok),
+                    "here",
+                    help="use `between(x, low, high)`, or two comparisons joined by `and`",
                 )
             ) from None
         else:
@@ -407,6 +481,25 @@ def parse(source: str) -> A.Program:
                     "positional argument after a keyword argument",
                     inner.expr.span,
                     help="put positional arguments first",
+                )
+            ) from None
+        if isinstance(inner, _OutsideAssume):
+            raise ParseError(
+                Diagnostic(
+                    Code.E106,
+                    "costs and cash now go inside an `assume` block",
+                    inner.old[0].span,
+                    "move this",
+                    help="write this instead:\n" + _assume_block(inner, source),
+                )
+            ) from None
+        if isinstance(inner, _TwoBlocks):
+            raise ParseError(
+                Diagnostic(
+                    Code.E104,
+                    "`assume` is written twice",
+                    inner.span,
+                    help="put everything in one `assume` block",
                 )
             ) from None
         if isinstance(inner, _BadAnnotation):

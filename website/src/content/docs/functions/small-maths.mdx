@@ -1,0 +1,61 @@
+---
+title: Small maths
+description: Smaller, larger, between, middle, size without sign, and a few more.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+## `min` and `max`
+
+The smaller or larger of **two** values on the same day.
+
+<Numbers id="min" />
+
+For the lowest of the last `n` days, you want [`rolling_min`](../swings/#rolling_min-lowest).
+
+## `between`: is it inside?
+
+`between(x, low, high)` is true when `x` lies between the two, ends included.
+
+## `clip`: keep it inside
+
+`clip(x, low, high)` pulls a number back when it goes too far. Here are both, with 95 and 110:
+
+<Numbers id="clip" />
+
+```nick
+signal score = clip(returns(close, 20), -0.2, 0.2)
+```
+
+Now one wild stock can’t have an extreme score. `low` and `high` have to be fixed numbers.
+
+## `middle`: the one in the middle
+
+`middle(a, b, c)` sorts three values and gives you the one in the middle.
+
+<Numbers id="middle" />
+
+## `magnitude` and `sign`
+
+`magnitude(x)` drops the minus sign, so you see the size of a move and not its direction. `sign(x)` keeps only the direction: 1 for up, -1 for down, 0 for no change.
+
+<Numbers id="magnitude" />
+
+```nick
+signal big_move = magnitude(returns(close, 1)) > 0.05
+```
+
+## `sqrt` and `log`
+
+`sqrt(x)` is the square root. `log(x)` is the natural logarithm, which shrinks big numbers a lot and small ones a little.
+
+<Numbers id="log" />
+
+## `exp`
+
+`exp(x)` is 2.718… to the power of `x`. It undoes `log`.
+
+<Numbers id="exp" />
+
+## `inverse_volatility`
+
+`inverse_volatility(x)` is 1 ÷ x. It only works after `allocate … by`, to give calmer stocks more money. See [Splitting the money](../../language/allocate/#more-in-some-than-in-others).

@@ -1,0 +1,47 @@
+---
+title: Prices and volume
+description: The daily numbers NICK gives you for every stock, and when you learn each one.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+Every stock has these numbers for every trading day. You use them by name.
+
+| Name | What it is | You learn it at |
+| --- | --- | --- |
+| `open` | the first price of the day | the open |
+| `high` | the highest price of the day | the close |
+| `low` | the lowest price of the day | the close |
+| `close` | the last price of the day | the close |
+| `volume` | how many shares changed hands | the close |
+| `vwap` | the average price paid that day | the close |
+
+`high` and `low` catch people out. At lunchtime you know the highest price *so far*, but not the highest of the day. So you only learn them at the close.
+
+:::note[About `vwap`]
+A real VWAP weighs every single trade. The NIFTY 50 data has only daily numbers, so NICK uses the average of `high`, `low` and `close` instead.
+:::
+
+## Earlier days: `[1]`, `[2]`, `[3]`
+
+A number in square brackets means “this many trading days ago”.
+
+<Numbers id="lag" />
+
+It works on anything, not only prices:
+
+```nick
+signal average_yesterday = sma(close, 20)[1]
+signal gap = open / close[1] - 1
+```
+
+You can’t look the other way. `close[-1]` would be tomorrow’s price, and NICK stops you with [E002](../../errors/e002/).
+
+## Splits and dividends
+
+Sometimes a company splits each share into two, and the price halves overnight. Nobody lost money, but the raw numbers look like a crash.
+
+NICK handles this for you. When you compare today with an earlier day, it adjusts the old price for the splits and dividends that have happened *since then*, and never for ones that are still to come.
+
+## The one to avoid: `adj_close`
+
+Many websites offer an “adjusted close”. It’s rewritten after every later split and dividend, so a price from 2012 contains information from 2024. NICK knows the name `adj_close` only so it can stop you, with [E006](../../errors/e006/). Use `close`.

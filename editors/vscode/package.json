@@ -2,7 +2,7 @@
   "name": "nick-lang",
   "displayName": "NICK",
   "description": "NICK strategy language: colours, outline, hover help and look-ahead errors from nk check.",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "icon": "icons/logo.png",
   "publisher": "samarth",
   "license": "MIT",
