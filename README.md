@@ -8,6 +8,7 @@
 
 **The trading language that won't let you cheat.**
 
+[![Try it in your browser](https://img.shields.io/badge/try%20it-in%20your%20browser-f47230?style=for-the-badge)](https://samarthpande1510.github.io/NICK/playground/)
 [![Read the docs](https://img.shields.io/badge/docs-read%20them-8E5BD8?style=for-the-badge)](https://samarthpande1510.github.io/NICK/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Samarthpande1510/NICK/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Samarthpande1510/NICK/actions)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-8E5BD8?style=for-the-badge)](pyproject.toml)
@@ -17,7 +18,7 @@
 If a backtest looks too good, it may be using tomorrow's prices by accident.<br>
 NICK finds that mistake **before the backtest runs**, and shows you the line.
 
-[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Test results](#-does-it-work) · [Docs](https://samarthpande1510.github.io/NICK/) · [Break it](#-break-it)
+[Playground](https://samarthpande1510.github.io/NICK/playground/) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Test results](#-does-it-work) · [Docs](https://samarthpande1510.github.io/NICK/) · [Break it](#-break-it)
 
 <img src="docs/assets/demo.gif" alt="nk check finds a look-ahead mistake, and after one word is changed it passes" width="760">
 
@@ -111,7 +112,9 @@ and a backtester on top of it.
 
 ## 🚀 Quick start
 
-You need [Python](https://www.python.org/downloads/) 3.12 or newer. No account, API key or download of prices for this part.
+**No install:** open the [playground](https://samarthpande1510.github.io/NICK/playground/), pick "One that cheats" and press Run.
+
+**On your computer:** you need [Python](https://www.python.org/downloads/) 3.12 or newer. No account, API key or download of prices for this part.
 
 **1. Install**
 
@@ -224,7 +227,7 @@ the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus)
 | [**Docs site**](https://samarthpande1510.github.io/NICK/) | seven short lessons for beginners, and every function and error |
 | [Guide](docs/guide.md) | commands, data, costs and every option |
 | [Language spec](docs/spec.md) | every keyword and built-in, and when each value is known |
-| [Example strategies](corpus) | 27 clean and 31 leaky ones |
+| [Example strategies](corpus) | 33 clean and 39 leaky ones |
 | [Benchmarks](benchmarks/README.md) | how it was tested, and the limits |
 | [Proof](docs/soundness.md) | why an accepted strategy can't look ahead |
 
