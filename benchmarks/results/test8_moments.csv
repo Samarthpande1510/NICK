@@ -1,0 +1,49 @@
+side,data,trades_at,truth,nick,weir
+entry,close[1],open,honest,accepted,can't be written
+entry,close[1],close,honest,accepted,warned
+entry,close[1],next_open,honest,accepted,accepted
+entry,close[1],next_close,honest,accepted,warned
+entry,open,open,cheating,refused,can't be written
+entry,open,close,honest,accepted,warned
+entry,open,next_open,honest,accepted,accepted
+entry,open,next_close,honest,accepted,warned
+entry,high,open,cheating,refused,can't be written
+entry,high,close,cheating,refused,warned
+entry,high,next_open,honest,accepted,accepted
+entry,high,next_close,honest,accepted,warned
+entry,low,open,cheating,refused,can't be written
+entry,low,close,cheating,refused,warned
+entry,low,next_open,honest,accepted,accepted
+entry,low,next_close,honest,accepted,warned
+entry,volume,open,cheating,refused,can't be written
+entry,volume,close,cheating,refused,warned
+entry,volume,next_open,honest,accepted,accepted
+entry,volume,next_close,honest,accepted,warned
+entry,close,open,cheating,refused,can't be written
+entry,close,close,cheating,refused,warned
+entry,close,next_open,honest,accepted,accepted
+entry,close,next_close,honest,accepted,warned
+exit,close[1],open,honest,accepted,can't be written
+exit,close[1],close,honest,accepted,accepted
+exit,close[1],next_open,honest,accepted,accepted
+exit,close[1],next_close,honest,accepted,accepted
+exit,open,open,cheating,refused,can't be written
+exit,open,close,honest,accepted,accepted
+exit,open,next_open,honest,accepted,accepted
+exit,open,next_close,honest,accepted,accepted
+exit,high,open,cheating,refused,can't be written
+exit,high,close,cheating,refused,refused
+exit,high,next_open,honest,accepted,accepted
+exit,high,next_close,honest,accepted,accepted
+exit,low,open,cheating,refused,can't be written
+exit,low,close,cheating,refused,refused
+exit,low,next_open,honest,accepted,accepted
+exit,low,next_close,honest,accepted,accepted
+exit,volume,open,cheating,refused,can't be written
+exit,volume,close,cheating,refused,refused
+exit,volume,next_open,honest,accepted,accepted
+exit,volume,next_close,honest,accepted,accepted
+exit,close,open,cheating,refused,can't be written
+exit,close,close,cheating,refused,refused
+exit,close,next_open,honest,accepted,accepted
+exit,close,next_close,honest,accepted,accepted

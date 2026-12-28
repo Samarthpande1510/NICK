@@ -1,0 +1,16 @@
+what,size,period,nick_seconds,weir_seconds
+check,10 signals,,0.0045,0.0083
+check,100 signals,,0.0400,0.1006
+check,1000 signals,,0.7618,4.9458
+backtest,10 stocks,1 years,0.0111,0.0271
+backtest,50 stocks,1 years,0.0169,0.0983
+backtest,200 stocks,1 years,0.0333,0.3645
+backtest,500 stocks,1 years,0.0658,0.9014
+backtest,10 stocks,5 years,0.0579,0.0358
+backtest,50 stocks,5 years,0.0888,0.1366
+backtest,200 stocks,5 years,0.1724,0.5892
+backtest,500 stocks,5 years,0.3619,1.5204
+backtest,10 stocks,15 years,0.1697,0.0507
+backtest,50 stocks,15 years,0.2601,0.2600
+backtest,200 stocks,15 years,0.5326,0.9565
+backtest,500 stocks,15 years,1.0495,2.2308
