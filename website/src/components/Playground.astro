@@ -1,0 +1,330 @@
+---
+const docs = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<div class="playground not-content" data-docs={docs}>
+  <div class="bar">
+    <button class="run" type="button">Run</button>
+    <label>
+      Start from
+      <select name="example">
+        <option value="">an example…</option>
+        <option value="trend">Follow the trend</option>
+        <option value="breakout">Breakout</option>
+        <option value="dip">Buy the dip</option>
+        <option value="cheat">One that cheats</option>
+      </select>
+    </label>
+    <label>
+      Test on
+      <select name="period">
+        <option value="2023">2023</option>
+        <option value="2024">2024</option>
+        <option value="both">both years</option>
+      </select>
+    </label>
+    <span class="status" role="status">Starting NICK. The first time takes a little longer.</span>
+  </div>
+  <div class="sides">
+    <div class="editor"></div>
+    <section class="results" aria-label="Results" aria-live="polite">
+      <h2>Your results show up here</h2>
+      <p>Press Run. NICK first checks that your strategy never peeks at the future. Then it tests it on 60 made-up stocks.</p>
+      <p>Change a number, like 20 to 10, and run it again.</p>
+    </section>
+  </div>
+  <noscript>This page needs JavaScript to run NICK.</noscript>
+</div>
+
+<script>
+  import '../playground/page';
+</script>
+
+<style is:global>
+  html:has(.playground) {
+    --sl-content-width: 84rem;
+  }
+  .playground {
+    display: grid;
+    gap: 1rem;
+  }
+  .playground .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .playground .run {
+    min-width: 6rem;
+    padding: 0.45rem 1.5rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--moon);
+    color: #0b1d2e;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .playground .run:hover {
+    background: #fffbe2;
+  }
+  .playground :is(button, select, summary, a, .chart):focus-visible {
+    outline: 2px solid var(--swan);
+    outline-offset: 2px;
+  }
+  .playground label {
+    color: var(--dusk);
+  }
+  .playground select {
+    margin-left: 0.35rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #0a1c2d;
+    color: var(--sl-color-gray-1);
+    font: inherit;
+  }
+  .playground .status {
+    color: var(--sl-color-gray-3);
+  }
+  .playground .sides {
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .playground .sides > * {
+    min-width: 0;
+  }
+  @media (min-width: 64rem) {
+    .playground .sides {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .playground .cm-editor {
+    min-height: 26rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #050f1a;
+    color: #d8e4ea;
+    font-size: 0.95rem;
+  }
+  .playground .cm-editor.cm-focused {
+    outline: 1px solid var(--swan);
+  }
+  .playground .cm-scroller {
+    font-family: var(--__sl-font-mono);
+    line-height: 1.65;
+  }
+  .playground .cm-content {
+    padding-block: 0.75rem;
+    caret-color: var(--moon);
+  }
+  .playground .cm-gutters {
+    border: 0;
+    background: transparent;
+    color: var(--sl-color-gray-4);
+  }
+  .playground .cm-tooltip {
+    max-width: min(32rem, 90vw);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #0a1c2d;
+    color: var(--sl-color-gray-1);
+  }
+  .playground .cm-diagnosticText {
+    white-space: pre-wrap;
+  }
+
+  .playground .results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .playground .results.old {
+    opacity: 0.5;
+  }
+  .playground .results :is(h2, p, dl, dd, pre) {
+    margin: 0;
+  }
+  .playground .results h2 {
+    font-size: 1.7rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .playground .results a,
+  .playground .where {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--swan);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+  .playground .outcome {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .playground .outcome + .outcome {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .playground .problem {
+    padding: 1rem;
+    border: 1px solid rgba(255, 156, 133, 0.45);
+    border-radius: 6px;
+    background: rgba(5, 15, 26, 0.8);
+  }
+  .playground .problem.warning {
+    border-color: rgba(240, 234, 201, 0.4);
+  }
+  .playground .problem pre {
+    overflow-x: auto;
+    font-family: var(--__sl-font-mono);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .playground .problem .wrap {
+    padding-left: 2em;
+    text-indent: -2em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .playground .problem .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 0.75rem;
+  }
+  .playground .stopped {
+    color: #ff9c85;
+  }
+  .playground .fair {
+    color: var(--swan);
+  }
+  .playground .headline strong {
+    color: var(--moon);
+  }
+  .playground .note {
+    color: var(--sl-color-gray-3);
+    font-size: 1.05rem;
+  }
+  .playground .results code {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.86em;
+  }
+
+  .playground .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0.75rem 1.25rem;
+  }
+  .playground .stats dt {
+    color: var(--sl-color-gray-3);
+    font-size: 1rem;
+  }
+  .playground .stats dd {
+    color: var(--moon);
+    font-size: 1.3rem;
+  }
+  .playground summary {
+    cursor: pointer;
+    color: var(--swan);
+  }
+  .playground .scroll {
+    max-height: 20rem;
+    margin-top: 0.5rem;
+    overflow: auto;
+  }
+  .playground table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .playground :is(th, td) {
+    padding: 0.3rem 0.75rem 0.3rem 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .playground :is(th, td):last-child {
+    text-align: right;
+  }
+
+  .playground .chart {
+    position: relative;
+    border-radius: 6px;
+  }
+  .playground .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    font-size: 1rem;
+  }
+  .playground .legend span::before,
+  .playground .tip div::before {
+    content: '';
+    display: inline-block;
+    width: 1.1rem;
+    margin-right: 0.45rem;
+    border-top: 2px solid var(--sl-color-gray-3);
+    vertical-align: 0.3em;
+  }
+  .playground .legend .mine::before,
+  .playground .tip .mine::before {
+    border-color: #1fa3ba;
+  }
+  .playground .chart svg {
+    display: block;
+    touch-action: pan-y;
+  }
+  .playground .chart text {
+    fill: var(--sl-color-gray-3);
+    font-size: 0.875rem;
+  }
+  .playground .chart .grid {
+    stroke: rgba(143, 211, 218, 0.1);
+  }
+  .playground .chart .zero {
+    stroke: rgba(143, 211, 218, 0.4);
+  }
+  .playground .chart .hair {
+    stroke: var(--sl-color-gray-3);
+  }
+  .playground .chart polyline {
+    fill: none;
+    stroke: var(--sl-color-gray-3);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .playground .chart polyline.mine {
+    stroke: #1fa3ba;
+  }
+  .playground .chart circle {
+    fill: var(--sl-color-gray-3);
+    stroke: #06111d;
+    stroke-width: 2;
+  }
+  .playground .chart circle.mine {
+    fill: #1fa3ba;
+  }
+  .playground .tip {
+    position: absolute;
+    top: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #0a1c2d;
+    font-size: 1rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .playground .tip strong {
+    color: var(--moon);
+  }
+</style>

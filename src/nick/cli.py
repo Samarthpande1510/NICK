@@ -1,4 +1,4 @@
-"""Command line: nk check | explain | run | data."""
+"""Command line: nk check | explain | run | fmt | data | lsp."""
 
 from __future__ import annotations
 
@@ -14,8 +14,10 @@ from typing import TYPE_CHECKING
 from nick import __version__
 from nick import ast as A
 from nick.checker import ProgramResult, check_program
-from nick.diagnostics import Diagnostic
-from nick.parser import ParseError, parse
+from nick.diagnostics import Diagnostic, Severity, docs_url
+from nick.editor import as_dict
+from nick.format import FormatError, format_source
+from nick.parser import ParseError, parse_all
 
 if TYPE_CHECKING:
     from nick.data.nifty import Dataset
@@ -26,11 +28,24 @@ DATA = Path("data/nifty50")
 
 def _load(path: Path) -> tuple[str, A.Program | None, int]:
     src = path.read_text(encoding="utf-8")
-    try:
-        return src, parse(src), 0
-    except ParseError as e:
-        print(e.diagnostic.render(src, str(path)), file=sys.stderr)
-        return src, None, 2
+    prog, broken = parse_all(src)
+    if not broken:
+        return src, prog, 0
+    _print_broken(broken, src, path)
+    return src, None, 2
+
+
+def _print_broken(broken: list[Diagnostic], src: str, path: Path) -> None:
+    print("\n\n".join(d.render(src, str(path)) for d in broken), file=sys.stderr)
+    print(file=sys.stderr)
+    print(f"{path}: {len(broken)} error(s)", file=sys.stderr)
+    _read_more(broken)
+
+
+def _read_more(diags: list[Diagnostic]) -> None:
+    codes = dict.fromkeys(d.code for d in diags if d.severity is Severity.ERROR)
+    for c in list(codes)[:3]:
+        print(f"  more about {c.name}: {docs_url(c)}", file=sys.stderr)
 
 
 def _report(r: ProgramResult, src: str, path: Path) -> None:
@@ -53,21 +68,7 @@ def _report(r: ProgramResult, src: str, path: Path) -> None:
     if not r.ok or n_warn:
         out = sys.stdout if r.ok else sys.stderr
         print(f"{path}: {n_err} error(s), {n_warn} warning(s)", file=out)
-
-
-def _as_dict(d: Diagnostic) -> dict[str, object]:
-    return {
-        "code": f"NICK-{d.code.name}",
-        "severity": d.severity.value,
-        "message": d.message,
-        "line": d.span.line,
-        "col": d.span.col,
-        "end_line": d.span.end_line,
-        "end_col": d.span.end_col,
-        "label": d.label,
-        "notes": list(d.notes),
-        "help": d.help,
-    }
+    _read_more(diags)
 
 
 def cmd_check_json(files: list[str]) -> int:
@@ -75,17 +76,17 @@ def cmd_check_json(files: list[str]) -> int:
     out = []
     for p in files:
         src = Path(p).read_text(encoding="utf-8")
-        try:
-            r = check_program(parse(src))
-        except ParseError as e:
-            out.append({"file": p, "ok": False, "diagnostics": [_as_dict(e.diagnostic)]})
+        prog, broken = parse_all(src)
+        if broken or prog is None:
+            out.append({"file": p, "ok": False, "diagnostics": [as_dict(d) for d in broken]})
             worst = max(worst, 2)
             continue
+        r = check_program(prog)
         out.append(
             {
                 "file": p,
                 "ok": r.ok,
-                "diagnostics": [_as_dict(d) for d in r.all_diagnostics],
+                "diagnostics": [as_dict(d) for d in r.all_diagnostics],
                 "assumptions": r.assumptions,
                 "strategies": [
                     {"name": res.strategy.name, "universe": res.strategy.on, "ok": res.ok}
@@ -113,6 +114,41 @@ def cmd_check(args: argparse.Namespace) -> int:
         if not r.ok:
             worst = max(worst, 1)
     return worst
+
+
+def cmd_fmt(args: argparse.Namespace) -> int:
+    code = 0
+    for p in args.files:
+        path = Path(p)
+        src = sys.stdin.read() if p == "-" else path.read_text(encoding="utf-8")
+        try:
+            new = format_source(src)
+        except ParseError:
+            _print_broken(parse_all(src)[1], src, path)
+            print(f"{path}: not changed, fix the errors above first", file=sys.stderr)
+            code = 2
+            continue
+        except FormatError as e:
+            print(f"{path}: {e}", file=sys.stderr)
+            code = 2
+            continue
+        if p == "-":
+            sys.stdout.write(new)
+        elif new == src:
+            print(f"{path}: already tidy")
+        elif args.check:
+            print(f"{path}: would change")
+            code = max(code, 1)
+        else:
+            path.write_text(new, encoding="utf-8")
+            print(f"{path}: tidied")
+    return code
+
+
+def cmd_lsp(args: argparse.Namespace) -> int:
+    from nick.lsp import serve
+
+    return serve()
 
 
 def cmd_explain(args: argparse.Namespace) -> int:
@@ -220,11 +256,8 @@ def cmd_run(args: argparse.Namespace) -> int:
     from nick.evaluator import EvalError
 
     path = Path(args.file)
-    src = path.read_text(encoding="utf-8")
-    try:
-        prog = parse(src)
-    except ParseError as e:
-        print(e.diagnostic.render(src, str(path)))
+    src, prog, _ = _load(path)
+    if prog is None:
         return 1
     r = check_program(prog)
     if not r.ok:
@@ -540,6 +573,15 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--capital", type=float, default=1_000_000.0)
     r.add_argument("--out", default="results", help="where to save equity and trades")
     r.set_defaults(fn=cmd_run)
+
+    f = sub.add_parser("fmt", help="tidy the layout of strategy files")
+    f.add_argument("files", nargs="+", help="files to tidy, or - to read from another program")
+    f.add_argument("--check", action="store_true", help="only say what would change")
+    f.set_defaults(fn=cmd_fmt)
+
+    ls = sub.add_parser("lsp", help="run the language server (your editor starts this)")
+    ls.add_argument("--stdio", action="store_true", help="accepted, because some editors add it")
+    ls.set_defaults(fn=cmd_lsp)
 
     d = sub.add_parser("data", help="download and inspect market data")
     dsub = d.add_subparsers(dest="data_cmd", required=True)

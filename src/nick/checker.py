@@ -6,7 +6,7 @@ import difflib
 from dataclasses import dataclass, field
 
 from nick import ast as A
-from nick.avail import ALWAYS, NEVER, Avail, ExecEvent, Phase, join_all
+from nick.avail import ALWAYS, ANNOTATION_NAMES, NEVER, Avail, ExecEvent, Phase, join_all
 from nick.builtins import (
     BUILTINS,
     HOWS,
@@ -17,7 +17,7 @@ from nick.builtins import (
     Ty,
 )
 from nick.catalog import MEMBERSHIP_STAMP, PUBLICATION_PHASE, Environment, Role
-from nick.diagnostics import Code, Diagnostic, DiagnosticBag, Severity
+from nick.diagnostics import Code, Diagnostic, DiagnosticBag, Edit, Fix, Severity
 
 ALLOWABLE = {
     "survivorship": Code.E008,
@@ -33,6 +33,56 @@ POSITION_VALUES = {
     "entry_price": "the price your entry filled at",
     "bars_held": "the number of bars since your entry filled",
     "pnl": "your profit so far, as a fraction of the entry price",
+}
+
+# what other languages and older NICK call these
+OTHER_NAMES = {
+    "abs": "magnitude",
+    "nz": "if_missing",
+    "fillna": "if_missing",
+    "rsi": "relative_strength_index",
+    "rising": "climbing",
+    "falling": "dropping",
+    "inverse_vol": "inverse_volatility",
+    "highest": "rolling_max",
+    "lowest": "rolling_min",
+    "rolling_mean": "sma",
+    "moving_average": "sma",
+    "average": "sma",
+    "ma": "sma",
+    "avg": "sma",
+    "ewm": "ema",
+    "stdev": "rolling_std",
+    "stddev": "rolling_std",
+    "rolling_stdev": "rolling_std",
+    "sum": "rolling_sum",
+    "crossover": "crosses_above",
+    "cross_above": "crosses_above",
+    "crossunder": "crosses_below",
+    "cross_below": "crosses_below",
+    "pct_change": "returns",
+    "roc": "returns",
+    "change": "momentum",
+    "diff": "momentum",
+    "median": "middle",
+    "ln": "log",
+    "ffill_na": "ffill",
+}
+LAG_FUNCTIONS = {"shift", "lag", "delay", "ref", "previous", "prev"}
+OTHER_FIELDS = {
+    "price": "close",
+    "vol": "volume",
+    "adjusted_close": "close",
+    "True": "true",
+    "False": "false",
+}
+
+_PAST_VERSION = {
+    "zscore": "expanding_zscore",
+    "mean": "expanding_mean",
+    "std": "expanding_std",
+    "bfill": "ffill",
+    "interpolate": "ffill",
 }
 
 _CAUSE = {
@@ -55,6 +105,7 @@ class Reason:
     span: A.Span
     code: Code | None = None
     cause: Reason | None = None
+    expr: A.Expr | None = None
 
     def root_code(self) -> Code | None:
         found: Reason | None = None
@@ -153,6 +204,35 @@ class CheckResult:
         return "\n\n".join(d.render(source, filename) for d in self.diagnostics)
 
 
+def call_shape(b: Builtin) -> str:
+    return f"{b.name}({', '.join(a.value for a in b.args)})"
+
+
+def _closest(name: str, pool: list[str]) -> str | None:
+    if name.lower() in pool:
+        return name.lower()
+    m = difflib.get_close_matches(name, pool, n=1)
+    return m[0] if m else None
+
+
+def annotation(stamp: Avail) -> str | None:
+    """The `@` label that means `stamp`, if there is one."""
+    for back in range(1000) if stamp.bar < 0 else (0,):
+        for name, base in ANNOTATION_NAMES.items():
+            if base.shift(-back) == stamp:
+                return f"@{name}[{back}]" if back and not base.is_always else f"@{name}"
+    return None
+
+
+def _word_span(e: A.Expr, word: str) -> A.Span:
+    s = e.span
+    return A.Span(s.line, s.col, s.line, s.col + len(word))
+
+
+def _change(span: A.Span, new: str) -> Fix:
+    return Fix.replace(f"change to `{new}`", span, new)
+
+
 class _Checker:
     def __init__(self, strategy: A.Strategy, env: Environment) -> None:
         self.s = strategy
@@ -177,18 +257,25 @@ class _Checker:
         label: str = "",
         notes: tuple[str, ...] = (),
         help: str | None = None,
+        fix: Fix | None = None,
     ) -> None:
-        self.diags.add(Diagnostic(code, msg, span, label, notes, help))
+        self.diags.add(Diagnostic(code, msg, span, label, notes, help, fix=fix))
 
     def expr_err(
-        self, code: Code, msg: str, span: A.Span, label: str = "", help: str | None = None
+        self,
+        code: Code,
+        msg: str,
+        span: A.Span,
+        label: str = "",
+        help: str | None = None,
+        fix: Fix | None = None,
     ) -> None:
         if self._report:
-            self.err(code, msg, span, label, help=help)
+            self.err(code, msg, span, label, help=help, fix=fix)
 
     def _suggest(self, name: str, pool: list[str]) -> str | None:
-        m = difflib.get_close_matches(name, pool, n=1)
-        return f"did you mean `{m[0]}`?" if m else None
+        m = _closest(name, pool)
+        return f"did you mean `{m}`?" if m else None
 
     def _names_in_scope(self) -> list[str]:
         return [*self.signals, *self.params, *self.data, *self.env.fields]
@@ -263,6 +350,13 @@ class _Checker:
                     f"unknown universe `{self.s.on}`",
                     self.s.on_span,
                     help=f"declare it above the strategy: `universe {self.s.on} {{ NIFTY50_PIT }}`",
+                    fix=Fix.replace(
+                        f"add `universe {self.s.on}`",
+                        self.s.block.start,
+                        f"universe {self.s.on} {{ NIFTY50_PIT }}\n\n",
+                    )
+                    if self.s.block.line
+                    else None,
                 )
             else:
                 self.err(Code.E105, "strategy has no universe", self.s.span)
@@ -398,6 +492,9 @@ class _Checker:
                     "without a publication time NICK cannot tell which rows existed at each bar",
                 ),
                 help=f"add `known_at({pubs[0]} + 1)`" if pubs else None,
+                fix=Fix.replace("add `known_at`", d.span.end, f" known_at({pubs[0]} + 1)")
+                if pubs
+                else None,
             )
             return
         k = d.known_at
@@ -419,6 +516,9 @@ class _Checker:
                     ),
                 ),
                 help=f"use `known_at({pubs[0]})`" if pubs else None,
+                fix=Fix.replace(f"use `{pubs[0]}`", k.span, f"known_at({pubs[0]})")
+                if pubs
+                else None,
             )
             return
         if k.lag_bars < 0:
@@ -510,6 +610,7 @@ class _Checker:
             ),
             help=(MEMBERS_HELP if u.files else "use a point-in-time universe such as NIFTY50_PIT")
             + ", or write `allow survivorship` to accept and report the bias",
+            fix=_change(u.span, "NIFTY50_PIT") if u.name == "NIFTY50" and not u.files else None,
         )
         self.membership = (MEMBERSHIP_STAMP, Reason("membership (error reported)", u.span))
 
@@ -675,6 +776,9 @@ class _Checker:
                     f"declared {sig.declared}",
                     notes=(f"because of `{root.text}`",),
                     help=f"declare it as {t.stamp} or remove the annotation",
+                    fix=_change(sig.declared_span, label)
+                    if (label := annotation(t.stamp)) and sig.declared_span.line
+                    else None,
                 )
 
     def signal_timed(self, sig: A.Signal) -> Timed:
@@ -736,7 +840,14 @@ class _Checker:
 
     def expect(self, t: Timed, ty: Ty, span: A.Span, what: str) -> None:
         if t.ty != ty:
-            self.expr_err(Code.E102, f"{what} must be a {ty.value}, found a {t.ty.value}", span)
+            help_ = None
+            if ty is Ty.BOOL and t.ty is Ty.NUM:
+                help_ = "compare it with something, such as `> 0`"
+            elif ty is Ty.NUM and t.ty is Ty.BOOL:
+                help_ = "to turn yes or no into a number, write `if(condition, 1, 0)`"
+            self.expr_err(
+                Code.E102, f"{what} must be a {ty.value}, found a {t.ty.value}", span, help=help_
+            )
 
     def timed_name(self, e: A.Name) -> Timed:
         i = e.ident
@@ -770,14 +881,27 @@ class _Checker:
                     return Timed(
                         Ty.NUM, Avail.at(0, Phase.CLOSE), Reason(f"`{i}` (allowed)", e.span)
                     )
-                return Timed(Ty.NUM, NEVER, Reason(f"`{i}`: {f.leak_reason}", e.span, Code.E006))
+                return Timed(
+                    Ty.NUM, NEVER, Reason(f"`{i}`: {f.leak_reason}", e.span, Code.E006, expr=e)
+                )
             return Timed(
                 Ty.NUM,
                 f.stamp,
                 Reason(f"`{i}` is known at the {f.stamp.phase.label} of each bar", e.span),
             )
+        guess = OTHER_FIELDS.get(i) or _closest(i, self._names_in_scope())
+        if guess is None and i in BUILTINS:
+            help_ = f"`{i}` is a function, so it needs brackets: `{call_shape(BUILTINS[i])}`"
+        elif guess is not None:
+            help_ = f"did you mean `{guess}`?"
+        else:
+            help_ = f"to make it, add `signal {i} = ...` or `int {i} = ...` to the strategy"
         self.expr_err(
-            Code.E100, f"unknown name `{i}`", e.span, help=self._suggest(i, self._names_in_scope())
+            Code.E100,
+            f"unknown name `{i}`",
+            e.span,
+            help=help_,
+            fix=_change(e.span, guess) if guess else None,
         )
         return Timed(Ty.NUM, ALWAYS, Reason(f"`{i}` (unknown)", e.span))
 
@@ -820,7 +944,9 @@ class _Checker:
                 Code.E103,
                 "a lag must be a whole number known at compile time",
                 e.k.span,
-                help="use a plain number or an `int` constant",
+                help="write how many bars ago: `x[1]` is yesterday, not `x[t-1]`"
+                if any(isinstance(n, A.Name) and n.ident == "t" for n in A.walk(e.k))
+                else "use a plain number or an `int` constant",
             )
             return t
         k = int(kv)
@@ -843,15 +969,29 @@ class _Checker:
             max(0, t.lead - k),
         )
 
+    def unknown_function(self, e: A.Call) -> None:
+        span = _word_span(e, e.fn)
+        fix = None
+        guess = OTHER_NAMES.get(e.fn.lower()) or _closest(e.fn, list(BUILTINS))
+        if e.fn.lower() in LAG_FUNCTIONS and len(e.args) == 2:
+            new = f"{A.pretty(e.args[0], 9)}[{A.pretty(e.args[1])}]"
+            help_ = f"an older value is written with square brackets: `{new}`"
+            step = self.const_value(e.args[1])
+            if isinstance(step, float) and step > 0:
+                fix = _change(e.span, new)
+        elif e.fn in self._names_in_scope():
+            help_ = f"`{e.fn}` is a value, not a function; for an older value write `{e.fn}[1]`"
+        elif guess is not None:
+            help_ = f"did you mean `{guess}`?"
+            fix = _change(span, guess)
+        else:
+            help_ = "every function is listed at https://samarthpande1510.github.io/NICK/functions/find/"
+        self.expr_err(Code.E100, f"unknown function `{e.fn}`", span, help=help_, fix=fix)
+
     def timed_call(self, e: A.Call) -> Timed:
         b = BUILTINS.get(e.fn)
         if b is None:
-            self.expr_err(
-                Code.E100,
-                f"unknown function `{e.fn}`",
-                e.span,
-                help=self._suggest(e.fn, list(BUILTINS)),
-            )
+            self.unknown_function(e)
             for a in e.args:
                 self.timed(a)
             return Timed(Ty.NUM, ALWAYS, Reason(f"`{e.fn}` (unknown)", e.span))
@@ -861,14 +1001,22 @@ class _Checker:
                 Code.E101,
                 f"`{b.name}` takes {len(b.args)} argument(s), got {len(e.args)}",
                 e.span,
-                help=f"{b.name}({', '.join(a.value for a in b.args)})",
+                help=f"{call_shape(b)}: {b.doc[0].lower()}{b.doc[1:]}"
+                if b.doc[1:2].islower()
+                else f"{call_shape(b)}: {b.doc}",
             )
             return Timed(b.result, ALWAYS, Reason(f"`{b.name}` (bad call)", e.span))
         allowed_kw = dict(b.optional)
         kw: dict[str, A.Expr] = {}
         for k, v in e.kwargs:
             if k not in allowed_kw:
-                self.expr_err(Code.E101, f"`{b.name}` has no option `{k}`", v.span)
+                options = " or ".join(f"`{o}`" for o in allowed_kw)
+                self.expr_err(
+                    Code.E101,
+                    f"`{b.name}` has no option `{k}`",
+                    v.span,
+                    help=f"it has {options}" if options else "it has no options",
+                )
             else:
                 kw[k] = v
 
@@ -960,13 +1108,19 @@ class _Checker:
                         f"`{here}` uses every bar in the data, including future ones",
                         e.span,
                         Code.E003,
+                        expr=e,
                     ),
                 )
             case Timing.BACKFILL:
                 return Timed(
                     b.result,
                     NEVER,
-                    Reason(f"`{here}` fills gaps with values that arrive later", e.span, Code.E010),
+                    Reason(
+                        f"`{here}` fills gaps with values that arrive later",
+                        e.span,
+                        Code.E010,
+                        expr=e,
+                    ),
                 )
             case Timing.CROSS_SECTION:
                 mstamp, mreason = self.membership
@@ -1010,7 +1164,7 @@ class _Checker:
                 stamp, reason = mstamp, mreason
             lead = t.lead if stamp == t.stamp else 0
             infos.append(RuleInfo(r, stamp, r.event))
-            self.decide(stamp, reason, r.event, r.cond, f"{r.title} rule", lead)
+            self.decide(stamp, reason, r.event, r.cond, f"{r.title} rule", lead, r)
         for z in self.s.of_type(A.Size):
             self.check_size(z, infos)
         for b in self.s.of_type(A.Best):
@@ -1059,6 +1213,7 @@ class _Checker:
         where: A.Expr,
         what: str,
         lead: int = 0,
+        rule: A.Rule | None = None,
     ) -> None:
         if stamp.known_strictly_before(event.stamp):
             return
@@ -1101,7 +1256,35 @@ class _Checker:
             msg = f"{what} uses a value that is not known until {stamp}"
         else:
             msg = f"{what} depends on {_CAUSE[code]}"
-        self.err(code, msg, span, label, tuple(notes), help_text)
+        fix = self._quick_fix(code, root, stamp, rule)
+        self.err(code, msg, span, label, tuple(notes), help_text, fix)
+
+    def _quick_fix(self, code: Code, root: Reason, stamp: Avail, rule: A.Rule | None) -> Fix | None:
+        if code is Code.E001 and rule is not None and rule.event_span.line:
+            later = [e.keyword for e in ExecEvent if stamp < e.stamp]
+            if later:
+                return Fix.replace(f"trade at `{later[0]}`", rule.event_span, later[0])
+        e = root.expr
+        if isinstance(e, A.Call) and e.fn in _PAST_VERSION:
+            return self._rename(e.fn, _PAST_VERSION[e.fn], e.span.line)
+        if isinstance(e, A.Name) and e.ident == "adj_close":
+            return self._rename(e.ident, "close", e.span.line)
+        return None
+
+    def _rename(self, old: str, new: str, line: int) -> Fix:
+        """Changes every `old` on the line, since one left over would be the same mistake."""
+        exprs = [x.expr for x in self.s.of_type(A.Signal)]
+        exprs += [x.expr for x in self.s.of_type(A.Best)]
+        exprs += [r.cond for r in self.s.of_type(A.Rule)]
+        exprs += [z.weight for z in self.s.of_type(A.Size) if z.weight is not None]
+        spans = {
+            _word_span(n, old)
+            for e in exprs
+            for n in A.walk(e)
+            if n.span.line == line and old == getattr(n, "fn", getattr(n, "ident", None))
+        }
+        edits = sorted(spans, key=lambda x: x.col)
+        return Fix(f"change to `{new}`", tuple(Edit(x, new) for x in edits))
 
     def _fix_for(self, code: Code, root: Reason, event: ExecEvent, stamp: Avail) -> str | None:
         if code is Code.E001:
@@ -1266,9 +1449,25 @@ def missing_lines(s: A.Strategy) -> list[Diagnostic]:
                 s.span,
                 notes=("a result without them isn't accurate; if it is nothing, write 0%",),
                 help=how,
+                fix=_add_to_assume(s, [line for _, line in missing]),
             )
         )
     return out
+
+
+def _add_to_assume(s: A.Strategy, lines: list[str]) -> Fix | None:
+    title = "add " + " and ".join(f"`{x}`" for x in lines)
+    there: list[A.Cost | A.CashEarns] = [*s.of_type(A.Cost), *s.of_type(A.CashEarns)]
+    if there:
+        span = there[0].span
+        return Fix.replace(title, span.end, "\n" + " " * (span.col - 1) + lines[0])
+    others = (A.Impact, A.FillLimit, A.ShortCosts, A.Delisting)
+    if s.block.line == 0 or any(isinstance(d, others) for d in s.decls):
+        return None
+    inner = " " * (s.block.col + 3)
+    body = "".join(f"{inner}    {x}\n" for x in lines)
+    brace = A.Span(s.block.end_line, s.block.end_col - 1, s.block.end_line, s.block.end_col - 1)
+    return Fix.replace(title, brace, f"\n{inner}assume {{\n{body}{inner}}}\n")
 
 
 def _own_file_errors(u: A.UniverseDef) -> list[Diagnostic]:

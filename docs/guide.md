@@ -36,6 +36,7 @@ error[NICK-E001]: enter long rule uses a value that is not known until close of 
    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ known at close of t
   = note: the enter long rule executes at close of t; it may use only values known strictly before that
   = help: execute_at price(next_open), or lag the signal by one bar with [1]
+  = try:  entry long when crosses_above(fast_ma, slow_ma) execute_at price(next_open)
 ```
 
 ## What it catches
@@ -79,6 +80,8 @@ Strategy files use the `.nick` extension.
 nk check corpus/clean/c01_sma_cross.nick
 nk run corpus/clean/c01_sma_cross.nick    # backtest on data/nifty50; --start, --end, --capital, --data
 nk explain corpus/clean/c16_breakout.nick
+nk fmt my_strategy.nick                   # tidy the layout; --check only looks
+nk lsp                                    # language server, started by your editor
 nk data download --start 2010-01-01      # NIFTY 50 daily, into data/nifty50
 nk data nse                              # then take every price from NSE's own daily files
 nk data check
