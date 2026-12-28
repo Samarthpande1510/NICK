@@ -18,6 +18,15 @@ class Span:
     def unknown() -> Span:
         return Span(0, 0, 0, 0)
 
+    @property
+    def end(self) -> Span:
+        """The empty spot just after this span, for inserting text."""
+        return Span(self.end_line, self.end_col, self.end_line, self.end_col)
+
+    @property
+    def start(self) -> Span:
+        return Span(self.line, self.col, self.line, self.col)
+
     def merge(self, other: Span) -> Span:
         if self.line == 0:
             return other
@@ -111,6 +120,7 @@ class Signal:
     declared: Avail | None = None
     declared_span: Span = field(default=NOSPAN, compare=False)
     span: Span = field(default=NOSPAN, compare=False)
+    name_span: Span = field(default=NOSPAN, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -266,6 +276,7 @@ class Strategy:
     span: Span = field(default=NOSPAN, compare=False)
     on: str = ""
     on_span: Span = field(default=NOSPAN, compare=False)
+    block: Span = field(default=NOSPAN, compare=False)
 
     def of_type[T](self, cls: type[T]) -> list[T]:
         return [d for d in self.decls if isinstance(d, cls)]

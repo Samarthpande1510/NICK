@@ -51,6 +51,54 @@ class Severity(enum.Enum):
     WARNING = "warning"
 
 
+DOCS = "https://samarthpande1510.github.io/NICK/errors/"
+
+_TYPING_PAGES = {
+    Code.E100: "e100-unknown-name",
+    Code.E101: "e101-wrong-number-of-things-in-the-brackets",
+    Code.E102: "e102-the-wrong-kind-of-value",
+    Code.E103: "e103-must-be-a-fixed-number",
+    Code.E104: "e104-written-twice",
+    Code.E105: "e105-something-is-missing",
+    Code.E106: "e106-nick-cant-read-this-part",
+    Code.W001: "w001-a-problem-you-accepted",
+    Code.W002: "w002-never-used",
+}
+
+
+def docs_url(code: Code) -> str:
+    page = _TYPING_PAGES.get(code)
+    return f"{DOCS}typing/#{page}" if page else f"{DOCS}{code.name.lower()}/"
+
+
+@dataclass(frozen=True)
+class Edit:
+    span: Span
+    new: str
+
+
+@dataclass(frozen=True)
+class Fix:
+    """A change that an editor can make for you."""
+
+    title: str
+    edits: tuple[Edit, ...]
+
+    @staticmethod
+    def replace(title: str, span: Span, new: str) -> Fix:
+        return Fix(title, (Edit(span, new),))
+
+    def apply(self, source: str) -> str:
+        starts = [0]
+        for line in source.split("\n"):
+            starts.append(starts[-1] + len(line) + 1)
+        for e in sorted(self.edits, key=lambda e: (e.span.line, e.span.col), reverse=True):
+            a = starts[e.span.line - 1] + e.span.col - 1
+            z = starts[e.span.end_line - 1] + e.span.end_col - 1
+            source = source[:a] + e.new + source[z:]
+        return source
+
+
 @dataclass(frozen=True)
 class Diagnostic:
     code: Code
@@ -60,6 +108,7 @@ class Diagnostic:
     notes: tuple[str, ...] = ()
     help: str | None = None
     severity: Severity = Severity.ERROR
+    fix: Fix | None = None
 
     @property
     def is_lookahead(self) -> bool:
@@ -90,7 +139,21 @@ class Diagnostic:
             first, *rest = self.help.splitlines()
             lines.append(f"  = help: {first}")
             lines += [" " * 10 + x for x in rest]
+        if fixed := self._fixed_line(source):
+            lines.append(f"  = try:  {fixed}")
         return "\n".join(lines)
+
+    def _fixed_line(self, source: str | None) -> str | None:
+        """The whole line after the fix, when the fix stays on one line."""
+        if source is None or self.fix is None:
+            return None
+        spans = [e.span for e in self.fix.edits]
+        n = spans[0].line
+        one_line = all(s.line == s.end_line == n for s in spans)
+        if not one_line or any("\n" in e.new for e in self.fix.edits):
+            return None
+        lines = self.fix.apply(source).splitlines()
+        return lines[n - 1].strip() if 0 < n <= len(lines) else None
 
 
 @dataclass
