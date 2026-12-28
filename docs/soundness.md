@@ -83,7 +83,7 @@ the computed one only when it is later; an earlier one is error E005. ∎
   all stocks at once, so S is included.
 - **`e[k]`** has stamp `a` moved by `-k` days, which on day `u` is the moment of `e` on day `u - k`. This holds for a
   negative `k` too.
-- **Trailing windows, `ema`, `relative_strength_index`, `rolling_slope`, expanding functions, `ffill`, `bars_since`** read days `v <= u`
+- **Trailing windows, `ema`, `relative_strength_index`, `average_true_range`, `rolling_slope`, expanding functions, `ffill`, `bars_since`** read days `v <= u`
   only, and `a@v <= a@u < m`.
 - **Centered windows** of length `n` read up to day `u + (n-1) div 2`, and the stamp is moved ahead by that much.
   **`future(e, k)` and `lead(e, k)`** are the same with `k`.

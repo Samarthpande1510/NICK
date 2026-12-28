@@ -157,7 +157,7 @@ Each expression has a value type (number or bool) and a stamp. Writing `A(e)` fo
 | --- | --- |
 | `e1 op e2`, `f(e1, ..., en)` pointwise, `if(c, a, b)` | `max(A(e1), ..., A(en))` |
 | `e[k]`, k a compile-time integer | `A(e)` shifted back k bars |
-| trailing window `sma(e, n)`, `rolling_*`, `relative_strength_index`, `returns`, `crosses_*`... | `A(e)` |
+| trailing window `sma(e, n)`, `rolling_*`, `relative_strength_index`, `average_true_range`, `returns`, `crosses_*`... | `A(e)` |
 | `e of "STOCK"` | `A(e)` |
 | centered window (`center = true`) | `A(e)` shifted ahead `(n−1) div 2` bars |
 | expanding (`cumsum`, `expanding_*`, `ffill`, `bars_since`) | `A(e)` |
@@ -294,6 +294,8 @@ A machine-checked proof is future work.
 - `nifty50_events.csv` also has the 61 dividends of the 7 stocks Yahoo no longer has, and fixes 18 that come out wrong from Yahoo (wrong amount or day, missing, or never paid). They come from NSE's daily corporate-action files, read twice a week from 2010 to 2026. When an ex-date moved, the last file before it counts. A value of 0 means the dividend was never paid.
 
 `nk run` uses `data/nifty50` if it exists. Otherwise, or with `--data sample`, it uses the practice prices in `src/nick/data/sample`: 60 made-up stocks, 2023 and 2024, with splits, dividends and a changing index of 50. They are drawn at random, with sizes measured on the real NIFTY 50 in those two years (volatility, correlation, overnight moves, turnover). The report always says that they are made up.
+
+`nk run --format json` prints one JSON object instead of the report: `file`, `ok` and `strategies`. Each strategy that ran has its `name`, `universe`, `period`, `capital`, `results`, `assumptions`, `notes` and the paths of the `saved` files. Returns, volatility, the largest drop and the win rate are fractions, not percentages, and a number that isn't defined is `null`. If the checker rejects the file, nothing runs and `diagnostics` has the errors in the form `nk check --format json` uses. Other problems, such as missing prices or an entry and an exit on the same day, are a text in `error`, for the whole file or for the one strategy it concerns. The exit code is 0 when every strategy ran.
 
 Not covered: small bonus debentures (Britannia, Dr Reddy's).
 
