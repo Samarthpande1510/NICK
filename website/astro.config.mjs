@@ -81,6 +81,7 @@ export default defineConfig({
             page('5. Read an error', 'start/read-an-error'),
             page('6. Run a backtest', 'start/backtest'),
             page('7. Make it yours', 'start/make-it-yours'),
+            page('Extra: six sneaky mistakes', 'start/six-mistakes'),
           ],
         },
         {

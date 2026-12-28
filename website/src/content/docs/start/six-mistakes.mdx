@@ -1,0 +1,178 @@
+---
+title: Six sneaky mistakes
+description: Six ways a backtest can cheat without looking like it, with small examples and the honest version of each.
+---
+import Numbers from '../../../components/Numbers.astro';
+
+Reading tomorrow’s price is an easy mistake to spot. These six are harder. Nothing in them says “tomorrow”, and each one makes a strategy look better or worse than it really was.
+
+One question finds them all: **on that day, could I have known this number?**
+
+| | The mistake | You write this instead | Error |
+| --- | --- | --- | --- |
+| 1 | [A model that has seen every year](#1-a-model-that-has-seen-every-year) | `expanding_slope(y, x)` | E003 |
+| 2 | [Two stocks, measured with the future](#2-two-stocks-measured-with-the-future) | `rolling_slope(y, x, n)` | E003 |
+| 3 | [A smooth line with no delay](#3-a-smooth-line-with-no-delay) | `ema(x, n)` | E003 |
+| 4 | [An order at a price nobody knows yet](#4-an-order-at-a-price-nobody-knows-yet) | `limit = close * 0.98` | E001, E002 |
+| 5 | [Figures that were corrected later](#5-figures-that-were-corrected-later) | `economy.inflation` | E006 |
+| 6 | [Deals used before anyone was told](#6-deals-used-before-anyone-was-told) | `known_at(disclosure_date)` | E007 |
+
+## 1. A model that has seen every year
+
+A **model** is a rule learned from old numbers. The simplest one asks: when a stock rises 1% today, how much does it usually move tomorrow? Suppose the past says 0.2%. That number, 0.2, is the **slope**. Tomorrow’s guess is today’s move times 0.2.
+
+**The mistake:** learning the slope from 2010 to 2024, then testing the strategy on 2010 to 2024. It’s like studying from the answer sheet and then taking the same exam.
+
+```nick expect="E003"
+signal move = returns(close, 1)
+signal guess = slope(move, move[1]) * move
+entry long when guess > 0 execute_at price(next_open)
+```
+
+**The fix:** on each day, learn only from the days up to then. `expanding_slope` does that. In 2015 it knows 2010 to 2015 and nothing more.
+
+```nick
+signal move = returns(close, 1)
+signal guess = expanding_slope(move, move[1]) * move
+entry long when guess > 0 execute_at price(next_open)
+```
+
+`move[1]` is the move of the day before, so the model compares each day with the one before it.
+
+## 2. Two stocks, measured with the future
+
+Two banks often move together. If yours usually moves ₹2 for every ₹1 of the other, the **ratio** is 2. When your stock falls behind that ratio, you might bet that it catches up. This is called **pairs trading**.
+
+**The mistake:** working out the ratio from the whole period. Here your stock, MINE, moves ₹2 for each ₹1 of BANK for five days. Then something changes and it moves ₹4.
+
+<Numbers id="two_stocks" />
+
+`slope` says 2.81 on day 1, when nobody could know that the change was coming. The honest ones say 2 until it happens, and only then start to rise. `rolling_slope` forgets old days, so it catches up faster.
+
+```nick expect="E003"
+signal ratio = slope(close, close of "HDFCBANK")
+signal gap = close - ratio * close of "HDFCBANK"
+entry long when rolling_zscore(gap, 60) < -2 execute_at price(next_open)
+```
+
+**The fix:** use the last 60 days only.
+
+```nick
+signal ratio = rolling_slope(close, close of "HDFCBANK", 60)
+signal gap = close - ratio * close of "HDFCBANK"
+entry long when rolling_zscore(gap, 60) < -2 execute_at price(next_open)
+```
+
+`close of "HDFCBANK"` is that stock’s price, whichever stock the rule is looking at. `gap` is how far your stock is from where the ratio says it should be, and the last line buys when that’s unusually low.
+
+## 3. A smooth line with no delay
+
+An average smooths out the noise, but it’s always late: it turns after the price has turned. Some tools offer a smooth line that isn’t late. They run the average forward, and then backward from the last day.
+
+**The mistake:** running backward means each day has already seen the days after it.
+
+<Numbers id="two_sided_ema" />
+
+The price falls until day 6. The two-sided line is already rising **on day 6**, while the price is still falling, because it has seen days 7 and 8. The honest `ema` starts to rise on day 7, when the price does.
+
+```nick expect="E003"
+entry long when climbing(two_sided_ema(close, 5), 1) execute_at price(next_open)
+```
+
+**The fix:** use `ema` and live with the delay. It’s the price of not knowing the future.
+
+```nick
+entry long when climbing(ema(close, 5), 1) execute_at price(next_open)
+```
+
+Other tools call these filters “two-sided”, “zero-phase” or `filtfilt`.
+
+## 4. An order at a price nobody knows yet
+
+A **limit order** says: buy, but only at this price or cheaper. If the price never gets there, nothing happens.
+
+**The mistake:** choosing a price you only learn later. Tomorrow’s lowest price might be ₹94. An order at exactly ₹94 buys at the very bottom, every single time. Nobody can do that.
+
+```nick expect="E002"
+entry long when close > sma(close, 50) execute_at price(next_open, limit = low[-1])
+```
+
+The same goes for today’s high in an order you send this morning. You don’t know the high until the day is over:
+
+```nick expect="E001"
+entry short when open > close[1] execute_at price(open, limit = high)
+```
+
+**The fix:** work out the price from what you already know. If today’s close is ₹100, this waits tomorrow for ₹98 or less.
+
+```nick
+entry long when close > sma(close, 50) execute_at price(next_open, limit = close * 0.98)
+```
+
+| Tomorrow | What happens |
+| --- | --- |
+| opens at ₹100, falls to ₹97 | you buy at ₹98 |
+| opens at ₹96 | you buy at ₹96, which is even better |
+| opens at ₹100, lowest is ₹99 | you don’t buy, and the order is gone |
+
+[More about limits](../../language/rules/#only-at-my-price-limit)
+
+## 5. Figures that were corrected later
+
+Governments publish figures such as inflation quickly, then correct them months later when better numbers come in.
+
+**The mistake:** using the corrected number on the first day. Say these are the figures for March:
+
+| | What it said |
+| --- | --- |
+| published on 12 April | inflation is 5.2% |
+| corrected in July | inflation was 4.8% |
+
+A rule that buys when inflation is under 5% would buy in April if it used today’s file. In real life everyone saw 5.2% in April, so the rule would have waited.
+
+```nick expect="E006"
+data inflation = economy_latest.inflation known_at(release_date)
+entry long when inflation < 5 execute_at price(next_open)
+```
+
+**The fix:** use the numbers as they were first released. `economy` keeps every version, with the day it came out.
+
+```nick
+data inflation = economy.inflation known_at(release_date)
+entry long when inflation < 5 execute_at price(next_open)
+```
+
+## 6. Deals used before anyone was told
+
+When a company’s directors buy its shares, people see it as a good sign. This is legal as long as they report it, and the report comes out a few days after the deal.
+
+**The mistake:** using the day of the deal.
+
+| | |
+| --- | --- |
+| Monday | a director buys shares |
+| Wednesday, after the close | the exchange publishes it |
+| Thursday morning | the first time you could trade on it |
+
+A strategy that goes by Monday’s date buys on Tuesday, before anyone knows and before the news moves the price.
+
+```nick expect="E007"
+data bought = insider_trades.shares known_at(trade_date)
+entry long when bought > 0 execute_at price(next_open)
+```
+
+**The fix:** go by the day it was made public.
+
+```nick
+data bought = insider_trades.shares known_at(disclosure_date)
+entry long when bought > 0 execute_at price(next_open)
+```
+
+:::note[Mistakes 5 and 6 can be checked, but not run yet]
+NICK checks the timing of economic figures and insider deals, but it has no source for the numbers yet. A backtest that uses them finds nothing to work with.
+:::
+
+## What NICK still trusts you with
+
+- NICK believes the dates in the data. If a file says a corrected figure is the first one, NICK can’t tell.
+- You picked HDFCBANK by name. If you chose it because you know how it did, that’s hindsight, and NICK can only remind you.
