@@ -1329,62 +1329,6 @@
    }
   ]
  },
- "two_sided_ema": {
-  "columns": [
-   "Day 1",
-   "Day 2",
-   "Day 3",
-   "Day 4",
-   "Day 5",
-   "Day 6",
-   "Day 7",
-   "Day 8"
-  ],
-  "rows": [
-   {
-    "name": "close",
-    "values": [
-     "100",
-     "99",
-     "98",
-     "97",
-     "96",
-     "95",
-     "99",
-     "104"
-    ],
-    "result": false
-   },
-   {
-    "name": "two_sided_ema(close, 5)",
-    "values": [
-     "99.243",
-     "98.864",
-     "98.463",
-     "98.139",
-     "98.004",
-     "98.204",
-     "98.938",
-     "99.661"
-    ],
-    "result": true
-   },
-   {
-    "name": "ema(close, 5)",
-    "values": [
-     "100",
-     "99.667",
-     "99.111",
-     "98.407",
-     "97.605",
-     "96.737",
-     "97.491",
-     "99.661"
-    ],
-    "result": true
-   }
-  ]
- },
  "zscore": {
   "columns": [
    "Day 1",
@@ -1556,10 +1500,7 @@
  },
  "two_stocks": {
   "columns": [
-   "Day 1",
    "Day 2",
-   "Day 3",
-   "Day 4",
    "Day 5",
    "Day 6",
    "Day 7",
@@ -1569,10 +1510,7 @@
    {
     "name": "MINE",
     "values": [
-     "20",
      "22",
-     "24",
-     "26",
      "28",
      "32",
      "36",
@@ -1583,10 +1521,7 @@
    {
     "name": "BANK",
     "values": [
-     "10",
      "11",
-     "12",
-     "13",
      "14",
      "15",
      "16",
@@ -1595,11 +1530,8 @@
     "result": false
    },
    {
-    "name": "slope(close, close of \"BANK\")",
+    "name": "slope",
     "values": [
-     "2.81",
-     "2.81",
-     "2.81",
      "2.81",
      "2.81",
      "2.81",
@@ -1609,11 +1541,8 @@
     "result": true
    },
    {
-    "name": "expanding_slope(close, close of \"BANK\")",
+    "name": "expanding_slope",
     "values": [
-     "–",
-     "2",
-     "2",
      "2",
      "2",
      "2.286",
@@ -1623,16 +1552,53 @@
     "result": true
    },
    {
-    "name": "rolling_slope(close, close of \"BANK\", 3)",
+    "name": "rolling_slope, 3 days",
     "values": [
      "–",
-     "–",
-     "2",
-     "2",
      "2",
      "3",
      "4",
      "4"
+    ],
+    "result": true
+   }
+  ]
+ },
+ "two_sided_ema": {
+  "columns": [
+   "Day 5",
+   "Day 6",
+   "Day 7",
+   "Day 8"
+  ],
+  "rows": [
+   {
+    "name": "close",
+    "values": [
+     "96",
+     "95",
+     "99",
+     "104"
+    ],
+    "result": false
+   },
+   {
+    "name": "two_sided_ema(close, 5)",
+    "values": [
+     "98.004",
+     "98.204",
+     "98.938",
+     "99.661"
+    ],
+    "result": true
+   },
+   {
+    "name": "ema(close, 5)",
+    "values": [
+     "97.605",
+     "96.737",
+     "97.491",
+     "99.661"
     ],
     "result": true
    }

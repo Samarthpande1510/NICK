@@ -47,7 +47,7 @@ Two banks often move together. If yours usually moves ₹2 for every ₹1 of the
 
 <Numbers id="two_stocks" />
 
-`slope` says 2.81 on day 1, when nobody could know that the change was coming. The honest ones say 2 until it happens, and only then start to rise. `rolling_slope` forgets old days, so it catches up faster.
+`slope` says 2.81 on day 2, when nobody could know that the change was coming. The honest ones say 2 until it happens, and only then start to rise. `rolling_slope` forgets old days, so it catches up faster.
 
 ```nick expect="E003"
 signal ratio = slope(close, close of "HDFCBANK")
@@ -73,7 +73,7 @@ An average smooths out the noise, but it’s always late: it turns after the pri
 
 <Numbers id="two_sided_ema" />
 
-The price falls until day 6. The two-sided line is already rising **on day 6**, while the price is still falling, because it has seen days 7 and 8. The honest `ema` starts to rise on day 7, when the price does.
+The price starts at 100 and falls by 1 a day until day 6. The two-sided line is already rising **on day 6**, while the price is still falling, because it has seen days 7 and 8. The honest `ema` starts to rise on day 7, when the price does.
 
 ```nick expect="E003"
 entry long when climbing(two_sided_ema(close, 5), 1) execute_at price(next_open)

@@ -94,10 +94,6 @@ OVER_TIME = {
     "exp": ({"close": [0, 1, 2, 3]}, ["exp(close)"]),
     "if": ({"close": [98, 99, 101, 103]}, ["if(close > 100, 1, 0)"]),
     "future": ({"close": [100, 102, 101, 104]}, ["future(close, 1)"]),
-    "two_sided_ema": (
-        {"close": [100, 99, 98, 97, 96, 95, 99, 104]},
-        ["two_sided_ema(close, 5)", "ema(close, 5)"],
-    ),
     "zscore": ({"close": CLOSE}, ["mean(close)", "sma(close, 3)"]),
 }
 
@@ -110,10 +106,11 @@ ACROSS_STOCKS = {
 # MINE moves twice as much as BANK for five days, then four times as much
 MINE, BANK = [20, 22, 24, 26, 28, 32, 36, 40], [10, 11, 12, 13, 14, 15, 16, 17]
 TOGETHER = [
-    'slope(close, close of "BANK")',
-    'expanding_slope(close, close of "BANK")',
-    'rolling_slope(close, close of "BANK", 3)',
+    ("slope", 'slope(close, close of "BANK")'),
+    ("expanding_slope", 'expanding_slope(close, close of "BANK")'),
+    ("rolling_slope, 3 days", 'rolling_slope(close, close of "BANK", 3)'),
 ]
+FALL = [100, 99, 98, 97, 96, 95, 99, 104]
 
 WEEK = [100, 102, 109, 104, 108, 106, 107, 103, 111, 105]
 
@@ -167,6 +164,11 @@ def table(columns: list[str], rows: list[tuple[str, list[str], bool]]) -> dict[s
     }
 
 
+def some_days(rows, days):
+    rows = [(name, [values[d - 1] for d in days], result) for name, values, result in rows]
+    return table([f"Day {d}" for d in days], rows)
+
+
 def examples() -> dict[str, object]:
     out: dict[str, object] = {}
     monday = date(2024, 1, 1)
@@ -186,8 +188,15 @@ def examples() -> dict[str, object]:
     p = panel(days, {"close": [list(x) for x in zip(MINE, BANK, strict=True)]})
     p.symbols = ["MINE", "BANK"]
     rows = [("MINE", [show(x) for x in MINE], False), ("BANK", [show(x) for x in BANK], False)]
-    rows += [(f, [r[0] for r in work_out(f, p)], True) for f in TOGETHER]
-    out["two_stocks"] = table([f"Day {i + 1}" for i in range(len(MINE))], rows)
+    rows += [(name, [r[0] for r in work_out(f, p)], True) for name, f in TOGETHER]
+    out["two_stocks"] = some_days(rows, [2, 5, 6, 7, 8])
+    p = panel(days, {"close": [[x] for x in FALL]})
+    rows = [("close", [show(x) for x in FALL], False)]
+    rows += [
+        (f, [r[0] for r in work_out(f, p)], True)
+        for f in ("two_sided_ema(close, 5)", "ema(close, 5)")
+    ]
+    out["two_sided_ema"] = some_days(rows, [5, 6, 7, 8])
     days = [monday + timedelta(days=d) for d in (0, 1, 2, 3, 4, 7, 8, 9, 10, 11)]
     p = panel(days, {"close": [[x] for x in WEEK]})
     formulas = ['resample(close, "W", "last")', 'resample(close, "W", "max")']
