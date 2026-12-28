@@ -7,10 +7,10 @@ A strategy has look-ahead bias when it uses a number it could not have known at 
 ## Install
 
 ```
-uv tool install --python 3.12 "nick[data]"
+pip install nick
 ```
 
-This puts the `nk` command on your PATH.
+This needs Python 3.12 or newer, and gives you the `nk` command.
 
 ## Use
 

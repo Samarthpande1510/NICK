@@ -111,15 +111,16 @@ and a backtester on top of it.
 
 ## 🚀 Quick start
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/). No account, API key or download of prices for this part.
+You need [Python](https://www.python.org/downloads/) 3.12 or newer. No account, API key or download of prices for this part.
 
 **1. Install**
 
 ```bash
-uv tool install --python 3.12 "git+https://github.com/Samarthpande1510/NICK"
+pip install nick
 ```
 
-If your terminal can't find `nk` afterwards, run `uv tool update-shell` and open a new one.
+If pip refuses, or your Python is older, use [uv](https://docs.astral.sh/uv/getting-started/installation/), which brings its
+own Python: `uv tool install --python 3.12 nick`.
 
 **2. Check a strategy that cheats**
 
@@ -149,7 +150,6 @@ nothing about real markets.
 <br>
 
 ```bash
-uv tool install --python 3.12 --with yfinance --with pyarrow --with pandas "git+https://github.com/Samarthpande1510/NICK"
 nk data download --start 2010-01-01
 nk data nse
 nk run cross.nick
@@ -213,7 +213,7 @@ the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus)
 - [x] Language, checker, backtester
 - [x] NIFTY 50 history with prices from the exchange
 - [x] How much look-ahead changes results on real data
-- [ ] `pip install`
+- [x] On [PyPI](https://pypi.org/project/Nick/)
 - [ ] VS Code Marketplace
 - [ ] More markets
 
@@ -223,7 +223,7 @@ Bug reports, new example strategies and questions are all welcome.
 
 ```bash
 git clone https://github.com/Samarthpande1510/NICK && cd NICK
-uv sync --python 3.12 --extra data
+uv sync --python 3.12
 uv run pytest
 ```
 

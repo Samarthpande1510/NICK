@@ -57,11 +57,19 @@ It stays precise where a blunter checker would not: `future(close, 1)[1]` is tod
 ## Install
 
 ```
-git clone https://github.com/Samarthpande1510/NICK && cd NICK
-uv tool install --python 3.12 ".[data]"   # puts `nk` on your PATH
+pip install nick
 ```
 
-For development, `uv sync --python 3.12 --extra data` and prefix commands with `uv run`.
+This needs Python 3.12 or newer. With [uv](https://docs.astral.sh/uv/) it is `uv tool install --python 3.12 nick`.
+
+Or from the source:
+
+```
+git clone https://github.com/Samarthpande1510/NICK && cd NICK
+pip install .
+```
+
+For development, `uv sync --python 3.12` and prefix commands with `uv run`.
 
 Strategy files use the `.nick` extension.
 
