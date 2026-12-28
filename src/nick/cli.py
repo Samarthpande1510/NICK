@@ -206,6 +206,10 @@ def _money(x: float) -> str:
     return f"{x:,.0f}"
 
 
+def _json_float(x: float) -> float | None:
+    return None if math.isnan(x) or math.isinf(x) else float(x)
+
+
 @dataclass
 class _Source:
     ds: Dataset
@@ -215,7 +219,7 @@ class _Source:
     notes: list[str] = field(default_factory=list)
 
 
-def _market_source(chosen: str | None) -> _Source:
+def _market_source(chosen: str | None, *, quiet: bool = False) -> _Source:
     from nick.data import nifty
 
     if chosen is None:
@@ -232,14 +236,25 @@ def _market_source(chosen: str | None) -> _Source:
             f"no data at {data}: run `nk data download` first, or try `--data sample`"
         )
     ds = nifty.load(data)
+    market_notes: list[str] = []
     if "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("dividends") != "as paid":
-        print("warning: old dividends are too small in this download, run `nk data download` again")
+        msg = "warning: old dividends are too small in this download, run `nk data download` again"
+        if quiet:
+            market_notes.append(msg)
+        else:
+            print(msg)
     elif "Yahoo" in str(ds.meta.get("source")) and ds.meta.get("prices_from") != "nse":
-        print("note: prices are Yahoo's, which have mistakes; `nk data nse` takes them from NSE")
+        msg = "note: prices are Yahoo's, which have mistakes; `nk data nse` takes them from NSE"
+        if quiet:
+            market_notes.append(msg)
+        else:
+            print(msg)
     if ds.meta.get("sample"):
-        return _Source(ds, nifty.to_panel(ds), "NICK's practice prices, all made up")
+        return _Source(
+            ds, nifty.to_panel(ds), "NICK's practice prices, all made up", notes=market_notes
+        )
     when = f", downloaded {str(ds.meta.get('downloaded_at', '?'))[:10]}"
-    return _Source(ds, nifty.to_panel(ds), str(data), when)
+    return _Source(ds, nifty.to_panel(ds), str(data), when, notes=market_notes)
 
 
 def _own_source(u: A.Universe, folder: Path) -> _Source:
@@ -259,7 +274,186 @@ def _own_source(u: A.Universe, folder: Path) -> _Source:
     return _Source(ds, nifty.to_panel(ds), str(prices), notes=notes)
 
 
+def cmd_run_json(args: argparse.Namespace) -> int:
+    from nick.data.own import CsvError
+    from nick.engine import Backtest
+    from nick.evaluator import EvalError
+
+    path = Path(args.file)
+    src = path.read_text(encoding="utf-8")
+    prog, broken = parse_all(src)
+    if broken or prog is None:
+        print(
+            json.dumps(
+                {
+                    "file": args.file,
+                    "ok": False,
+                    "diagnostics": [as_dict(d) for d in broken],
+                    "strategies": [],
+                },
+                indent=2,
+            )
+        )
+        return 1
+    r = check_program(prog)
+    if not r.ok:
+        print(
+            json.dumps(
+                {
+                    "file": args.file,
+                    "ok": False,
+                    "diagnostics": [as_dict(d) for d in r.all_diagnostics],
+                    "strategies": [],
+                },
+                indent=2,
+            )
+        )
+        return 1
+    chosen = [x.strategy for x in r.results if args.strategy in (None, x.strategy.name)]
+    if not chosen:
+        print(
+            json.dumps(
+                {
+                    "file": args.file,
+                    "ok": False,
+                    "error": f"there is no strategy named {args.strategy} in {path}",
+                    "strategies": [],
+                },
+                indent=2,
+            )
+        )
+        return 1
+    sources: dict[str, _Source] = {}
+    market: _Source | None = None
+    for s in chosen:
+        uni = s.of_type(A.Universe)[0]
+        if s.on in sources:
+            continue
+        try:
+            if uni.files:
+                sources[s.on] = _own_source(uni, path.parent)
+            else:
+                market = market or _market_source(args.data, quiet=True)
+                sources[s.on] = market
+        except (CsvError, OSError) as e:
+            print(
+                json.dumps(
+                    {"file": args.file, "ok": False, "error": str(e), "strategies": []},
+                    indent=2,
+                )
+            )
+            return 2
+
+    start = date.fromisoformat(args.start) if args.start else None
+    end = date.fromisoformat(args.end) if args.end else None
+    code = 0
+    strategies: list[dict[str, object]] = []
+    for res in r.results:
+        s = res.strategy
+        if args.strategy and s.name != args.strategy:
+            continue
+        source = sources[s.on]
+        panel = source.panel
+        try:
+            out = Backtest(s, panel, capital=args.capital, start=start, end=end).run()
+        except EvalError as e:
+            strategies.append({"name": s.name, "universe": s.on, "ok": False, "error": str(e)})
+            code = 1
+            continue
+        if not out.dates:
+            strategies.append(
+                {
+                    "name": s.name,
+                    "universe": s.on,
+                    "ok": False,
+                    "error": "no trading days in the chosen period",
+                }
+            )
+            code = 1
+            continue
+        if out.conflicts:
+            strategies.append(
+                {
+                    "name": s.name,
+                    "universe": s.on,
+                    "ok": False,
+                    "error": (
+                        f"entry and exit both fired on the same day ({len(out.conflicts)} times)"
+                    ),
+                    "conflicts": [
+                        {"date": c.day.isoformat(), "symbol": c.symbol} for c in out.conflicts
+                    ],
+                }
+            )
+            code = 1
+            continue
+        m = out.metrics()
+        notes = list(source.notes)
+        if args.data is not None and market is None:
+            notes.append("`--data` isn't used here, because the universe names its own files")
+        for d in s.of_type(A.Data):
+            if d.source not in panel.filings:
+                notes.append(
+                    f"`{d.name}` is empty: NICK has no numbers for {d.source} yet, "
+                    "it only checks their timing"
+                )
+        notes.extend(out.notes)
+        known = _membership_known_until(source.ds)
+        if known is not None and out.dates[-1] > known:
+            notes.append(
+                f"the membership history only goes up to {known}; after that the index is assumed "
+                "unchanged, so later joins and exits are missing"
+            )
+        if source.ds.meta.get("sample"):
+            notes.append("made-up prices, so this says nothing about real markets")
+        folder = Path(args.out) / s.name
+        _save(out, folder)
+        results: dict[str, float | int | None] = {
+            "final_value": _json_float(float(out.equity[-1])),
+            "total_return": _json_float(m["total_return"]) if "total_return" in m else None,
+            "cagr": _json_float(m["cagr"]) if "cagr" in m else None,
+            "volatility": _json_float(m["volatility"]) if "volatility" in m else None,
+            "sharpe": _json_float(m["sharpe"]) if "sharpe" in m else None,
+            "max_drawdown": _json_float(m["max_drawdown"]) if "max_drawdown" in m else None,
+            "trades": int(m["trades"]) if "trades" in m else 0,
+            "win_rate": _json_float(m["win_rate"]) if "win_rate" in m else None,
+            "costs_paid": _json_float(m["costs_paid"]) if "costs_paid" in m else 0.0,
+            "interest": _json_float(out.interest),
+            "short_fees": _json_float(out.borrow_paid),
+        }
+        strategies.append(
+            {
+                "name": s.name,
+                "universe": s.on,
+                "ok": True,
+                "period": {
+                    "start": out.dates[0].isoformat(),
+                    "end": out.dates[-1].isoformat(),
+                    "days": len(out.dates),
+                },
+                "capital": float(args.capital),
+                "results": results,
+                "assumptions": list(res.assumptions),
+                "notes": notes,
+                "saved": {
+                    "equity": str(folder / "equity.csv"),
+                    "trades": str(folder / "trades.csv"),
+                },
+            }
+        )
+    print(
+        json.dumps(
+            {"file": args.file, "ok": code == 0, "strategies": strategies},
+            indent=2,
+            allow_nan=False,
+        )
+    )
+    return code
+
+
 def cmd_run(args: argparse.Namespace) -> int:
+    if args.format == "json":
+        return cmd_run_json(args)
     from nick.data.own import CsvError
     from nick.engine import Backtest
     from nick.evaluator import EvalError
@@ -589,6 +783,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--end", help="last trading day, YYYY-MM-DD")
     r.add_argument("--capital", type=float, default=1_000_000.0)
     r.add_argument("--out", default="results", help="where to save equity and trades")
+    r.add_argument("--format", choices=["text", "json"], default="text")
     r.set_defaults(fn=cmd_run)
 
     f = sub.add_parser("fmt", help="tidy the layout of strategy files")
