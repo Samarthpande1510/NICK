@@ -5,6 +5,7 @@ python website/generate.py
 
 import json
 import math
+import sys
 import warnings
 from datetime import date, timedelta
 from pathlib import Path
@@ -200,3 +201,11 @@ if __name__ == "__main__":
     for path, text in outputs().items():
         path.write_text(text, encoding="utf-8")
         print("wrote", path.name)
+    here = Path(__file__).parent / "src" / "playground"
+    sys.path.insert(0, str(here))
+    from playground import save_panel
+
+    from nick.data.nifty import SAMPLE, load, to_panel
+
+    save_panel(to_panel(load(SAMPLE)), here / "sample.npz")
+    print("wrote sample.npz")

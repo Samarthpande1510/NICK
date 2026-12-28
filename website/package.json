@@ -2,19 +2,30 @@
   "name": "nick-docs",
   "private": true,
   "type": "module",
-
   "scripts": {
+    "playground": "node playground.mjs",
+    "predev": "npm run playground",
     "dev": "astro dev",
+    "prebuild": "npm run playground",
     "build": "astro build --force",
     "preview": "astro preview",
-    "verify": "astro build --force && astro preview"
+    "verify": "npm run build && astro preview"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@fontsource/alegreya-sans": "^6.0.1",
     "@fontsource/im-fell-english": "^6.0.0",
     "astro": "^7.5.3",
-    "sharp": "^0.35.6"
+    "codemirror": "^6.0.2",
+    "pyodide": "^314.0.8",
+    "sharp": "^0.35.6",
+    "shiki": "^4.8.2"
   }
 }
