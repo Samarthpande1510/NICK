@@ -22,6 +22,7 @@ from nick.parser import ParseError, parse_all
 
 if TYPE_CHECKING:
     from nick.data.nifty import Dataset
+    from nick.engine import Result
     from nick.panel import Panel
 
 DATA = Path("data/nifty50")
@@ -274,10 +275,59 @@ def _own_source(u: A.Universe, folder: Path) -> _Source:
     return _Source(ds, nifty.to_panel(ds), str(prices), notes=notes)
 
 
-def cmd_run_json(args: argparse.Namespace) -> int:
-    from nick.data.own import CsvError
+def _run_sources(
+    chosen: list[A.Strategy], path: Path, data: str | None, *, quiet: bool
+) -> tuple[dict[str, _Source], _Source | None]:
+    sources: dict[str, _Source] = {}
+    market: _Source | None = None
+    for strategy in chosen:
+        if strategy.on in sources:
+            continue
+        uni = strategy.of_type(A.Universe)[0]
+        if uni.files:
+            sources[strategy.on] = _own_source(uni, path.parent)
+        else:
+            market = market or _market_source(data, quiet=quiet)
+            sources[strategy.on] = market
+    return sources, market
+
+
+def _run_backtest(
+    strategy: A.Strategy, source: _Source, capital: float, start: date | None, end: date | None
+) -> Result | str:
     from nick.engine import Backtest
     from nick.evaluator import EvalError
+
+    try:
+        out = Backtest(strategy, source.panel, capital=capital, start=start, end=end).run()
+    except EvalError as exc:
+        return str(exc)
+    return out if out.dates else "no trading days in the chosen period"
+
+
+def _missing_data_notes(strategy: A.Strategy, source: _Source) -> list[str]:
+    return [
+        f"`{d.name}` is empty: NICK has no numbers for {d.source} yet, it only checks their timing"
+        for d in strategy.of_type(A.Data)
+        if d.source not in source.panel.filings
+    ]
+
+
+def _result_notes(out: Result, source: _Source) -> list[str]:
+    notes = list(out.notes)
+    known = _membership_known_until(source.ds)
+    if known is not None and out.dates[-1] > known:
+        notes.append(
+            f"the membership history only goes up to {known}; after that the index is assumed "
+            "unchanged, so later joins and exits are missing"
+        )
+    if source.ds.meta.get("sample"):
+        notes.append("made-up prices, so this says nothing about real markets")
+    return notes
+
+
+def cmd_run_json(args: argparse.Namespace) -> int:
+    from nick.data.own import CsvError
 
     path = Path(args.file)
     src = path.read_text(encoding="utf-8")
@@ -323,26 +373,16 @@ def cmd_run_json(args: argparse.Namespace) -> int:
             )
         )
         return 1
-    sources: dict[str, _Source] = {}
-    market: _Source | None = None
-    for s in chosen:
-        uni = s.of_type(A.Universe)[0]
-        if s.on in sources:
-            continue
-        try:
-            if uni.files:
-                sources[s.on] = _own_source(uni, path.parent)
-            else:
-                market = market or _market_source(args.data, quiet=True)
-                sources[s.on] = market
-        except (CsvError, OSError) as e:
-            print(
-                json.dumps(
-                    {"file": args.file, "ok": False, "error": str(e), "strategies": []},
-                    indent=2,
-                )
+    try:
+        sources, market = _run_sources(chosen, path, args.data, quiet=True)
+    except (CsvError, OSError) as e:
+        print(
+            json.dumps(
+                {"file": args.file, "ok": False, "error": str(e), "strategies": []},
+                indent=2,
             )
-            return 2
+        )
+        return 2
 
     start = date.fromisoformat(args.start) if args.start else None
     end = date.fromisoformat(args.end) if args.end else None
@@ -353,22 +393,9 @@ def cmd_run_json(args: argparse.Namespace) -> int:
         if args.strategy and s.name != args.strategy:
             continue
         source = sources[s.on]
-        panel = source.panel
-        try:
-            out = Backtest(s, panel, capital=args.capital, start=start, end=end).run()
-        except EvalError as e:
-            strategies.append({"name": s.name, "universe": s.on, "ok": False, "error": str(e)})
-            code = 1
-            continue
-        if not out.dates:
-            strategies.append(
-                {
-                    "name": s.name,
-                    "universe": s.on,
-                    "ok": False,
-                    "error": "no trading days in the chosen period",
-                }
-            )
+        out = _run_backtest(s, source, args.capital, start, end)
+        if isinstance(out, str):
+            strategies.append({"name": s.name, "universe": s.on, "ok": False, "error": out})
             code = 1
             continue
         if out.conflicts:
@@ -391,21 +418,8 @@ def cmd_run_json(args: argparse.Namespace) -> int:
         notes = list(source.notes)
         if args.data is not None and market is None:
             notes.append("`--data` isn't used here, because the universe names its own files")
-        for d in s.of_type(A.Data):
-            if d.source not in panel.filings:
-                notes.append(
-                    f"`{d.name}` is empty: NICK has no numbers for {d.source} yet, "
-                    "it only checks their timing"
-                )
-        notes.extend(out.notes)
-        known = _membership_known_until(source.ds)
-        if known is not None and out.dates[-1] > known:
-            notes.append(
-                f"the membership history only goes up to {known}; after that the index is assumed "
-                "unchanged, so later joins and exits are missing"
-            )
-        if source.ds.meta.get("sample"):
-            notes.append("made-up prices, so this says nothing about real markets")
+        notes.extend(_missing_data_notes(s, source))
+        notes.extend(_result_notes(out, source))
         folder = Path(args.out) / s.name
         _save(out, folder)
         results: dict[str, float | int | None] = {
@@ -455,8 +469,6 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.format == "json":
         return cmd_run_json(args)
     from nick.data.own import CsvError
-    from nick.engine import Backtest
-    from nick.evaluator import EvalError
 
     path = Path(args.file)
     src, prog, _ = _load(path)
@@ -471,21 +483,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     if not chosen:
         print(f"there is no strategy named {args.strategy} in {path}")
         return 1
-    sources: dict[str, _Source] = {}
-    market: _Source | None = None
-    for s in chosen:
-        uni = s.of_type(A.Universe)[0]
-        if s.on in sources:
-            continue
-        try:
-            if uni.files:
-                sources[s.on] = _own_source(uni, path.parent)
-            else:
-                market = market or _market_source(args.data)
-                sources[s.on] = market
-        except (CsvError, OSError) as e:
-            print(f"not run: {e}")
-            return 2
+    try:
+        sources, market = _run_sources(chosen, path, args.data, quiet=False)
+    except (CsvError, OSError) as e:
+        print(f"not run: {e}")
+        return 2
     if args.data is not None and market is None:
         print("note: `--data` isn't used here, because the universe names its own files")
     sample = market is not None and bool(market.ds.meta.get("sample"))
@@ -506,14 +508,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         )
         for n in source.notes:
             print(f"  note         {n}")
-        try:
-            out = Backtest(s, panel, capital=args.capital, start=start, end=end).run()
-        except EvalError as e:
-            print(f"  not run: {e}")
-            code = 1
-            continue
-        if not out.dates:
-            print("  not run: no trading days in the chosen period")
+        out = _run_backtest(s, source, args.capital, start, end)
+        if isinstance(out, str):
+            print(f"  not run: {out}")
             code = 1
             continue
         print(f"  period       {out.dates[0]} to {out.dates[-1]} ({len(out.dates)} trading days)")
@@ -525,12 +522,8 @@ def cmd_run(args: argparse.Namespace) -> int:
             )
             if info.rule.limit is not None:
                 print(f"  limit        {what}: {_limit(info.rule)}")
-        for d in s.of_type(A.Data):
-            if d.source not in panel.filings:
-                print(
-                    f"  note         `{d.name}` is empty: NICK has no numbers for {d.source} yet, "
-                    "it only checks their timing"
-                )
+        for n in _missing_data_notes(s, source):
+            print(f"  note         {n}")
         for c in s.of_type(A.Cost):
             side = "" if c.side == "both" else f" on {c.side}"
             print(f"  cost         {c.name} {c.fraction * 100:g}%{side}")
@@ -570,16 +563,8 @@ def cmd_run(args: argparse.Namespace) -> int:
             print(f"    interest       {_money(out.interest)}")
         if out.borrow_paid:
             print(f"    short fees     {_money(out.borrow_paid)}")
-        for n in out.notes:
+        for n in _result_notes(out, source):
             print(f"  note         {n}")
-        known = _membership_known_until(source.ds)
-        if known is not None and out.dates[-1] > known:
-            print(
-                f"  note         the membership history only goes up to {known}; after that the index is assumed "
-                "unchanged, so later joins and exits are missing"
-            )
-        if source.ds.meta.get("sample"):
-            print("  note         made-up prices, so this says nothing about real markets")
         folder = Path(args.out) / s.name
         _save(out, folder)
         print(f"  saved        {folder}/equity.csv, {folder}/trades.csv")

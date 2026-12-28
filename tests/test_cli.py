@@ -339,3 +339,43 @@ def test_run_json_warnings_and_assumptions(tmp_path, capsys):
     assert any("old dividends" in n for n in strat["notes"]), strat["notes"]
     assert any("`esg` is empty" in n for n in strat["notes"]), strat["notes"]
     assert any("survivorship" in a for a in strat["assumptions"]), strat["assumptions"]
+
+
+def test_run_notes_and_saved_files_agree_between_formats(tmp_path, capsys):
+    import json
+
+    data = tmp_path / "data"
+    _dataset(data)
+    meta_path = data / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["source"] = "Yahoo Finance"
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+    f = tmp_path / "notes.nick"
+    f.write_text(
+        "universe u { NIFTY50_PIT }\n"
+        "strategy s on u {\n"
+        "    data esg = esg.score known_at(publish_date + 1)\n"
+        "    entry long when rank(esg) > 0.7 and close[1] > open[1] execute_at price(next_open)\n"
+        "    exit when close[1] < open[1] execute_at price(next_open)\n"
+        "    allocate 2 stocks equally best by volume[1]\n"
+        "    assume { cost 0% cash earns 0% }\n"
+        "}\n"
+    )
+    args = ["run", str(f), "--data", str(data)]
+    text_out = tmp_path / "text"
+    json_out = tmp_path / "json"
+    assert main([*args, "--out", str(text_out)]) == 0
+    text = capsys.readouterr().out
+    assert main([*args, "--out", str(json_out), "--format", "json"]) == 0
+    notes = json.loads(capsys.readouterr().out)["strategies"][0]["notes"]
+    text_notes = [
+        line.removeprefix("  note         ")
+        for line in text.splitlines()
+        if line.startswith(("  note         ", "warning:", "note:"))
+    ]
+    assert notes == text_notes
+    assert any("old dividends" in n for n in notes)
+    assert any("`esg` is empty" in n for n in notes)
+    assert any("membership history" in n for n in notes)
+    for filename in ("equity.csv", "trades.csv"):
+        assert (text_out / "s" / filename).read_bytes() == (json_out / "s" / filename).read_bytes()
