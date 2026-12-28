@@ -35,6 +35,7 @@ STATEMENTS = [
     "short costs",
     "delisting loses",
 ]
+OWN_FILES = ["prices", "members", "splits", "dividends"]
 TYPES = ["int", "float", "bool"]
 RULE_WORDS = [
     "when",
@@ -121,6 +122,7 @@ def grammar() -> dict[str, object]:
             {"include": "#comment"},
             {"include": "#strategy"},
             {"include": "#universe"},
+            {"include": "#ownfile"},
             {"include": "#constant"},
             {"include": "#allow"},
             {"include": "#data"},
@@ -157,7 +159,9 @@ def grammar() -> dict[str, object]:
             "universe": {
                 "match": r"\b(universe)\s+("
                 + NAME
-                + r")(?:\s*(\{)\s*(?:("
+                + r")(?:\s*(\{)\s*(?:((?!(?:"
+                + words(OWN_FILES)
+                + r")\s*\()"
                 + NAME
                 + r")\s*)?(\})?)?",
                 "captures": {
@@ -166,6 +170,17 @@ def grammar() -> dict[str, object]:
                     "3": {"name": "punctuation.section.block.nick"},
                     "4": {"name": "support.class.universe.nick"},
                     "5": {"name": "punctuation.section.block.nick"},
+                },
+            },
+            "ownfile": {
+                "match": r"\b("
+                + words(OWN_FILES)
+                + r")\s*(\()\s*(\"[^\"\n]*\"|[^\s\"(){},]+)\s*(\))",
+                "captures": {
+                    "1": {"name": "support.function.builtin.nick"},
+                    "2": {"name": "punctuation.parenthesis.nick"},
+                    "3": {"name": "string.unquoted.file.nick"},
+                    "4": {"name": "punctuation.parenthesis.nick"},
                 },
             },
             "allow": {

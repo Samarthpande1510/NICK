@@ -15,7 +15,7 @@ If you test “buy technology stocks in 2010”, you may have chosen it because 
 
 ## Wrong data
 
-NICK trusts the dates and prices it gets. If a file says a price is from Monday, NICK believes it.
+NICK trusts the dates and prices it gets, also in your own files. If a file says a price is from Monday, NICK believes it.
 
 ## The real market
 
@@ -24,7 +24,7 @@ A backtest assumes your trades go through at the price in the data. In real life
 ## Things NICK doesn’t have yet
 
 - Prices within the day, such as every minute
-- Markets other than the NIFTY 50
+- Markets other than the NIFTY 50, unless you [bring the prices](../../language/universe/#your-own-prices)
 - A source for company results and ESG scores
 - Your own functions
 - Sending real orders to a broker

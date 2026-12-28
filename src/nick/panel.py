@@ -82,6 +82,12 @@ class Panel:
     def S(self) -> int:
         return len(self.symbols)
 
+    @property
+    def days_a_year(self) -> int:
+        """252, or 365 for markets that never close, like crypto."""
+        weekend = sum(d.weekday() >= 5 for d in self.dates)
+        return 365 if weekend > 0.2 * self.T else 252
+
     def copy(self) -> Panel:
         return replace(
             self,

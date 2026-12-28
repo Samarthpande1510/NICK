@@ -1,0 +1,20 @@
+# expect: ok
+# Your own CSV files, with the date each stock joined and left.
+universe small_companies {
+    prices(small.csv),
+    members(members.csv),
+    splits(splits.csv),
+    dividends(dividends.csv)
+}
+
+strategy own_files on small_companies {
+    entry long when close > sma(close, 50) execute_at price(next_open)
+    exit       when close < sma(close, 50) execute_at price(next_open)
+    exit_when_leaving_universe execute_at price(next_open)
+    allocate 5 stocks equally best by returns(close, 60)
+
+    assume {
+        cost 0.3%
+        cash earns 6%
+    }
+}

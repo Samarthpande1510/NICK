@@ -7,7 +7,11 @@ const NAME = "[A-Za-z_][A-Za-z0-9_]*";
 
 const KEYWORDS = {
   strategy: "A strategy block: `strategy name on universe { ... }`. A file may hold several.",
-  universe: "A named set of stocks: `universe banks { NIFTY50_PIT }`. Strategies trade it with `on`.",
+  universe: "A named set of stocks: `universe banks { NIFTY50_PIT }`, or your own files: `universe mine { prices(my.csv), members(who.csv) }`. Strategies trade it with `on`.",
+  prices: "`prices(my.csv)`: your own daily prices, with the columns date, symbol, open, high, low, close and volume.",
+  members: "`members(who.csv)`: when each stock was in the universe, with the columns symbol, start and end. `end` is the first day it is out, or empty.",
+  splits: "`splits(my_splits.csv)`: share splits, with the columns date, symbol and ratio. 2 means one share became two.",
+  dividends: "`dividends(my_dividends.csv)`: dividends per share, with the columns date, symbol and amount.",
   rule_when_holding: "Exit rules that only run while you own the stock: `rule_when_holding (entry_price, bars_held) { exit ... }`. The list is optional; if given, NICK checks it.",
   exit_when_leaving_universe: "Sell a stock once it is no longer in the universe: `exit_when_leaving_universe execute_at price(<event>)`. Without this line a held stock stays until another exit fires.",
   best: "`allocate 10 stocks equally best by <formula>`: when more stocks qualify than you have room for, take the ones with the highest value. Required.",
@@ -73,7 +77,9 @@ function position(starts, offset) {
 
 function statements(text) {
   const clean = blank(text);
-  const hits = [...clean.matchAll(STATEMENT_RE)];
+  // a file name such as data/small.csv isn't a statement
+  const files = [...clean.matchAll(/\buniverse\b[^{}]*\{[^{}]*\}?/g)].map((m) => [m.index, m.index + m[0].length]);
+  const hits = [...clean.matchAll(STATEMENT_RE)].filter((m) => !files.some(([a, z]) => a < m.index && m.index < z));
   return hits.map((m, i) => {
     const start = m.index;
     let end = i + 1 < hits.length ? hits[i + 1].index : clean.length;
@@ -159,7 +165,7 @@ function flatSymbols(text) {
         }
         break;
       case "universe":
-        if ((m = b.match(new RegExp(`^universe\\s+(${NAME})(?:\\s*\\{\\s*(${NAME}))?`)))) {
+        if ((m = b.match(new RegExp(`^universe\\s+(${NAME})(?:\\s*\\{\\s*(${NAME}(?:\\s*\\([^(){}]*\\))?))?`)))) {
           const a = b.indexOf(m[1], 8);
           out.push(sym(m[1], "enum", m[2] || "universe", a, a + m[1].length));
         }

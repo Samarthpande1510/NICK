@@ -8,7 +8,8 @@ start: block*
 
 ?block: universe_def | strategy
 
-universe_def: "universe" NAME "{" NAME "}"
+universe_def: "universe" NAME "{" (NAME | own_file ("," own_file)* [","]) "}"
+own_file: OWN_FILE "(" (FILE_NAME | STRING) ")"
 strategy: "strategy" NAME "on" NAME "{" decl* "}"
 
 ?decl: constant | allow | data | signal | rule | leaving | holding | allocate | assume | on_conflict | add_up_to | old_line
@@ -46,6 +47,8 @@ fill_limit: "fill" "at" "most" NUMBER PCT_UNIT "of" "volume"
 cash_earns: "cash" "earns" NUMBER PCT_UNIT
 short_costs: "short" "costs" NUMBER PCT_UNIT
 delisting: "delisting" "loses" NUMBER PCT_UNIT
+OWN_FILE.2: /(prices|members|splits|dividends)\b/
+FILE_NAME.-1: /[^\s"(){},]+/
 COST_SIDE: "buy" | "sell"
 _ON_CONFLICT.2: /on\s+conflict\b/
 PCT_UNIT: "%" | "bps"

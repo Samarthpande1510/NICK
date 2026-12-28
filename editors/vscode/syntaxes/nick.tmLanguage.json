@@ -16,6 +16,9 @@
       "include": "#universe"
     },
     {
+      "include": "#ownfile"
+    },
+    {
       "include": "#constant"
     },
     {
@@ -112,7 +115,7 @@
       }
     },
     "universe": {
-      "match": "\\b(universe)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s*(\\{)\\s*(?:([A-Za-z_][A-Za-z0-9_]*)\\s*)?(\\})?)?",
+      "match": "\\b(universe)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s*(\\{)\\s*(?:((?!(?:dividends|members|prices|splits)\\s*\\()[A-Za-z_][A-Za-z0-9_]*)\\s*)?(\\})?)?",
       "captures": {
         "1": {
           "name": "keyword.control.statement.nick"
@@ -128,6 +131,23 @@
         },
         "5": {
           "name": "punctuation.section.block.nick"
+        }
+      }
+    },
+    "ownfile": {
+      "match": "\\b(dividends|members|prices|splits)\\s*(\\()\\s*(\\\"[^\\\"\\n]*\\\"|[^\\s\\\"(){},]+)\\s*(\\))",
+      "captures": {
+        "1": {
+          "name": "support.function.builtin.nick"
+        },
+        "2": {
+          "name": "punctuation.parenthesis.nick"
+        },
+        "3": {
+          "name": "string.unquoted.file.nick"
+        },
+        "4": {
+          "name": "punctuation.parenthesis.nick"
         }
       }
     },

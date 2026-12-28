@@ -351,6 +351,8 @@ def to_panel(ds: Dataset) -> Panel:
             )
     endings: list[Ending] = []
     ends = read_events().filter(pl.col("kind").is_in(["merged", "delisted"]))
+    if ds.meta.get("own"):
+        ends = ends.clear()  # the same symbol can be another company here
     for e in ends.iter_rows(named=True):
         gone = si.get(e["symbol"])
         first = next((i for i, d in enumerate(dates) if d >= e["date"]), None)
