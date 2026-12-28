@@ -13,6 +13,9 @@ from nick.avail import Phase
 FloatArr = NDArray[np.float64]
 BoolArr = NDArray[np.bool_]
 
+# the `symbol` of a filing that is about every stock, like inflation
+EVERY_STOCK = -1
+
 _VALUE_COLS = (
     "eps",
     "revenue",
@@ -184,6 +187,8 @@ def random_panel(
                 actions.append(
                     Action(s, int(rng.integers(1, T)), float(rng.choice([2.0, 5.0, 1.02])))
                 )
+    if with_filings:
+        filings |= _random_economy_and_deals(rng, T, S)
     return Panel(
         dates,
         [f"S{i}" for i in range(S)],
@@ -192,3 +197,23 @@ def random_panel(
         filings,
         actions,
     )
+
+
+def _random_economy_and_deals(rng: np.random.Generator, T: int, S: int) -> dict[str, list[Filing]]:
+    names = ("inflation", "gdp_growth", "unemployment", "industrial_production")
+    economy: list[Filing] = []
+    for q in range(T // 10 + 1):
+        pub = q * 10 + int(rng.integers(1, 8))
+        # first release, then two revisions
+        for bar in (pub, pub + 10, pub + 20):
+            if bar < T:
+                row = {k: float(rng.normal(5, 1)) for k in names}
+                economy.append(Filing(EVERY_STOCK, q, bar, row, q * 10))
+    deals: list[Filing] = []
+    for s in range(S):
+        for n, bar in enumerate(sorted(rng.integers(0, T, size=T // 12 + 1).tolist())):
+            pub = bar + int(rng.integers(1, 4))
+            if pub < T:
+                shares = float(rng.normal(0, 1000))
+                deals.append(Filing(s, n, pub, {"shares": shares, "value": shares * 100}, bar))
+    return {"economy": economy, "economy_latest": economy, "insider_trades": deals}

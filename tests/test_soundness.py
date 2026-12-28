@@ -101,9 +101,16 @@ def strategies(draw):
     decls: list[A.Decl] = [A.Universe("NIFTY50_PIT")]
     scope: list[str] = []
     if draw(st.booleans()):
-        src = draw(st.sampled_from(["fundamentals", "esg"]))
-        col = "eps" if src == "fundamentals" else "score"
-        pub = "report_date" if src == "fundamentals" else "publish_date"
+        src, col, pub = draw(
+            st.sampled_from(
+                [
+                    ("fundamentals", "eps", "report_date"),
+                    ("esg", "score", "publish_date"),
+                    ("economy", "inflation", "release_date"),
+                    ("insider_trades", "shares", "disclosure_date"),
+                ]
+            )
+        )
         decls.append(A.Data("d", src, col, A.KnownAt(pub, draw(st.integers(0, 2)))))
         scope.append("d")
     for i in range(draw(st.integers(0, 3))):

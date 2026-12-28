@@ -13,7 +13,7 @@ from nick import ast as A
 from nick.builtins import PERIOD_MAX_BARS
 from nick.bulk import Bulk
 from nick.catalog import Environment, Role
-from nick.panel import Filing, FloatArr, Panel, month_id, week_id
+from nick.panel import EVERY_STOCK, Filing, FloatArr, Panel, month_id, week_id
 from nick.units import NAMES, PLAIN, Unit, Units
 
 Vec = FloatArr
@@ -316,8 +316,10 @@ class Evaluator:
 
         if ds.point_in_time:
             for s in range(self.S):
+                # the newest period, in its newest version
                 mine = sorted(
-                    (r for r in rows if r.symbol == s), key=lambda r: (when(r), r.pub_bar)
+                    (r for r in rows if r.symbol in (s, EVERY_STOCK)),
+                    key=lambda r: (r.period, r.pub_bar),
                 )
                 for t in range(self.T):
                     vals = [r for r in mine if when(r) <= t - lag]
@@ -325,7 +327,7 @@ class Evaluator:
                         out[t, s] = vals[-1].values[d.field_name]
         else:
             for s in range(self.S):
-                mine = [r for r in rows if r.symbol == s]
+                mine = [r for r in rows if r.symbol in (s, EVERY_STOCK)]
                 final: dict[int, float] = {}
                 for r in sorted(mine, key=lambda r: r.pub_bar):
                     final[r.period] = r.values[d.field_name]

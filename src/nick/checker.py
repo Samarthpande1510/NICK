@@ -512,15 +512,10 @@ class _Checker:
             pubs = [c for c, r in ds.columns.items() if r is Role.PUBLICATION_TIME]
             self.err(
                 Code.E007,
-                f"`{k.column}` is when the period ends, not when the numbers were published",
+                f"`{k.column}` is {ds.event}, not when the numbers were published",
                 k.span,
                 "event time, not publication time",
-                notes=(
-                    (
-                        "results for a quarter are published weeks after the quarter ends; "
-                        "using the period end makes them visible too early"
-                    ),
-                ),
+                notes=(ds.why_late,),
                 help=f"use `known_at({pubs[0]})`" if pubs else None,
                 fix=Fix.replace(f"use `{pubs[0]}`", k.span, f"known_at({pubs[0]})")
                 if pubs

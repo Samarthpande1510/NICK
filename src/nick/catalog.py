@@ -58,7 +58,25 @@ class Dataset:
     columns: dict[str, Role]
     point_in_time: bool
     doc: str
+    event: str = "when the period ends"
+    why_late: str = (
+        "results for a quarter are published weeks after the quarter ends; "
+        "using the period end makes them visible too early"
+    )
 
+
+_ECONOMY = {
+    "period_end": Role.EVENT_TIME,
+    "release_date": Role.PUBLICATION_TIME,
+    "inflation": Role.VALUE,
+    "gdp_growth": Role.VALUE,
+    "unemployment": Role.VALUE,
+    "industrial_production": Role.VALUE,
+}
+_ECONOMY_LATE = (
+    "figures for a month come out weeks after it ends; "
+    "using the period end makes them visible too early"
+)
 
 DATASETS: dict[str, Dataset] = {
     d.name: d
@@ -101,6 +119,37 @@ DATASETS: dict[str, Dataset] = {
             },
             point_in_time=True,
             doc="ESG scores with the date each score was published.",
+        ),
+        Dataset(
+            "economy",
+            dict(_ECONOMY),
+            point_in_time=True,
+            doc="Figures about the whole country as first released; a revision is a new row.",
+            why_late=_ECONOMY_LATE,
+        ),
+        Dataset(
+            "economy_latest",
+            dict(_ECONOMY),
+            point_in_time=False,
+            doc="Figures about the whole country as they stand today, after all revisions.",
+            why_late=_ECONOMY_LATE,
+        ),
+        Dataset(
+            "insider_trades",
+            {
+                "trade_date": Role.EVENT_TIME,
+                "disclosure_date": Role.PUBLICATION_TIME,
+                "shares": Role.VALUE,
+                "value": Role.VALUE,
+            },
+            point_in_time=True,
+            doc="Dealings by a company's own directors and staff, below zero for a sale, "
+            "with the date each one was made public.",
+            event="when the deal was made",
+            why_late=(
+                "insiders tell the exchange about a deal days after they make it; "
+                "using the trade date makes it visible too early"
+            ),
         ),
     ]
 }
