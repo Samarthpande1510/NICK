@@ -60,7 +60,7 @@ def part_b(name: str, which: str, setting: str) -> str:
     if which == "leaky":
         text = text.replace("price(next_open)", "price(open)")
     if setting == "no costs":
-        text = re.sub(r"cost .* cash", "cost 0% cash", text)
+        text = re.sub(r"cost .* interest", "cost 0% interest", text)
     return text
 
 
