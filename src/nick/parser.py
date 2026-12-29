@@ -264,8 +264,8 @@ class _ToAst(Transformer[Token, A.Program]):
     def fill_limit(self, meta: Any, c: list[Token]) -> A.Decl:
         return A.FillLimit(_fraction(*c), _span_meta(meta))
 
-    def cash_earns(self, meta: Any, c: list[Token]) -> A.Decl:
-        return A.CashEarns(_fraction(*c), _span_meta(meta))
+    def interest(self, meta: Any, c: list[Token]) -> A.Decl:
+        return A.Interest(_fraction(*c), _span_meta(meta))
 
     def short_costs(self, meta: Any, c: list[Token]) -> A.Decl:
         return A.ShortCosts(_fraction(*c), _span_meta(meta))
@@ -342,8 +342,8 @@ def _assume_block(e: _OutsideAssume, source: str) -> str:
     text = [lines[d.span.line - 1][d.span.col - 1 : d.span.end_col - 1] for d in decls]
     if not any(isinstance(d, A.Cost) for d in decls):
         text.insert(0, "cost 0.1%")
-    if not any(isinstance(d, A.CashEarns) for d in decls):
-        text.append("cash earns 6%")
+    if not any(isinstance(d, A.Interest) for d in decls):
+        text.append("interest 6%")
     return "\n".join(["assume {", *("    " + t for t in text), "}"])
 
 

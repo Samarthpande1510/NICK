@@ -183,7 +183,7 @@
           "name": "entity.name.variable.data.nick"
         }
       },
-      "end": "(?=\\}|\\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding|exit_when_leaving_universe|allocate|assume|cost|add|fill\\s+at\\s+most|cash\\s+earns|short\\s+costs|delisting\\s+loses)\\b)",
+      "end": "(?=\\}|\\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding|exit_when_leaving_universe|allocate|assume|cost|add|fill\\s+at\\s+most|interest(?=\\s+[\\d.])|short\\s+costs|delisting\\s+loses)\\b)",
       "patterns": [
         {
           "include": "#comment"
@@ -261,7 +261,7 @@
     "phrase": {
       "patterns": [
         {
-          "match": "\\b(delisting\\s+loses|fill\\s+at\\s+most|short\\s+costs|cash\\s+earns)\\b",
+          "match": "\\b(delisting\\s+loses|fill\\s+at\\s+most|short\\s+costs|interest(?=\\s+[\\d.]))\\b",
           "name": "keyword.control.statement.nick"
         },
         {

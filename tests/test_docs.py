@@ -36,7 +36,7 @@ def whole_file(code: str) -> str:
             code += "allocate 10 stocks equally best by volume[1]\n"
         if "assume {" not in code:
             code += "assume {\n}\n"
-        for line in ("cost 0.1%", "cash earns 6%"):
+        for line in ("cost 0.1%", "interest 6%"):
             word = line.rsplit(" ", 1)[0]
             if not re.search(rf"\b{word} (?!impact)", code):
                 code = code.replace("assume {", "assume { " + line, 1)
@@ -44,7 +44,7 @@ def whole_file(code: str) -> str:
         return "universe nifty { NIFTY50_PIT }\n" + code
     if "strategy " not in code:
         rule = "entry long when close > 1 execute_at price(next_open)\n"
-        rest = "allocate 10 stocks equally best by volume assume { cost 0.1% cash earns 6% }"
+        rest = "allocate 10 stocks equally best by volume assume { cost 0.1% interest 6% }"
         name = re.findall(r"^universe (\w+)", code, re.MULTILINE)[0]
         code += f"strategy s on {name} {{\n" + rule + rest + "}\n"
     return code

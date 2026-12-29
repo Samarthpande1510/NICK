@@ -8,6 +8,6 @@ strategy limit_at_a_future_low on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }

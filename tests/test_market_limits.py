@@ -76,20 +76,20 @@ def test_impact_never_spends_more_than_the_cash():
     assert 0 < q * 10 + r.costs_paid <= 1000
 
 
-def test_cash_earns_interest_by_calendar_day():
+def test_interest_is_paid_by_calendar_day():
     p = flat(n=366)
-    r = run("entry long when close > 99 execute_at price(next_open)\nassume { cash earns 6% }", p)
+    r = run("entry long when close > 99 execute_at price(next_open)\nassume { interest 6% }", p)
     assert r.equity[-1] == pytest.approx(1000 * (1 + 0.06 / 365) ** 365)
     assert r.interest == pytest.approx(r.equity[-1] - 1000)
     p.dates[1:] = [d + timedelta(days=2) for d in p.dates[1:]]
-    r2 = run("entry long when close > 99 execute_at price(next_open)\nassume { cash earns 6% }", p)
+    r2 = run("entry long when close > 99 execute_at price(next_open)\nassume { interest 6% }", p)
     assert r2.equity[1] == pytest.approx(1000 * (1 + 0.06 * 3 / 365))
 
 
 def test_short_costs_and_no_interest_on_short_money():
     p = flat(n=4)
     body = "entry short when close > 0 execute_at price(next_open)\n"
-    r = run(body + "assume { short costs 7.3% cash earns 7.3% }", p)
+    r = run(body + "assume { short costs 7.3% interest 7.3% }", p)
     assert r.trades[0].shares == 100
     day = 0.073 / 365
     assert r.borrow_paid == pytest.approx(2 * 1000 * day)
@@ -162,7 +162,7 @@ def codes(extra):
     [
         "fill at most 5% of volume",
         "cost impact 10 bps at 1% of volume cost 0.1%",
-        "cash earns 6% short costs 8%",
+        "interest 6% short costs 8%",
         "delisting loses 100%",
     ],
 )
@@ -178,7 +178,7 @@ def test_lines_check_clean_and_only_once(good):
         "fill at most 101% of volume",
         "cost impact 100% at 1% of volume",
         "cost impact 1% at 0% of volume",
-        "cash earns 100%",
+        "interest 100%",
         "short costs 100%",
         "delisting loses 101%",
     ],

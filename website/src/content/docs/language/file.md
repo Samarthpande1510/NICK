@@ -19,7 +19,7 @@ strategy buy_strength on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }
 ```
@@ -40,7 +40,7 @@ strategy buy_strength on nifty {
 The lines can go in any order. We put settings first, then signals, rules and money, because it reads well.
 
 :::note[Why some lines are a must]
-A test that forgets fees, or doesn’t say which stocks it would pick, gives a number you can’t trust. So NICK asks for `best by`, `cost` and `cash earns` every time. If you want no fees, write `cost 0%`.
+A test that forgets fees, or doesn’t say which stocks it would pick, gives a number you can’t trust. So NICK asks for `best by`, `cost` and `interest` every time. If you want no fees, write `cost 0%`.
 :::
 
 ## Settings: `int`, `float` and `bool`
@@ -101,7 +101,7 @@ strategy quick on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }
 
@@ -112,7 +112,7 @@ strategy patient on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }
 ```

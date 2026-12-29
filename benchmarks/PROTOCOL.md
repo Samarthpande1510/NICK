@@ -453,3 +453,5 @@ sigc. It is written in Rust and NICK in Python, so sigc may well be faster.
   that strategy, all 8 strategies of part C were timed as well, on 200 stocks over 15 years (median of 5).
 - **28 December 2026.** Test 9 added, before its first recorded day.
 - **29 December 2026.** Test 14 added, before timing sigc.
+- **29 December 2026, wording.** `cash earns 0%` is now written `interest 0%` in NICK, and the strategies here were rewritten to
+  match. Only the word changed, not what it does. The three files in `paper/` keep the old wording, because test 9 runs on fixed code.

@@ -68,8 +68,14 @@ def test_the_list_of_the_ex_date_counts():
     assert ev["cash"].to_list() == [6.0]
 
 
+def new_words(source):
+    return parse(source.replace("cash earns", "interest"))
+
+
 @pytest.fixture
 def market(tmp_path, monkeypatch):
+    # the test's own rules are frozen in the wording they started with
+    monkeypatch.setattr(t9, "parse", new_words)
     days = [date(2025, 11, 3) + timedelta(days=i) for i in range(420)]
     days = [d for d in days if d.weekday() < 5]
     rng = np.random.default_rng(1)
@@ -120,7 +126,7 @@ def test_every_plan_is_what_happens_next(market, tmp_path):
 
 def test_a_changed_past_shows(market):
     days = [d for d in market.days if d >= FIRST]
-    program = parse((t9.HERE / "paper" / "trend.nick").read_text())
+    program = new_words((t9.HERE / "paper" / "trend.nick").read_text())
     a, b = days[-2], days[-1]
     before = t9.follow(program, market.panel(a)[0], FIRST)
     now = t9.follow(program, market.panel(b)[0], FIRST)

@@ -24,7 +24,7 @@ strategy rm on test {
 
     assume {
         cost 0.15%
-        cash earns 6%
+        interest 6%
     }
 
 }

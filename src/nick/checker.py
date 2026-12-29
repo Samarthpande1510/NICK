@@ -431,7 +431,7 @@ class _Checker:
             ("best by", [d.span for d in self.s.of_type(A.Best)]),
             ("cost impact", [d.span for d in self.s.of_type(A.Impact)]),
             ("fill at most", [d.span for d in self.s.of_type(A.FillLimit)]),
-            ("cash earns", [d.span for d in self.s.of_type(A.CashEarns)]),
+            ("interest", [d.span for d in self.s.of_type(A.Interest)]),
             ("short costs", [d.span for d in self.s.of_type(A.ShortCosts)]),
             ("delisting loses", [d.span for d in self.s.of_type(A.Delisting)]),
         ]
@@ -449,7 +449,7 @@ class _Checker:
                     i.span,
                 )
         for name, rate, span in [
-            *(("cash earns", d.rate, d.span) for d in self.s.of_type(A.CashEarns)),
+            *(("interest", d.rate, d.span) for d in self.s.of_type(A.Interest)),
             *(("short costs", d.rate, d.span) for d in self.s.of_type(A.ShortCosts)),
         ]:
             if rate >= 1:
@@ -1461,7 +1461,7 @@ def missing_lines(s: A.Strategy) -> list[Diagnostic]:
         )
     lines = [
         ("cost", "cost 0.1%", s.of_type(A.Cost)),
-        ("cash earns", "cash earns 6%", s.of_type(A.CashEarns)),
+        ("interest", "interest 6%", s.of_type(A.Interest)),
     ]
     missing = [(name, line) for name, line, found in lines if not found]
     if missing:
@@ -1483,7 +1483,7 @@ def missing_lines(s: A.Strategy) -> list[Diagnostic]:
 
 def _add_to_assume(s: A.Strategy, lines: list[str]) -> Fix | None:
     title = "add " + " and ".join(f"`{x}`" for x in lines)
-    there: list[A.Cost | A.CashEarns] = [*s.of_type(A.Cost), *s.of_type(A.CashEarns)]
+    there: list[A.Cost | A.Interest] = [*s.of_type(A.Cost), *s.of_type(A.Interest)]
     if there:
         span = there[0].span
         return Fix.replace(title, span.end, "\n" + " " * (span.col - 1) + lines[0])

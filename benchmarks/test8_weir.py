@@ -37,7 +37,7 @@ DOWN = f"exit when dropping(close, 3) {NEXT}"
 def nick_text(body: str, slots: int = 10, cost: str = "0.1%") -> str:
     return (
         f"universe u {{ NIFTY50_PIT }}\n\nstrategy s on u {{\n{body}\non conflict exit\n"
-        f"allocate {slots} stocks equally best by 1\nassume {{ cost {cost} cash earns 0% }}\n}}\n"
+        f"allocate {slots} stocks equally best by 1\nassume {{ cost {cost} interest 0% }}\n}}\n"
     )
 
 

@@ -30,7 +30,7 @@ strategy a   on nifty{ # tail
             execute_at price( next_open ) exit when x<1 execute_at price(open)
     rule_when_holding(pnl,bars_held){exit when -pnl>0.1 execute_at price(open)}
     on   conflict  exit
-    assume{cost 10bps  cash earns 6 %
+    assume{cost 10bps  interest 6 %
     # last
     }
 
@@ -63,7 +63,7 @@ strategy a on nifty {  # tail
     on conflict exit
     assume {
         cost 10 bps
-        cash earns 6%
+        interest 6%
         # last
     }
 }

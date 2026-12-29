@@ -531,8 +531,8 @@ def cmd_run(args: argparse.Namespace) -> int:
             print(f"  cost         impact {i.fraction * 100:g}% at {i.at * 100:g}% of volume")
         for f in s.of_type(A.FillLimit):
             print(f"  fills        at most {f.fraction * 100:g}% of usual daily volume")
-        for earns in s.of_type(A.CashEarns):
-            print(f"  cash         earns {earns.rate * 100:g}% a year")
+        for earns in s.of_type(A.Interest):
+            print(f"  interest     {earns.rate * 100:g}% a year on idle cash")
         for b in s.of_type(A.ShortCosts):
             print(f"  shorts       cost {b.rate * 100:g}% a year")
         for x in s.of_type(A.Delisting):

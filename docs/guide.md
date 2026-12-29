@@ -21,7 +21,7 @@ strategy sma_cross on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }
 ```
@@ -151,13 +151,13 @@ file it can't tell, so the result says what it assumed. A market with prices on 
 
 ### Costs and other assumptions
 
-The `assume` block holds what the backtest assumes about the outside world. `cost` and `cash earns` are required, and so is
+The `assume` block holds what the backtest assumes about the outside world. `cost` and `interest` are required, and so is
 `best by` on the `allocate` line; write `0%` if you want none. The rest is optional:
 
 ```
 assume {
     cost 0.1%                            # on every buy and sale
-    cash earns 6%                        # yearly interest on idle cash
+    interest 6%                          # yearly interest on idle cash
     fill at most 5% of volume            # big orders are cut, big sales take several days
     cost impact 10 bps at 1% of volume   # big orders cost more
     short costs 8%                       # yearly fee on open shorts

@@ -39,12 +39,12 @@ EVENT: "next_open" | "next_close" | "open" | "close"
 best: "best" "by" expr
 
 assume: "assume" "{" assumption* "}"
-?assumption: cost | impact | fill_limit | cash_earns | short_costs | delisting
+?assumption: cost | impact | fill_limit | interest | short_costs | delisting
 old_line: assumption
 cost: "cost" [NAME] NUMBER PCT_UNIT ["on" COST_SIDE]
 impact: "cost" "impact" NUMBER PCT_UNIT "at" NUMBER PCT_UNIT "of" "volume"
 fill_limit: "fill" "at" "most" NUMBER PCT_UNIT "of" "volume"
-cash_earns: "cash" "earns" NUMBER PCT_UNIT
+interest: "interest" NUMBER PCT_UNIT
 short_costs: "short" "costs" NUMBER PCT_UNIT
 delisting: "delisting" "loses" NUMBER PCT_UNIT
 OWN_FILE.2: /(prices|members|splits|dividends)\b/

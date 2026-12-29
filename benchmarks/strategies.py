@@ -278,7 +278,7 @@ SPECS = {
         entry long when crosses_above(fast, slow) {NEXT}
         exit when crosses_below(fast, slow) {NEXT}
         allocate 10 stocks equally best by 1
-        assume {{ cost 0.1% cash earns 0% }}""",
+        assume {{ cost 0.1% interest 0% }}""",
         lambda o, h, lo, c: Rules(
             crossed_up(sma(c, 10), sma(c, 30)), crossed_up(sma(c, 30), sma(c, 10))
         ),
@@ -290,7 +290,7 @@ SPECS = {
         entry long when z < -1.5 {NEXT}
         exit when z > 0 {NEXT}
         allocate 10 stocks equally best by 1
-        assume {{ cost 0.1% cash earns 0% }}""",
+        assume {{ cost 0.1% interest 0% }}""",
         lambda o, h, lo, c: Rules(zscore(c) < -1.5, zscore(c) > 0),
         ZScore,
         10,
@@ -300,7 +300,7 @@ SPECS = {
         entry long when top(r, 3) {NEXT}
         exit when not top(r, 5) {NEXT}
         allocate 5 stocks equally best by 1
-        assume {{ cost 0.1% cash earns 0% }}""",
+        assume {{ cost 0.1% interest 0% }}""",
         lambda o, h, lo, c: Rules(place(c) <= 3, place(c) > 5),
         TopMomentum,
         5,
@@ -310,7 +310,7 @@ SPECS = {
         entry long when r < 35 {NEXT}
         exit when r > 60 {NEXT}
         allocate 10 stocks equally best by 1
-        assume {{ cost 0.1% cash earns 0% }}""",
+        assume {{ cost 0.1% interest 0% }}""",
         lambda o, h, lo, c: Rules(wilder_rsi(c, 14) < 35, wilder_rsi(c, 14) > 60),
         Rsi,
         10,
@@ -320,7 +320,7 @@ SPECS = {
         exit when bars_held >= 10 {NEXT}
         on conflict exit
         allocate 10 stocks equally best by 1
-        assume {{ cost 0.1% cash earns 0% }}""",
+        assume {{ cost 0.1% interest 0% }}""",
         lambda o, h, lo, c: Rules(c > h.shift(1).rolling(20).max(), never(c)),
         Breakout,
         10,
@@ -335,7 +335,7 @@ SPECS = {
         }}
         on conflict exit
         allocate 4 stocks equally best by momentum(close, 20)
-        assume {{ cost brokerage 0.03% cost stt 0.1% on sell cash earns 0% }}""",
+        assume {{ cost brokerage 0.03% cost stt 0.1% on sell interest 0% }}""",
         lambda o, h, lo, c: Rules(crossed_up(c, sma(c, 10)), never(c), rank=c - c.shift(20)),
         StopLoss,
         4,
@@ -347,7 +347,7 @@ SPECS = {
         f"""entry short when close > 1.06 * sma(close, 20) {NEXT}
         exit short when close < sma(close, 20) {NEXT}
         allocate 10 stocks equally best by 1
-        assume {{ cost brokerage 0.03% cost stt 0.1% on sell cash earns 0% }}""",
+        assume {{ cost brokerage 0.03% cost stt 0.1% on sell interest 0% }}""",
         lambda o, h, lo, c: Rules(c > 1.06 * sma(c, 20), c < sma(c, 20)),
         ShortHigh,
         10,
@@ -360,7 +360,7 @@ SPECS = {
         entry long when close > sma(close, 30) {NEXT}
         exit when close < sma(close, 30) {NEXT}
         allocate 10 stocks by inverse_volatility(volatility) best by 1
-        assume {{ cost 0.1% cash earns 0% }}""",
+        assume {{ cost 0.1% interest 0% }}""",
         lambda o, h, lo, c: Rules(
             c > sma(c, 30), c < sma(c, 30), weight=1 / c.pct_change().rolling(20).std()
         ),
@@ -371,7 +371,7 @@ SPECS = {
         """entry long when open < 0.99 * close[1] execute_at price(close)
         exit when open > 1.005 * close[1] execute_at price(close)
         allocate 10 stocks equally best by 1
-        assume { cost 0.1% cash earns 0% }""",
+        assume { cost 0.1% interest 0% }""",
         lambda o, h, lo, c: Rules(o < 0.99 * c.shift(1), o > 1.005 * c.shift(1)),
         GapAtClose,
         10,

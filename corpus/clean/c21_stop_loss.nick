@@ -26,6 +26,6 @@ strategy stop_loss on nifty {
         cost brokerage 0.03%
         cost stt 0.1% on sell
         cost slippage 5 bps
-        cash earns 6%
+        interest 6%
     }
 }

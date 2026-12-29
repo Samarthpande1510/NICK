@@ -16,7 +16,7 @@ strategy cross on nifty {
     signal old = fast[2]
     entry long when "😀" == "x" or fast > old execute_at price(close)
     allocate 10 stocks equally best by old
-    assume { cost 0.1% cash earns 6% }
+    assume { cost 0.1% interest 6% }
 }
 """
 

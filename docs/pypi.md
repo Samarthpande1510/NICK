@@ -31,7 +31,7 @@ strategy sma_cross on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }
 ```

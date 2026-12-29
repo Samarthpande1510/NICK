@@ -8,7 +8,7 @@ from nick.parser import parse_all
 PRE = "universe u { NIFTY50_PIT }\nstrategy t on u {\n"
 POST = """
 allocate 5 stocks equally best by volume[2]
-assume { cost 0.1% cash earns 6% }
+assume { cost 0.1% interest 6% }
 }
 """
 RULE = "entry long when x > 1 execute_at price(next_open)\n"
@@ -155,3 +155,15 @@ def test_random_damage_never_crashes():
                 d.render(broken)
                 if d.fix:
                     d.fix.apply(broken)
+
+
+def test_cash_earns_is_now_interest():
+    source = PRE + RULE + "signal x = close" + POST
+    (d,) = problems(source.replace("interest 6%", "cash earns 6%"))
+    assert "`cash earns` is now written `interest`" in d.message
+    assert d.fix.apply(source.replace("interest 6%", "cash earns 6%")) == source
+
+
+def test_a_signal_may_be_called_interest():
+    source = PRE + RULE + "signal interest = close[1]\nsignal x = interest * 2" + POST
+    assert problems(source) == []

@@ -79,11 +79,11 @@ rule      := "entry" ("long" | "short") "when" expr execute
 execute   := "execute_at" "price" "(" EVENT ["," "limit" "=" expr] ")"
 EVENT     := "open" | "close" | "next_open" | "next_close"
 allocate  := "allocate" expr "stocks" ("by" expr | "equally") "best" "by" expr
-assume    := "assume" "{" (cost | impact | filllimit | cash | short | delisting)* "}"
+assume    := "assume" "{" (cost | impact | filllimit | interest | short | delisting)* "}"
 cost      := "cost" [NAME] NUMBER ("%" | "bps") ["on" ("buy" | "sell")]
 impact    := "cost" "impact" NUMBER ("%" | "bps") "at" NUMBER ("%" | "bps") "of" "volume"
 filllimit := "fill" "at" "most" NUMBER ("%" | "bps") "of" "volume"
-cash      := "cash" "earns" NUMBER ("%" | "bps")
+interest  := "interest" NUMBER ("%" | "bps")
 short     := "short" "costs" NUMBER ("%" | "bps")
 delisting := "delisting" "loses" NUMBER ("%" | "bps")
 
@@ -114,17 +114,17 @@ Comparisons do not chain; use `between(x, low, high)`. Binary operators are left
 
 **Limits.** `execute_at price(next_open, limit = close * 0.98)` trades only at the limit or better: at most the limit to buy, at least the limit to sell. An order sent at an open waits until that day's close and is then gone. It fills at the opening price if that is already good enough, and at the limit if the day's low (to buy) or high (to sell) reaches it. An order sent at a close looks only at the closing price. Touching the limit counts as a fill, which is a little generous. The limit is checked like the condition: it must be known strictly before the moment the order goes in, not before it fills. The number of shares is set by the limit. When more stocks qualify than there is room for, `best by` chooses before anyone knows which orders will fill. During a day buys are filled before sales with a limit, so money from such a sale can't pay for a buy on the same day. A limit moves with a split, and a missing limit sends no order. An entry with a limit at an open makes `entry_price` and `bars_held` known during the session, so an exit at that day's close may use them.
 
-**Assumptions about the market.** Everything the result assumes about the outside world sits in one `assume { ... }` block. `best by`, one `cost` and `cash earns` are required (E105), because a result without them isn't accurate; `0%` has to be written out. The other lines are optional. A strategy without `allocate` is E105 too. A money line outside the block is error E106, with the block to write instead.
+**Assumptions about the market.** Everything the result assumes about the outside world sits in one `assume { ... }` block. `best by`, one `cost` and `interest` are required (E105), because a result without them isn't accurate; `0%` has to be written out. The other lines are optional. A strategy without `allocate` is E105 too. A money line outside the block is error E106, with the block to write instead.
 
 Costs are charged on the traded value and add up. `cost 0.1%` is one total; named parts such as `cost brokerage 0.03%`, `cost stt 0.1% on sell` and `cost slippage 5 bps` let you set each piece, on both sides or only on buys or sells. The same part twice on the same side is error E104.
 
 **Size and price.** `fill at most 5% of volume` caps what one day's trades in a stock may be, as a share of its usual volume: the average over the 20 trading days before the fill, in today's shares. The day's own volume is never used, because it isn't known when the order fills. The rest of a buy is dropped; the rest of a sale goes on the next day, and the trade's exit price is the average. `cost impact 10 bps at 1% of volume` adds a cost that grows with the square root of the order's share of usual volume: 10 bps for 1%, 20 bps for 4%. A stock with no volume history counts as an order of 100% of volume.
 
-**Money.** `cash earns 6%` pays yearly interest on idle cash and `short costs 8%` charges a yearly fee on the value of open shorts. Both are added every trading day for the calendar days since the last one, divided by 365. The money received from a short sale earns nothing. Without `short costs`, a backtest that shorts says that shorting was free.
+**Money.** `interest 6%` pays yearly interest on idle cash and `short costs 8%` charges a yearly fee on the value of open shorts. Both are added every trading day for the calendar days since the last one, divided by 365. The money received from a short sale earns nothing. Without `short costs`, a backtest that shorts says that shorting was free.
 
 **Stocks that stop trading.** The data has a dated table of mergers and delistings. In a merger the shares become the new company's shares at the swap ratio on that date, a leftover part of a share is paid in cash, and the position keeps its entry date. In a delisting the holder gets the known payout. When it isn't known, or a stock has had no price for 60 trading days, the position closes at the last price less `delisting loses N%` (0% without the line; it applies to long positions). The report names each one.
 
-Each of these lines may appear once (E104). `cash`, `fill`, `impact`, `at` and the other new words stay free for your own names.
+Each of these lines may appear once (E104). `interest`, `fill`, `impact`, `at` and the other new words stay free for your own names.
 
 `exit long` closes only long positions, `exit short` only short ones, and plain `exit` closes both. An `exit long` or `exit short` with no matching `entry` gives warning W002.
 

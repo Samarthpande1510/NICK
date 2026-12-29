@@ -46,7 +46,7 @@ strategy my_first on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }
 ```
@@ -131,12 +131,12 @@ But what if 15 stocks give a buy signal? `best by` decides. `returns(close, 60)`
 ```nick
 assume {
     cost 0.1%
-    cash earns 6%
+    interest 6%
 }
 ```
 
 - **cost** charges a fee of 0.1% on every buy and every sale, because real trading isn’t free.
-- **cash earns** pays you 6% a year on money that isn’t in a stock, like a bank would.
+- **interest** pays you 6% a year on money that isn’t in a stock, like a bank would.
 
 These lines are a must in every NICK file, because a result without them isn’t accurate. If you want one of them to be nothing, write `0%`.
 

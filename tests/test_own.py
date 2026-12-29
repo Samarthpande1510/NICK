@@ -19,7 +19,7 @@ strategy s on mine {
     entry long when close > open execute_at price(next_open)
     exit when close < open execute_at price(next_open)
     allocate 2 stocks equally best by volume
-    assume { cost 0% cash earns 0% }
+    assume { cost 0% interest 0% }
 }
 """
 

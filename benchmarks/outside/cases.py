@@ -92,7 +92,7 @@ class Case:
         if "allocate" not in body:
             body += "\nallocate 4 stocks equally"
         body = re.sub(r"(allocate .*)", r"\1 best by 1", body)
-        body += "\nassume { cost 0% cash earns 0% }"
+        body += "\nassume { cost 0% interest 0% }"
         body = "\n".join("    " + line.strip() for line in body.strip().splitlines())
         return f"universe u {{ {base} }}\n\nstrategy {self.name} on u {{\n{body}\n}}\n"
 

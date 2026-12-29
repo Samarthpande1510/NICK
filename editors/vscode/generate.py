@@ -33,7 +33,7 @@ STATEMENTS = [
     "cost",
     "add",
     "fill at most",
-    "cash earns",
+    "interest",
     "short costs",
     "delisting loses",
 ]
@@ -58,7 +58,12 @@ RULE_WORDS = [
 PHRASES = [s for s in STATEMENTS if " " in s]
 EVENTS = ["next_open", "next_close", "open", "close"]
 LEAKY = {Timing.LEAD, Timing.FULL_SAMPLE, Timing.BACKFILL}
-STATEMENT_START = r"(?=\}|\b(?:" + "|".join(s.replace(" ", r"\s+") for s in STATEMENTS) + r")\b)"
+INTEREST = r"interest(?=\s+[\d.])"  # a signal may be called interest too
+STATEMENT_START = (
+    r"(?=\}|\b(?:"
+    + "|".join(INTEREST if s == "interest" else s.replace(" ", r"\s+") for s in STATEMENTS)
+    + r")\b)"
+)
 NAME = r"[A-Za-z_][A-Za-z0-9_]*"
 
 
@@ -227,7 +232,11 @@ def grammar() -> dict[str, object]:
             "phrase": {
                 "patterns": [
                     {
-                        "match": r"\b(" + words(PHRASES).replace(" ", r"\s+") + r")\b",
+                        "match": r"\b("
+                        + words(PHRASES).replace(" ", r"\s+")
+                        + "|"
+                        + INTEREST
+                        + r")\b",
                         "name": "keyword.control.statement.nick",
                     },
                     {
@@ -256,7 +265,9 @@ def grammar() -> dict[str, object]:
                     {"match": r"\b(" + words(TYPES) + r")\b", "name": "storage.type.nick"},
                     {
                         "match": r"\b("
-                        + words([s for s in STATEMENTS if " " not in s] + ["best"])
+                        + words(
+                            [s for s in STATEMENTS if " " not in s and s != "interest"] + ["best"]
+                        )
                         + r"|on)\b",
                         "name": "keyword.control.statement.nick",
                     },
