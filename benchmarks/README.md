@@ -430,6 +430,19 @@ the change in test 5 for all 8 strategies: for example +2.6% a trade for the bre
 Before a correction, 23 of the 31 differences are clear at 5%. After Holm's correction for making 31 comparisons 22 are, with blocks of 5, 20 or 60 days. The one that
 drops out is "mean of the file", whose difference is tiny anyway.
 
+## Test 14: checking speed, with sigc
+
+Seconds from the text of a strategy to "accepted", on one core of the same machine. Each signal builds on the one before it.
+
+| Signals | NICK | weir | sigc |
+|---|---|---|---|
+| 10 | 0.0028 | 0.0047 | 0.0002 |
+| 100 | 0.0250 | 0.0614 | 0.0013 |
+| 1,000 | 0.467 | 3.037 | 0.012 |
+
+sigc is the fastest, about 38 times faster than NICK on 1,000 signals. It is written in Rust. NICK is 6.5 times faster than weir there, the
+same as in test 8. All three are fast enough for the strategies people write by hand.
+
 ## What the tests changed in NICK
 
 Test 3 and the [soundness proof](../docs/soundness.md) found four bugs. One of them was a real hole in the checker: a week
@@ -475,6 +488,8 @@ python benchmarks/test6_rivals.py weir benchmarks/results
 python benchmarks/test6_rivals.py sigc benchmarks/results
 python benchmarks/test6_rivals.py nick benchmarks/results       # in NICK's own environment
 ```
+
+Test 14 needs all three in one environment, with the same care: `taskset -c 0 python benchmarks/test14_check_speed.py benchmarks/results`.
 
 Test 8 needs weir and NICK (`src` on `PYTHONPATH`, plus lark) in one environment, with the same care:
 
