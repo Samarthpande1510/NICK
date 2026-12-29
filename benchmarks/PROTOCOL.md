@@ -352,6 +352,21 @@ making 31 comparisons. Here each one gets a p-value: the same paired block resam
 two-sided, for the difference in mean daily log return. Holm's method corrects for 31 comparisons. Blocks are 20 days, and 5 and 60 as a check.
 The number that stay clear at 5% after the correction is reported next to the number in test 5, whichever is larger.
 
+## Test 14: how fast do NICK, weir and sigc check a strategy?
+
+Written on 29 December 2026 and committed before sigc was timed. Test 8 already timed NICK against weir. No one had timed
+sigc. It is written in Rust and NICK in Python, so sigc may well be faster.
+
+- **The strategy:** the one of test 8, with 10, 100 and 1,000 signals. Each signal is the 3-day average of the one before it plus
+  yesterday's value of an earlier one. In sigc the last signal minus the close is what gets ranked.
+- **What is timed:** from the text of the strategy to "accepted", as each tool does it by itself: `check(parse_one(text))` in NICK, running the
+  decorated function in weir and `pysigc.compile(text)` in sigc. No prices are loaded. Every tool has to accept the
+  strategy, and sigc has to refuse the same strategy with one lag turned into a look ahead.
+- **How:** one processor core, no network, the median of 7 runs after one warm-up (3 for weir on 1,000 signals), all on the same machine,
+  with sigc as an optimised build. The commits of weir and sigc are those of test 6.
+- **What we report:** all nine times, whoever is faster. Backtests are not compared, because sigc's has no costs, no whole shares and no
+  choice of trade time, so it does less work.
+
 ## Changes
 
 - **27 December 2026, before running test 1.** "Caught" said E001 to E010. There is also E011 (a week or month labelled
@@ -437,3 +452,4 @@ The number that stay clear at 5% after the correction is reported next to the nu
 - **28 December 2026, test 8, speed.** The plan times one strategy. Because the engine was changed while looking at
   that strategy, all 8 strategies of part C were timed as well, on 200 stocks over 15 years (median of 5).
 - **28 December 2026.** Test 9 added, before its first recorded day.
+- **29 December 2026.** Test 14 added, before timing sigc.
