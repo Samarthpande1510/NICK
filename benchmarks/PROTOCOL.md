@@ -455,3 +455,8 @@ sigc. It is written in Rust and NICK in Python, so sigc may well be faster.
 - **29 December 2026.** Test 14 added, before timing sigc.
 - **29 December 2026, wording.** `cash earns 0%` is now written `interest 0%` in NICK, and the strategies here were rewritten to
   match. Only the word changed, not what it does. The three files in `paper/` keep the old wording, because test 9 runs on fixed code.
+- **30 December 2026, test 10, the other tools.** Added before running it. The 6 mistakes of test 10 are also written in pandas and
+  given to vectorbt and to the rerun check, in the same way as the 25 in test 2, on the same random market. weir and sigc already
+  met these 6 in test 6, and those results are used as they are. Test 10 itself is run again on the current code. The paper then
+  shows one table for all 31. Three count as "whole history", and the others as "same bar", "data as of today" and "publication date".
+  Every result is reported. The 6 were first chosen because weir catches them and NICK then could not write them.
