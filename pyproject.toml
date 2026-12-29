@@ -1,6 +1,6 @@
 [project]
 name = "Nick"
-version = "0.1.0.dev2"
+version = "0.1.0.dev3"
 description = "NICK (No Information from Coming Knowledge): a trading-strategy language whose compiler rejects look-ahead bias."
 readme = "docs/pypi.md"
 authors = [

@@ -753,7 +753,7 @@ wheels = [
 
 [[package]]
 name = "nick"
-version = "0.1.0.dev2"
+version = "0.1.0.dev3"
 source = { editable = "." }
 dependencies = [
     { name = "lark" },
