@@ -286,6 +286,14 @@ class Failure:
                 "`best by` is now the end of the `allocate` line",
                 "write `allocate 10 stocks equally best by <formula>`",
             )
+        if tok == "cash" and "INTEREST" in self.accepts:
+            m = re.compile(r"cash\s+earns\b").match(self.source, self.start)
+            if m:
+                return self._error(
+                    "`cash earns` is now written `interest`",
+                    "write `interest 6%`",
+                    Fix.replace("write `interest`", self._span(*m.span()), "interest"),
+                )
         if tok == "execute":
             m = re.compile(r"execute\s+at\b").match(self.source, self.start)
             fix = None
@@ -487,7 +495,7 @@ class Failure:
 
 
 _STATEMENT = re.compile(
-    r"\bon\s+conflict\s+\w+|\bcost\s+impact\b|\badd\s+up\b|\bfill\s+at\b|\bcash\s+earns\b"
+    r"\bon\s+conflict\s+\w+|\bcost\s+impact\b|\badd\s+up\b|\bfill\s+at\b|\bcash\s+earns\b|\binterest(?=\s+[\d.])"
     r"|\bshort\s+costs\b|\bdelisting\s+loses\b"
     r"|\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding"
     r"|exit_when_leaving_universe|allocate|assume|cost)\b"

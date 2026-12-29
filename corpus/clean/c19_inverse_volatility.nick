@@ -9,6 +9,6 @@ strategy inverse_volatility on nifty {
 
     assume {
         cost 10 bps
-        cash earns 6%
+        interest 6%
     }
 }

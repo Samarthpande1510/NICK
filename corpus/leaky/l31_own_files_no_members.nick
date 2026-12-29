@@ -8,6 +8,6 @@ strategy own_files_no_members on small_companies {
 
     assume {
         cost 0.3%
-        cash earns 6%
+        interest 6%
     }
 }

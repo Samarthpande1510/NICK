@@ -25,7 +25,7 @@ test("outline of c01", () => {
     "event:exit at next_open",
     "property:allocate 10 stocks by inverse_volatility(volatility) best by momentum(close, 20)[1]",
     "property:cost 0.1%",
-    "property:cash earns 6%",
+    "property:interest 6%",
   ]);
   const fast = lib.allSymbols(c01).find((s) => s.name === "fast_ma");
   assert.deepStrictEqual(fast.selection.start, { line: 8, character: 11 });
@@ -127,10 +127,10 @@ test("a rule_when_holding block stays inside its strategy in the outline", () =>
 });
 
 test("market lines are statements with their own hover, and the words stay free", () => {
-  const src = "strategy a on u {\n  signal cash = close\n  allocate 5 stocks equally best by close\n  assume {\n  fill at most 5% of volume\n  cost impact 10 bps at 1% of volume\n  cash earns 6%\n  short costs 8%\n  delisting loses 30%\n  }\n}\n";
+  const src = "strategy a on u {\n  signal cash = close\n  signal y = interest\n  allocate 5 stocks equally best by close\n  assume {\n  fill at most 5% of volume\n  cost impact 10 bps at 1% of volume\n  interest 6%\n  short costs 8%\n  delisting loses 30%\n  }\n}\n";
   assert.deepStrictEqual(lib.statements(src).map((s) => s.keyword),
-    ["strategy", "signal", "allocate", "assume", "fill at most", "cost", "cash earns", "short costs", "delisting loses"]);
-  assert.match(lib.hover("cash", src, "  ", " earns 6%"), /interest/);
+    ["strategy", "signal", "signal", "allocate", "assume", "fill at most", "cost", "interest", "short costs", "delisting loses"]);
+  assert.match(lib.hover("interest", src, "  ", " 6%"), /idle cash/);
   assert.match(lib.hover("assume", src, "  ", " {"), /required/);
   assert.match(lib.hover("cash", src, "signal x = ", " + 1"), /signal cash/);
   assert.match(lib.hover("impact", src, "  cost ", " 10 bps"), /four times/);

@@ -16,7 +16,7 @@ KEYWORDS: dict[str, str] = {
     "rule_when_holding": "Exit rules that only run while you own the stock: `rule_when_holding (entry_price, bars_held) { exit ... }`. The list is optional; if given, NICK checks it.",
     "exit_when_leaving_universe": "Sell a stock once it is no longer in the universe: `exit_when_leaving_universe execute_at price(<event>)`. Without this line a held stock stays until another exit fires.",
     "best": "`allocate 10 stocks equally best by <formula>`: when more stocks qualify than you have room for, take the ones with the highest value. Required.",
-    "assume": "What the backtest assumes about the outside world: `assume { cost 0.1% cash earns 6% }`. `cost` and `cash earns` are required; write 0% if you want none.",
+    "assume": "What the backtest assumes about the outside world: `assume { cost 0.1% interest 6% }`. `cost` and `interest` are required; write 0% if you want none.",
     "add": "`add up to N times`: buy more of a stock you already own when its entry fires again, at most N extra times.",
     "conflict": "`on conflict exit` or `on conflict entry`: which rule wins when an entry and an exit fire for the same stock on the same day.",
     "on": "`strategy name on universe`: which declared universe the strategy trades.",
@@ -36,6 +36,7 @@ KEYWORDS: dict[str, str] = {
     "execute_at": "`execute_at price(<event>)`: when the rule trades. The condition may use only values known strictly before it.",
     "limit": "`execute_at price(next_open, limit = close * 0.98)`: trade only at this price or better. Sent at an open, the order waits until that day's close. The limit too must be known before the order goes in.",
     "of": '`close of "HDFCBANK"`: the value for one named stock, whichever stock the rule is looking at.',
+    "interest": "`interest 6%`: yearly interest on idle cash, added every day. Required.",
     "long": "Buy, expecting the price to rise.",
     "short": "Sell short, expecting the price to fall.",
 }
@@ -43,7 +44,6 @@ KEYWORDS: dict[str, str] = {
 PHRASES: dict[str, str] = {
     "fill at most": "`fill at most 5% of volume`: one day's trade in a stock is at most this share of its average volume over the 20 days before. The rest of a buy is dropped; the rest of a sale goes on the next day.",
     "cost impact": "`cost impact 10 bps at 1% of volume`: big orders move the price. An order of 1% of a day's usual volume costs 10 bps; four times the size costs twice the rate.",
-    "cash earns": "`cash earns 6%`: yearly interest on idle cash, added every day.",
     "short costs": "`short costs 8%`: yearly fee on the value of open shorts, charged every day.",
     "delisting loses": "`delisting loses 30%`: the loss on a stock that stops trading, when nobody knows what its holders got.",
 }
@@ -65,7 +65,7 @@ BLOCKS: dict[str, str] = {
     "universe": "universe ${1:nifty} { ${2:NIFTY50_PIT} }",
     "strategy": "strategy ${1:name} on ${2:nifty} {\n    $0\n}",
     "rule_when_holding": "rule_when_holding {\n    $0\n}",
-    "assume": "assume {\n    cost ${1:0.1}%\n    cash earns ${2:6}%\n}",
+    "assume": "assume {\n    cost ${1:0.1}%\n    interest ${2:6}%\n}",
 }
 
 _ARG_NAMES = {

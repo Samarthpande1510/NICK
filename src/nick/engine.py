@@ -139,7 +139,7 @@ class Backtest:
         self.impact = impact[0] if impact else None
         limit = strategy.of_type(A.FillLimit)
         self.limit = limit[0].fraction if limit else None
-        earns = strategy.of_type(A.CashEarns)
+        earns = strategy.of_type(A.Interest)
         self.cash_rate = earns[0].rate if earns else 0.0
         borrow = strategy.of_type(A.ShortCosts)
         self.short_rate = borrow[0].rate if borrow else 0.0

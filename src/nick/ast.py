@@ -246,7 +246,7 @@ class FillLimit:
 
 
 @dataclass(frozen=True, slots=True)
-class CashEarns:
+class Interest:
     rate: float
     span: Span = field(default=NOSPAN, compare=False)
 
@@ -273,7 +273,7 @@ Decl = (
     | Cost
     | Impact
     | FillLimit
-    | CashEarns
+    | Interest
     | ShortCosts
     | Delisting
     | Allow

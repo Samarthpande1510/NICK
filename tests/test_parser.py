@@ -26,7 +26,7 @@ strategy sma_cross on nifty {
     exit when crosses_below(fast_ma, slow_ma)
          execute_at price(next_open)
     allocate 10 stocks by inverse_volatility(rolling_std(returns(close, 1), 20)) best by volume
-    assume { cost 0.1% cash earns 6% }
+    assume { cost 0.1% interest 6% }
 }
 """
 
@@ -45,7 +45,7 @@ def test_parses_full_strategy():
         "Size",
         "Best",
         "Cost",
-        "CashEarns",
+        "Interest",
     ]
     p = s.of_type(A.Param)
     assert p[0].type_name == "int" and p[1].type_name == "float"
@@ -188,13 +188,11 @@ def test_old_money_lines_show_the_new_block():
         )
     d = ei.value.diagnostic
     assert "`assume` block" in d.message and d.span.line == PRE.count("\n") + 3
-    want = (
-        "assume {\n    cost stt 0.1% on sell\n    fill at most 5% of volume\n    cash earns 6%\n}"
-    )
+    want = "assume {\n    cost stt 0.1% on sell\n    fill at most 5% of volume\n    interest 6%\n}"
     assert want in d.help
     with pytest.raises(ParseError) as ei:
-        body("cost 1%\nassume { cash earns 5% }")
-    assert "assume {\n    cash earns 5%\n    cost 1%\n}" in ei.value.diagnostic.help
+        body("cost 1%\nassume { interest 5% }")
+    assert "assume {\n    interest 5%\n    cost 1%\n}" in ei.value.diagnostic.help
 
 
 def test_old_best_by_line():
@@ -207,5 +205,5 @@ def test_old_best_by_line():
 
 def test_one_assume_block():
     with pytest.raises(ParseError) as ei:
-        body("assume { cost 1% }\nassume { cash earns 5% }")
+        body("assume { cost 1% }\nassume { interest 5% }")
     assert ei.value.diagnostic.code is Code.E104

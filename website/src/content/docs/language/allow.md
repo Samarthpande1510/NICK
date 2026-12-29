@@ -14,7 +14,7 @@ strategy quick_look on today {
     entry long when close > sma(close, 200) execute_at price(next_open)
     exit when close < sma(close, 200) execute_at price(next_open)
     allocate 10 stocks equally best by returns(close, 60)
-    assume { cost 0.1% cash earns 6% }
+    assume { cost 0.1% interest 6% }
 }
 ```
 

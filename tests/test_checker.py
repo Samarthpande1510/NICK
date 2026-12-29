@@ -237,7 +237,7 @@ def test_renamed_builtins(old, new):
     assert codes(rule.format(cond)) == set()
 
 
-END = "    allocate 5 stocks equally best by volume[1] assume { cost 0% cash earns 0% }\n"
+END = "    allocate 5 stocks equally best by volume[1] assume { cost 0% interest 0% }\n"
 
 
 def program(src: str):
@@ -419,15 +419,15 @@ def test_every_strategy_says_what_a_result_depends_on():
     def wrong(rest):
         return [(d.code, d.message + (d.help or "")) for d in program(start + rest + "}\n").errors]
 
-    assert not wrong(allocate + "assume { cost 0% cash earns 0% }")
-    assert not wrong(allocate + "assume { cost stt 0.1% on sell cash earns 6% }")
+    assert not wrong(allocate + "assume { cost 0% interest 0% }")
+    assert not wrong(allocate + "assume { cost stt 0.1% on sell interest 6% }")
     [(code, text)] = wrong(allocate + "assume { cost 0.1% }")
-    assert code is Code.E105 and "add `cash earns 6%` to `assume`" in text
-    [(_, text)] = wrong(allocate + "assume { cost impact 10 bps at 1% of volume cash earns 6% }")
+    assert code is Code.E105 and "add `interest 6%` to `assume`" in text
+    [(_, text)] = wrong(allocate + "assume { cost impact 10 bps at 1% of volume interest 6% }")
     assert "add `cost 0.1%`" in text
     [(_, text)] = wrong(allocate)
-    assert "assume {\n    cost 0.1%\n    cash earns 6%\n}" in text
-    [(_, text)] = wrong("allocate 5 stocks equally assume { cost 0% cash earns 0% }")
+    assert "assume {\n    cost 0.1%\n    interest 6%\n}" in text
+    [(_, text)] = wrong("allocate 5 stocks equally assume { cost 0% interest 0% }")
     assert "`allocate` needs `best by`" in text
-    [(_, text)] = wrong("assume { cost 0% cash earns 0% }")
+    [(_, text)] = wrong("assume { cost 0% interest 0% }")
     assert "how to split the money" in text

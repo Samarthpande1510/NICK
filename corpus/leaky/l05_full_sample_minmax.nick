@@ -8,6 +8,6 @@ strategy full_sample_minmax on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }

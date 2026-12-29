@@ -28,7 +28,7 @@ strategy example on nifty {
 
     assume {                            # the real world
         cost 0.1%                       # fees
-        cash earns 6%                   # interest on idle money
+        interest 6%                     # interest on idle money
     }
 }
 ```
@@ -88,7 +88,7 @@ allocate 10 stocks by inverse_volatility(rolling_std(returns(close, 1), 20))
 assume {
     cost brokerage 0.03%
     cost stt 0.1% on sell
-    cash earns 6%
+    interest 6%
 
     cost impact 10 bps at 1% of volume   # from here on, only if you want
     fill at most 5% of volume
@@ -97,7 +97,7 @@ assume {
 }
 ```
 
-`cost` and `cash earns` are needed. Write `0%` if you want none.
+`cost` and `interest` are needed. Write `0%` if you want none.
 
 ## [Functions](../../functions/find/)
 

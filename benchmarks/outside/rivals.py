@@ -515,7 +515,7 @@ def nick(
     lines += [
         "on conflict exit",
         "allocate 4 stocks equally best by 1",
-        "assume { cost 0% cash earns 0% }",
+        "assume { cost 0% interest 0% }",
     ]
     body = "\n".join("    " + x for x in lines)
     return f"universe u {{ {base} }}\n\nstrategy s on u {{\n{body}\n}}\n"

@@ -60,7 +60,7 @@ def formula(text, rule=False):
     s = parse_one(
         "universe u { NIFTY50_PIT }\nstrategy t on u {\n"
         f"{signal}entry long when {text if rule else 'x > 0'} execute_at price(next_open)\n"
-        "allocate 1 stocks equally best by 1\nassume { cost 0%  cash earns 0% }\n}\n"
+        "allocate 1 stocks equally best by 1\nassume { cost 0%  interest 0% }\n}\n"
     )
     return s, s.of_type(A.Rule)[0].cond if rule else s.of_type(A.Signal)[0].expr
 

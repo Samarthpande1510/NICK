@@ -16,7 +16,7 @@
       "",
       "    assume {",
       "        cost ${13:0.1}%",
-      "        cash earns ${14:6}%",
+      "        interest ${14:6}%",
       "    }",
       "}"
     ],
@@ -69,7 +69,7 @@
     "body": [
       "assume {",
       "    cost ${1:0.1}%",
-      "    cash earns ${2:6}%",
+      "    interest ${2:6}%",
       "}"
     ],
     "description": "Fees, and what idle cash earns"

@@ -54,7 +54,7 @@ def test_add_up_to_needs_a_whole_number(n):
     [
         "on conflict exit\non conflict entry",
         "add up to 2 times\nadd up to 3 times",
-        "assume { cash earns 6% cash earns 5% }",
+        "assume { interest 6% interest 5% }",
     ],
 )
 def test_declared_twice(extra):

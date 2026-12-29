@@ -12,13 +12,13 @@ universe all_today { NIFTY50 }
 strategy a on banks {
     entry long when close[1] > open[1] execute_at price(next_open)
     allocate 5 stocks equally best by volume
-    assume { cost 0% cash earns 0% }
+    assume { cost 0% interest 0% }
 }
 
 strategy b on all_today {
     entry long when rank(close[1]) > 0.5 execute_at price(open)
     allocate 5 stocks equally best by volume[1]
-    assume { cost 0% cash earns 0% }
+    assume { cost 0% interest 0% }
 }
 """
 
@@ -142,7 +142,7 @@ def test_run_reports_conflicts(tmp_path, capsys):
         "universe u { NIFTY50_PIT }\nstrategy c on u {\n"
         "entry long when close > 0 execute_at price(next_open)\n"
         "exit when close > 0 execute_at price(next_open)\n"
-        "allocate 2 stocks equally best by close assume { cost 0% cash earns 0% }\n}\n"
+        "allocate 2 stocks equally best by close assume { cost 0% interest 0% }\n}\n"
     )
     assert main(["run", str(f), "--data", str(data), "--out", str(tmp_path / "r")]) == 1
     assert "on conflict exit" in capsys.readouterr().out
@@ -239,12 +239,12 @@ def test_run_json(tmp_path, capsys):
         "    entry long when close[1] > open[1] execute_at price(next_open)\n"
         "    exit when close[1] < open[1] execute_at price(next_open)\n"
         "    allocate 2 stocks equally best by volume[1]\n"
-        "    assume { cost 0% cash earns 0% }\n"
+        "    assume { cost 0% interest 0% }\n"
         "}\n"
         "strategy second on u {\n"
         "    entry long when close[1] < 0 execute_at price(next_open)\n"
         "    allocate 2 stocks equally best by volume[1]\n"
-        "    assume { cost 0% cash earns 0% }\n"
+        "    assume { cost 0% interest 0% }\n"
         "}\n"
     )
     assert main(["run", str(f), "--data", str(data), "--out", str(out), "--format", "json"]) == 0
@@ -329,7 +329,7 @@ def test_run_json_warnings_and_assumptions(tmp_path, capsys):
         "    entry long when rank(esg) > 0.7 and close[1] > open[1] execute_at price(next_open)\n"
         "    exit when close[1] < open[1] execute_at price(next_open)\n"
         "    allocate 2 stocks equally best by volume[1]\n"
-        "    assume { cost 0% cash earns 0% }\n"
+        "    assume { cost 0% interest 0% }\n"
         "}\n"
     )
     assert main(["run", str(f), "--data", str(data), "--out", str(out), "--format", "json"]) == 0
@@ -358,7 +358,7 @@ def test_run_notes_and_saved_files_agree_between_formats(tmp_path, capsys):
         "    entry long when rank(esg) > 0.7 and close[1] > open[1] execute_at price(next_open)\n"
         "    exit when close[1] < open[1] execute_at price(next_open)\n"
         "    allocate 2 stocks equally best by volume[1]\n"
-        "    assume { cost 0% cash earns 0% }\n"
+        "    assume { cost 0% interest 0% }\n"
         "}\n"
     )
     args = ["run", str(f), "--data", str(data)]

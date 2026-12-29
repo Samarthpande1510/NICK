@@ -8,11 +8,11 @@ A backtest without costs is a fairy tale. The `assume` block is where you write 
 ```nick
 assume {
     cost 0.1%
-    cash earns 6%
+    interest 6%
 }
 ```
 
-Every strategy needs this block, with at least `cost` and `cash earns`. If you really want one of them to be nothing, write `0%`. That way nobody forgets it by accident, and anyone reading your file can see your assumptions in one place.
+Every strategy needs this block, with at least `cost` and `interest`. If you really want one of them to be nothing, write `0%`. That way nobody forgets it by accident, and anyone reading your file can see your assumptions in one place.
 
 The other lines on this page are optional. They all go inside `assume { … }` too.
 
@@ -68,11 +68,11 @@ assume {
 
 This says an order worth 1% of the usual volume costs an extra 0.1%. Bigger orders cost more, but not in proportion: an order four times as big costs twice as much per rupee.
 
-## `cash earns`: interest on idle money
+## `interest`: what idle money earns
 
 ```nick
 assume {
-    cash earns 6%
+    interest 6%
 }
 ```
 
@@ -110,7 +110,7 @@ assume {
     cost stt 0.1% on sell
     cost impact 10 bps at 1% of volume
     fill at most 5% of volume
-    cash earns 6%
+    interest 6%
     delisting loses 30%
 }
 ```

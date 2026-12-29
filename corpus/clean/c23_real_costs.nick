@@ -17,7 +17,7 @@ strategy real_costs on nifty {
         cost stt 0.1% on sell
         cost impact 10 bps at 1% of volume
         fill at most 5% of volume
-        cash earns 6%
+        interest 6%
         short costs 8%
         delisting loses 30%
     }

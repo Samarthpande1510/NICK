@@ -32,7 +32,7 @@ strategy trend on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }
 ```
@@ -60,7 +60,7 @@ strategy atr_stop on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }
 ```
@@ -82,7 +82,7 @@ strategy breakout on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }
 ```
@@ -110,7 +110,7 @@ strategy dip on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }
 ```
@@ -133,7 +133,7 @@ strategy gap on nifty {
 
     assume {
         cost 0.1%
-        cash earns 6%
+        interest 6%
     }
 }
 ```
@@ -160,7 +160,7 @@ strategy both_ways on nifty {
         cost brokerage 0.03%
         cost stt 0.1% on sell
         fill at most 5% of volume
-        cash earns 6%
+        interest 6%
         short costs 8%
     }
 }

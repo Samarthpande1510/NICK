@@ -2,7 +2,7 @@
 
 const LANG = require("../data/language.json");
 
-const STATEMENT_RE = new RegExp(`\\b(${LANG.statements.join("|").replace(/ /g, "\\s+")})\\b`, "g");
+const STATEMENT_RE = new RegExp(`\\b(${LANG.statements.join("|").replace(/ /g, "\\s+").replace(/\binterest\b/, "interest(?=\\s+[\\d.])")})\\b`, "g");
 const NAME = "[A-Za-z_][A-Za-z0-9_]*";
 
 const KEYWORDS = LANG.keywords;
@@ -162,7 +162,7 @@ function flatSymbols(text) {
       case "allocate":
       case "cost":
       case "fill at most":
-      case "cash earns":
+      case "interest":
       case "short costs":
       case "delisting loses":
       case "allow":
