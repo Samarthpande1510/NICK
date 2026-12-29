@@ -1,0 +1,7 @@
+name,kind,vectorbt_leaky,vectorbt_said,vectorbt_fixed,rerun_leaky,rerun_fixed
+model fitted on the test years,whole history,ran without a word,177 trades,ran without a word,caught,missed
+pair ratio from the whole period,whole history,ran without a word,98 trades,ran without a word,caught,missed
+two-sided smoothing filters,whole history,ran without a word,258 trades,ran without a word,caught,missed
+recalculating after a fill,same bar,ran without a word,176 trades,ran without a word,missed,missed
+revised economic figures,data as of today,ran without a word,24 trades,ran without a word,missed,missed
+director dealings on the trade date,publication date,ran without a word,19 trades,ran without a word,missed,missed

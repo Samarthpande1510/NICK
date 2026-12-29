@@ -528,3 +528,11 @@ The leak oracle found a leak in all 6 leaky versions and none in the honest ones
 With test 1 it makes 31 of the 38 mistakes on the list, the same number as weir's 25 caught and 6 that can't happen in it. That is
 a tie, on a weir version from 28 December 2026. The last two are only checked for timing: NICK has no economic figures or insider
 deals to run a backtest with. As in weir, the data has to say truthfully whether it was revised and when it was published.
+
+**The other tools on the same 6** (`test10_others.py`, 30 December 2026). vectorbt ran all 6 without a word. The rerun check caught the
+3 that use the whole history and missed the other 3. It raised no false alarm on the honest versions. weir catches all 6, which is
+how they were chosen. sigc can't write 4 of them and missed 2 that sit in the data (test 6). With the first 25, each tool stops:
+
+| | NICK | weir | sigc | rerun | vectorbt |
+| --- | --- | --- | --- | --- | --- |
+| of 31 | 31 | 30, warns about 1 | 14 | 20 | 0 |
