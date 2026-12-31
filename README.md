@@ -18,7 +18,7 @@
 If a backtest looks too good, it may be using tomorrow's prices by accident.<br>
 NICK finds that mistake **before the backtest runs**, and shows you the line.
 
-[Playground](https://samarthpande1510.github.io/NICK/playground/) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Test results](#-does-it-work) · [Docs](https://samarthpande1510.github.io/NICK/) · [Break it](#-break-it)
+[Playground](https://samarthpande1510.github.io/NICK/playground/) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Test results](#does-it-work) · [Docs](https://samarthpande1510.github.io/NICK/) · [Break it](#break-it)
 
 <img src="docs/assets/demo.gif" alt="nk check finds a look-ahead mistake, and after one word is changed it passes" width="760">
 
@@ -26,7 +26,7 @@ NICK finds that mistake **before the backtest runs**, and shows you the line.
 
 </div>
 
-## 📖 Learn NICK in seven short lessons
+## Learn NICK in seven short lessons
 
 <div align="center">
 
@@ -46,7 +46,7 @@ Already started? [Cheat sheet](https://samarthpande1510.github.io/NICK/reference
 
 </div>
 
-## 💸 One missing word turned ₹95 into ₹510
+## One missing word turned ₹95 into ₹510
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/leak-dark.svg">
@@ -58,7 +58,7 @@ Both lines are the same strategy on the same **random** prices, so there is noth
 and nothing warns you.
 This is called **look-ahead bias**. In NICK it's a compile error. ([The script](tools/leak_chart.py))
 
-## 📸 Screenshots
+## Screenshots
 
 | In VS Code, as you type | `nk explain`: when is everything known? |
 | :---: | :---: |
@@ -73,16 +73,16 @@ This is called **look-ahead bias**. In NICK it's a compile error. ([The script](
 
 </div>
 
-## ✨ Why NICK?
+## Why NICK?
 
-- 🛑 **It stops you early.** A strategy that uses the future doesn't compile, so there is no fake result to fall for.
-- 💬 **The errors help.** You see which value wasn't known yet, why, and how to fix it.
-- 📖 **You can read it.** `entry long when crosses_above(fast, slow) execute_at price(next_open)` means what it says.
-- 🕰️ **The index as it was.** NIFTY 50 members on every past date, with the stocks that later dropped out or shut down.
-- 🧾 **Honest trades.** Whole shares, costs, splits, dividends and limits on how much you can buy in a day.
-- ⚡ **Quick.** Checking takes a few milliseconds. 15 years of 50 stocks takes about 0.7 seconds to backtest.
+- **It stops you early.** A strategy that uses the future doesn't compile, so there is no fake result to fall for.
+- **The errors help.** You see which value wasn't known yet, why, and how to fix it.
+- **You can read it.** `entry long when crosses_above(fast, slow) execute_at price(next_open)` means what it says.
+- **The index as it was.** NIFTY 50 members on every past date, with the stocks that later dropped out or shut down.
+- **Honest trades.** Whole shares, costs, splits, dividends and limits on how much you can buy in a day.
+- **Quick.** Checking takes a few milliseconds. 15 years of 50 stocks takes about 0.7 seconds to backtest.
 
-## 🔍 What it catches
+## What it catches
 
 | Mistake | Example |
 | --- | --- |
@@ -95,7 +95,7 @@ This is called **look-ahead bias**. In NICK it's a compile error. ([The script](
 | Testing only on the survivors | today's NIFTY 50 list, used in 2010 |
 | Filling gaps from the future | `bfill(volume)`, `interpolate(close)` |
 
-## 🧠 How it works
+## How it works
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-dark.svg">
@@ -106,11 +106,11 @@ Every value has a type that says **when it becomes known**. Today's open is know
 when the market shuts. Before anything runs, NICK compares that with the moment of each trade. If the trade comes first, you get an
 error.
 
-The idea comes from **Fonseca (2026)**,
+The idea comes from **Xavier Fonseca (2026)**,
 *[Look-Ahead-Freedom as Temporal Non-Interference](https://arxiv.org/abs/2607.04958)*. NICK builds a full strategy language
 and a backtester on top of it.
 
-## 🚀 Quick start
+## Quick start
 
 **No install:** open the [playground](https://samarthpande1510.github.io/NICK/playground/), pick "One that cheats" and press Run.
 
@@ -148,7 +148,7 @@ This uses the practice prices that come with NICK: 60 made-up stocks over 2 year
 nothing about real markets.
 
 <details>
-<summary><b>📈 Backtest it on real NIFTY 50 prices</b></summary>
+<summary><b>Backtest it on real NIFTY 50 prices</b></summary>
 
 <br>
 
@@ -165,7 +165,7 @@ because we aren't allowed to share them.
 </details>
 
 <details>
-<summary><b>📂 Backtest it on your own prices</b></summary>
+<summary><b>Backtest it on your own prices</b></summary>
 
 <br>
 
@@ -181,7 +181,7 @@ list, with `symbol, start, end`. [All the details](docs/guide.md#your-own-prices
 </details>
 
 <details>
-<summary><b>🎨 Get the VS Code extension</b></summary>
+<summary><b>Get the VS Code extension</b></summary>
 
 <br>
 
@@ -199,7 +199,7 @@ NICK works in Neovim, Helix and other editors too, through `nk lsp`. [How to set
 
 </details>
 
-## 🧪 Does it work?
+## Does it work?
 
 | Question | Result |
 | --- | --- |
@@ -215,12 +215,12 @@ On those same 25 mistakes, vectorbt gave no warning. It doesn't promise to, so y
 
 [All results and their limits](benchmarks/README.md) · [The proof](docs/soundness.md)
 
-## 🔨 Break it
+## Break it
 
 **Can you get a cheating strategy past `nk check`?** [Open an issue](https://github.com/Samarthpande1510/NICK/issues/new) with
 the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus), so the same leak can't come back.
 
-## 📚 Documentation
+## Documentation
 
 | | |
 | --- | --- |
@@ -231,7 +231,7 @@ the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus)
 | [Benchmarks](benchmarks/README.md) | how it was tested, and the limits |
 | [Proof](docs/soundness.md) | why an accepted strategy can't look ahead |
 
-## 🗺️ Next
+## Next
 
 - [x] Language, checker, backtester
 - [x] NIFTY 50 history with prices from the exchange
@@ -241,7 +241,7 @@ the `.nick` file. Once it's fixed, your strategy joins the [test corpus](corpus)
 - [x] Your own prices from CSV files, for any market
 - [ ] More markets built in
 
-## 🤝 Contributing
+## Contributing
 
 Bug reports, new example strategies and questions are all welcome.
 
@@ -251,12 +251,12 @@ uv sync --python 3.12
 uv run pytest
 ```
 
-## 🙏 Credits
+## Credits
 
-- **Fonseca (2026)** for the availability types that NICK is built on.
+- **Xavier Fonseca (2026)** for the availability types that NICK is built on.
 - [vishalvx/nifty-indices-datasets](https://github.com/vishalvx/nifty-indices-datasets) for the NIFTY 50 membership history.
 
-## ⚖️ Licence
+## Licence
 
 Copyright (C) 2026 Samarth. NICK is free software under the [GNU AGPL, version 3 or later](LICENSE). You can use, change and
 share it. If you share a changed version, or let people use it over a network, you have to give them its source code under
@@ -267,6 +267,6 @@ For research and learning, not investment advice.
 <div align="center">
 <br>
 
-**If NICK saved you from a fake backtest, give it a ⭐ so the next person finds it.**
+**If NICK saved you from a fake backtest, give it a star so the next person finds it.**
 
 </div>
