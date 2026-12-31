@@ -1,5 +1,7 @@
 # Why an accepted strategy can't look ahead
 
+New here? Start with the [short version with pictures](soundness-short.pdf) (3 pages).
+
 The claim: if `nk check` accepts a strategy and it uses no `allow` line, then no trading decision depends on anything
 that becomes known at or after the moment of the trade.
 
