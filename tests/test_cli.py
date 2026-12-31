@@ -28,6 +28,36 @@ def test_check_clean(capsys):
     assert "no look-ahead" in capsys.readouterr().out
 
 
+def test_missing_file(tmp_path, capsys):
+    missing = str(tmp_path / "missing.nick")
+    for command in ("check", "explain", "run", "fmt"):
+        assert main([command, missing]) == 2
+        output = capsys.readouterr()
+        assert output.out == ""
+        assert output.err == f"{missing}: there is no such file\n"
+
+
+def test_missing_file_json(tmp_path, capsys):
+    import json
+
+    missing = str(tmp_path / "missing.nick")
+    valid = str(CORPUS / "clean/c01_sma_cross.nick")
+    assert main(["check", "--format", "json", missing, valid]) == 2
+    output = capsys.readouterr()
+    assert output.err == ""
+    failed, checked = json.loads(output.out)
+    assert failed["file"] == missing and not failed["ok"]
+    assert failed["diagnostics"] == [] and "there is no such file" in failed["error"]
+    assert checked["file"] == valid and checked["ok"]
+
+    assert main(["run", "--format", "json", missing]) == 2
+    output = capsys.readouterr()
+    assert output.err == ""
+    run = json.loads(output.out)
+    assert run["file"] == missing and not run["ok"]
+    assert run["strategies"] == [] and "there is no such file" in run["error"]
+
+
 def test_readme_example(tmp_path, capsys):
     source = (CORPUS.parent / "examples/cross.nick").read_text()
     path = tmp_path / "cross.nick"
