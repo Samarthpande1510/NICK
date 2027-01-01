@@ -115,6 +115,8 @@ ATR = {
     "low": [99, 100, 101, 107, 102],
     "close": [100, 102, 105, 110, 103],
 }
+JUMPY = [100, 102, 101, 104, 110, 99]
+DAILY = "returns(close, 1) * 100"
 FALL = [100, 99, 98, 97, 96, 95, 99, 104]
 
 WEEK = [100, 102, 109, 104, 108, 106, 107, 103, 111, 105]
@@ -209,6 +211,17 @@ def examples() -> dict[str, object]:
         for name, n in (("true range", 1), ("ATR, n = 3", 3))
     ]
     out["average_true_range"] = some_days(rows, [1, 2, 3, 4, 5])
+    p = panel(days[:6], {"close": [[x] for x in JUMPY]})
+    rows = [("close", [show(x) for x in JUMPY], False)]
+    rows += [
+        (name, [r[0] for r in work_out(f, p)], True)
+        for name, f in (
+            ("daily change, %", DAILY),
+            ("volatility", f"rolling_std({DAILY}, 3)"),
+            ("variance", f"rolling_std({DAILY}, 3) ** 2"),
+        )
+    ]
+    out["volatility"] = some_days(rows, [1, 2, 3, 4, 5, 6])
     days = [monday + timedelta(days=d) for d in (0, 1, 2, 3, 4, 7, 8, 9, 10, 11)]
     p = panel(days, {"close": [[x] for x in WEEK]})
     formulas = ['resample(close, "W", "last")', 'resample(close, "W", "max")']

@@ -67,6 +67,8 @@ description: Short, plain explanations of the words you’ll meet.
 
 **Universe.** The stocks your strategy may choose from.
 
-**Volatility.** How much a price jumps around.
+**Variance.** Volatility multiplied by itself. [How to work it out](../../functions/swings/#volatility-and-variance)
+
+**Volatility.** How much a price jumps around. [How to work it out](../../functions/swings/#volatility-and-variance)
 
 **Volume.** How many shares were traded.

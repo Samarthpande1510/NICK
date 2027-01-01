@@ -48,6 +48,7 @@ signal typical_change = sma(returns(close, 1), 20)
 | I want… | Use |
 | --- | --- |
 | how much it jumps around | [`rolling_std(x, n)`](../swings/#rolling_std-how-jumpy) |
+| its volatility or variance | [`rolling_std(returns(x, 1), n)`](../swings/#volatility-and-variance), with `** 2` for variance |
 | how many rupees it moves on a normal day | [`average_true_range(high, low, close, n)`](../swings/#average_true_range-how-far-it-moves-in-a-day) |
 | how unusual today is | [`rolling_zscore(x, n)`](../swings/#rolling_zscore-how-unusual) |
 

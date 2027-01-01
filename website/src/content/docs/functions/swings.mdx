@@ -45,6 +45,48 @@ Use it on daily changes, not on prices, to compare stocks fairly:
 signal jumpiness = rolling_std(returns(close, 1), 20)
 ```
 
+## Volatility and variance
+
+**Volatility** is how much a stock’s daily changes jump around. NICK has no `volatility()` function, because you can build it in one line from `rolling_std` and `returns`:
+
+```nick
+signal volatility = rolling_std(returns(close, 1), 20)
+```
+
+This is the volatility of the last 20 days. Change `20` to look further back. `0.015` means the daily change is usually about 1.5% away from its average.
+
+**Variance** is volatility multiplied by itself, so square it with `** 2`:
+
+```nick
+signal volatility = rolling_std(returns(close, 1), 20)
+signal variance = volatility ** 2
+```
+
+Here are both over 3 days, with the changes in %:
+
+<Numbers id="volatility" />
+
+The first answer comes on day 4, because 3 daily changes need 4 prices.
+
+Volatility is easier to read, because it’s in the same unit as the changes. Variance puts stocks in the same order, but its numbers are tiny: a volatility of `0.015` is a variance of `0.000225`.
+
+Volatility is often given for a whole year. There are about 252 trading days in a year, so multiply volatility by `sqrt(252)`, and variance by `252`:
+
+```nick
+signal yearly_volatility = rolling_std(returns(close, 1), 20) * sqrt(252)
+signal yearly_variance = rolling_std(returns(close, 1), 20) ** 2 * 252
+```
+
+Use volatility to give calmer stocks more money:
+
+```nick
+signal volatility = rolling_std(returns(close, 1), 20)
+
+allocate 10 stocks by inverse_volatility(volatility) best by returns(close, 60)
+```
+
+This is the volatility of each stock. For your whole strategy, [`nk run`](../../reference/commands/) prints it in the results.
+
 ## `average_true_range`: how far it moves in a day
 
 Traders call it **ATR**. `average_true_range(high, low, close, n)` is how many rupees the price usually moves in one day. The usual `n` is 14.
