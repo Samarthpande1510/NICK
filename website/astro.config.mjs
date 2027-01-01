@@ -42,6 +42,7 @@ export default defineConfig({
         './src/styles/lake.css',
       ],
       components: {
+        Head: './src/components/Head.astro',
         ThemeProvider: './src/components/AlwaysNight.astro',
         ThemeSelect: './src/components/Nothing.astro',
       },
