@@ -488,7 +488,7 @@ def cmd_run_json(args: argparse.Namespace, start: date | None, end: date | None)
 
 
 def _run_date(option: str, value: str | None) -> date | None:
-    if value is None:
+    if not value:
         return None
     try:
         day = date.fromisoformat(value)

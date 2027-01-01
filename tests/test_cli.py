@@ -172,6 +172,14 @@ def test_run_invalid_date(option, value, capsys):
     assert option in payload["error"] and "2024-01-31" in payload["error"]
 
 
+def test_run_empty_date(capsys):
+    f = str(CORPUS / "clean/c01_sma_cross.nick")
+    assert main(["run", f, "--data", "sample"]) == 0
+    full = capsys.readouterr().out
+    assert main(["run", f, "--data", "sample", "--start", "", "--end", ""]) == 0
+    assert capsys.readouterr().out == full
+
+
 def test_run_without_data(tmp_path, capsys):
     f = CORPUS / "clean/c01_sma_cross.nick"
     assert main(["run", str(f), "--data", str(tmp_path / "none")]) == 2
