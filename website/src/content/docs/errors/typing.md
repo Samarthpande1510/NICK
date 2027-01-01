@@ -186,13 +186,15 @@ Other usual causes:
 - `1 < x < 5`, which has to be `between(x, 1, 5)`
 - a value out of range, such as `cost 200%`
 - `cost` or `interest` outside the [`assume` block](../../language/costs/)
+- `add_upto` or `on_conflict_exit` anywhere but the end of an `entry` line
+- `add up to 3 times` and `on conflict exit`, the old way to write those two
 - `cash earns 6%`, the old way to write `interest 6%`
 
 ## E301: buy and sell on the same day
 
 This one appears after a backtest, not in `nk check`. Your entry and exit rules were both true for the same stock on the same day, and NICK won’t guess which one you meant.
 
-**Fix:** add `on conflict exit` or `on conflict entry`. [More about it](../../language/rules/#if-a-buy-and-a-sale-fire-together)
+**Fix:** add `on_conflict_exit` or `on_conflict_entry` to the end of your entry line. [More about it](../../language/rules/#if-a-buy-and-a-sale-fire-together)
 
 ## W001: a problem you accepted
 

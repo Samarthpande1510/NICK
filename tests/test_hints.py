@@ -167,3 +167,36 @@ def test_cash_earns_is_now_interest():
 def test_a_signal_may_be_called_interest():
     source = PRE + RULE + "signal interest = close[1]\nsignal x = interest * 2" + POST
     assert problems(source) == []
+
+
+@pytest.mark.parametrize(
+    "old, new",
+    [
+        ("on conflict exit", "on_conflict_exit"),
+        ("on_conflict entry", "on_conflict_entry"),
+        ("on_conflict_exit", "on_conflict_exit"),
+        ("add up to 3 times", "add_upto 3 times"),
+        ("add_upto 3 times", "add_upto 3 times"),
+    ],
+)
+def test_entry_options_move_to_the_entry_lines(old, new):
+    entries = (
+        "entry long when close > 1 execute_at price(next_open{0})\n"
+        "entry short when close < 1 execute_at price(next_open, limit = max(close, 1)){0}\n"
+        "signal x = close\n"
+    ).replace("next_open{0})", "next_open){0}")
+    source = PRE + entries.replace("{0}", "") + old + "\n" + POST
+    (d,) = problems(source)
+    assert "end of an `entry` line" in d.message
+    assert d.fix.apply(source) == PRE + entries.replace("{0}", " " + new) + POST
+
+
+def test_old_spelling_on_the_entry_line():
+    entry = "entry long when close > 1 execute_at price(next_open) "
+    source = PRE + entry + "add up to 3 times on conflict exit\n" + POST
+    d = problems(source)[0]
+    assert "now written `add_upto`" in d.message
+    source = d.fix.apply(source)
+    (d,) = problems(source)
+    assert "now written `on_conflict_exit`" in d.message
+    assert d.fix.apply(source) == PRE + entry + "add_upto 3 times on_conflict_exit\n" + POST

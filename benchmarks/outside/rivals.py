@@ -511,9 +511,8 @@ def nick(
     entry: str, setup: str = "", base: str = "NIFTY50_PIT", at: str = "next_open", exit: str = ""
 ) -> str:
     exit = exit or "exit when dropping(close, 3) execute_at price(next_open)"
-    lines = [*setup.splitlines(), f"entry long when {entry} execute_at price({at})", exit]
+    lines = [*setup.splitlines(), f"entry long when {entry} execute_at price({at}) on_conflict_exit", exit]
     lines += [
-        "on conflict exit",
         "allocate 4 stocks equally best by 1",
         "assume { cost 0% interest 0% }",
     ]

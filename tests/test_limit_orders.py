@@ -61,10 +61,8 @@ def test_the_order_is_gone_the_next_day():
 
 def test_a_sale_at_a_target_above_the_price_paid():
     p = bars([10, 10, 10, 10], [10, 10, 10.5, 12], [10] * 4, [10] * 4)
-    body = (
-        "on conflict exit\n"
-        + ALWAYS.replace("close[1]", "close")
-        + ("exit when bars_held >= 0 execute_at price(next_open, limit = entry_price * 1.1)")
+    body = ALWAYS.replace("close[1]", "close").replace("\n", " on_conflict_exit\n") + (
+        "exit when bars_held >= 0 execute_at price(next_open, limit = entry_price * 1.1)"
     )
     t = run(body, p).trades[0]
     assert t.exit_price == pytest.approx(11) and t.exit_date == p.dates[3]
@@ -159,9 +157,10 @@ def test_a_limit_in_the_wrong_place_is_explained():
 
 def test_trades_up_to_a_day_do_not_depend_on_later_prices():
     body = (
-        rule("close * 0.99", when="returns(close, 1) > 0")
+        rule("close * 0.99", when="returns(close, 1) > 0").rstrip()
+        + " on_conflict_exit\n"
         + "exit when pnl < 0 execute_at price(next_open, limit = entry_price * 1.01)\n"
-        "exit when bars_held > 3 execute_at price(close)\non conflict exit\n"
+        "exit when bars_held > 3 execute_at price(close)\n"
     )
     rng = np.random.default_rng(3)
     p = random_panel(rng, T=60, S=4, gaps=0.02)

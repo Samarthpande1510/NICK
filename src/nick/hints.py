@@ -26,7 +26,6 @@ READABLE = {
     "ADD_OP": "+ or -",
     "MUL_OP": "* or /",
     "COST_SIDE": "`buy` or `sell`",
-    "_ON_CONFLICT": "`on conflict`",
     "PRICE": "`price(...)` with an execution event: open, close, next_open or next_close",
 }
 
@@ -64,6 +63,8 @@ _OTHER_STATEMENTS = {
     "var": "signal",
     "def": "signal",
 }
+
+_ENTRY_OPTION = re.compile(r"on[\s_]+conflict[\s_]+(exit|entry)\b|add[\s_]*up[\s_]*to\b")
 
 _OPEN = {"(": ")", "[": "]", "{": "}"}
 
@@ -191,7 +192,7 @@ class Failure:
         if d is not None:
             return d
         for step in (
-            self._old_syntax, self._own_file, self._symbol, self._misspelled, self._misplaced,
+            self._entry_option, self._old_syntax, self._own_file, self._symbol, self._misspelled, self._misplaced,
             self._missing,
         ):  # fmt: skip
             d = step()
@@ -305,6 +306,57 @@ class Failure:
                 fix,
             )
         return None
+
+    def _entry_option(self) -> Diagnostic | None:
+        """`add_upto` and `on_conflict_exit` in the wrong place, or in their old spelling."""
+        m = _ENTRY_OPTION.match(self.source, self.start)
+        if m is None or not {"ADD_UPTO", "EXIT"} & self.accepts:
+            return None
+        new = f"on_conflict_{m[1]}" if m[1] else "add_upto"
+        old = " ".join(m[0].split())
+        whole = new if m[1] else "add_upto 3 times"
+        if "ADD_UPTO" in self.accepts:
+            return self._error(
+                f"`{old}` is now written `{new}`",
+                f"write `{whole}`",
+                Fix.replace(f"write `{new}`", self._span(*m.span()), new),
+            )
+        return self._error(
+            f"`{new}` goes at the end of an `entry` line",
+            f"write `entry long when ... execute_at price(next_open) {whole}`",
+            self._move_to_entries(m, new),
+        )
+
+    def _move_to_entries(self, m: re.Match[str], new: str) -> Fix | None:
+        clean = blank(self.source)
+        end, text = m.end(), new
+        if not m[1]:
+            times = re.compile(r"[^\n]*?\btimes\b").match(clean, end)
+            if times is None:
+                return None
+            end, text = times.end(), new + self.source[end : times.end()]
+        blocks = [x.start() for x in re.finditer(r"\b(?:strategy|universe)\b", clean)]
+        begin = max((b for b in blocks if b < m.start()), default=0)
+        stop = min((b for b in blocks if b > m.start()), default=len(clean))
+        edits = []
+        for e in re.compile(r"\bentry\s+(?:long|short)\b").finditer(clean, begin, stop):
+            at = re.compile(r"execute_at\s+price\s*\(").search(clean, e.end(), stop)
+            if at is None:
+                return None
+            depth, i = 1, at.end()
+            while depth and i < stop:
+                depth += {"(": 1, ")": -1}.get(clean[i], 0)
+                i += 1
+            edits.append(Edit(self._span(i, i), " " + text))
+        if not edits:
+            return None
+        # take the whole line away if nothing else is on it
+        a = clean.rfind("\n", 0, m.start()) + 1
+        z = clean.find("\n", end)
+        alone = z != -1 and not (self.source[a : m.start()] + self.source[end:z]).strip()
+        spot = self._span(a, z + 1) if alone else self._span(m.start(), end)
+        title = f"move `{new}` to the entry line" + ("s" if len(edits) > 1 else "")
+        return Fix(title, (*edits, Edit(spot, "")))
 
     def _own_file(self) -> Diagnostic | None:
         """Hints for `universe name { prices(my.csv), members(who.csv) }`."""
@@ -495,9 +547,9 @@ class Failure:
 
 
 _STATEMENT = re.compile(
-    r"\bon\s+conflict\s+\w+|\bcost\s+impact\b|\badd\s+up\b|\bfill\s+at\b|\bcash\s+earns\b|\binterest(?=\s+[\d.])"
+    r"\bcost\s+impact\b|\bfill\s+at\b|\bcash\s+earns\b|\binterest(?=\s+[\d.])"
     r"|\bshort\s+costs\b|\bdelisting\s+loses\b"
-    r"|\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding"
+    r"|(?<!conflict )\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding"
     r"|exit_when_leaving_universe|allocate|assume|cost)\b"
 )
 

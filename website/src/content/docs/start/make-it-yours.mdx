@@ -66,10 +66,13 @@ entry long when crosses_above(fast, slow) and busy execute_at price(next_open)
 With more exit rules, one day a stock may say “buy” and “sell” at once. NICK won’t guess. It lists those days and asks you to choose:
 
 ```nick
-on conflict exit
+signal fast = sma(close, 20)
+signal slow = sma(close, 50)
+
+entry long when crosses_above(fast, slow) execute_at price(next_open) on_conflict_exit
 ```
 
-Now the exit wins. Write `on conflict entry` if you’d rather the entry wins.
+Now the exit wins. Write `on_conflict_entry` if you’d rather the entry wins.
 
 ## Two habits that keep you honest
 

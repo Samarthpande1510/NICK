@@ -7,58 +7,50 @@ from nick.parser import ParseError, parse_one
 
 BASE = (
     "signal s = close > sma(close, 20)\n"
-    "entry long when s execute_at price(next_open)\n"
+    "entry long when s execute_at price(next_open) {entry}\n"
     "exit long when not s execute_at price(next_open)\n"
     "allocate 5 stocks equally {best}\n"
 )
 
 
-def strat(extra: str, best: str = "") -> A.Strategy:
-    body = BASE.format(best=best) + extra
+def strat(extra: str = "", best: str = "", entry: str = "") -> A.Strategy:
+    body = BASE.format(best=best, entry=entry) + extra
     return parse_one(f"universe u {{ NIFTY50_PIT }}\nstrategy t on u {{\n{body}\n}}\n")
 
 
-def codes(extra: str, best: str = "") -> set[Code]:
-    return {d.code for d in check(strat(extra, best)).errors}
+def codes(extra: str = "", best: str = "", entry: str = "") -> set[Code]:
+    return {d.code for d in check(strat(extra, best, entry)).errors}
 
 
 def test_parse_trade_rules():
-    s = strat("on conflict exit\nadd up to 3 times", "best by momentum(close, 20)")
-    assert s.of_type(A.OnConflict)[0].winner == "exit"
-    assert A.pretty(s.of_type(A.AddUpTo)[0].times) == "3"
+    s = strat("", "best by momentum(close, 20)", "add_upto 3 times on_conflict_exit")
+    rule = s.of_type(A.Rule)[0]
+    assert rule.winner == "exit" and A.pretty(rule.adds) == "3"
     assert A.pretty(s.of_type(A.Best)[0].expr) == "momentum(close, 20)"
-    assert strat("on conflict entry").of_type(A.OnConflict)[0].winner == "entry"
-
-
-def test_on_conflict_right_after_a_cost():
-    s = strat("assume { cost 0.1% }\non conflict exit")
-    assert s.of_type(A.OnConflict)[0].winner == "exit"
-    assert s.of_type(A.Cost)[0].side == "both"
-    assert (
-        strat("assume { cost stt 0.1% on sell }\non conflict entry").of_type(A.Cost)[0].side
-        == "sell"
-    )
+    rule = strat(entry="on_conflict_entry add_upto 1 times").of_type(A.Rule)[0]
+    assert rule.winner == "entry" and A.pretty(rule.adds) == "1"
 
 
 def test_trade_rules_check_clean():
-    assert not codes("on conflict exit\nadd up to 3 times", "best by momentum(close, 20)")
+    assert not codes("", "best by momentum(close, 20)", "on_conflict_exit\n  add_upto 3 times")
 
 
 @pytest.mark.parametrize("n", ["0", "2.5", "close"])
-def test_add_up_to_needs_a_whole_number(n):
-    assert Code.E103 in codes(f"add up to {n} times")
+def test_add_upto_needs_a_whole_number(n):
+    assert Code.E103 in codes(entry=f"add_upto {n} times")
+
+
+def test_declared_twice():
+    assert Code.E104 in codes("assume { interest 6% interest 5% }")
 
 
 @pytest.mark.parametrize(
-    "extra",
-    [
-        "on conflict exit\non conflict entry",
-        "add up to 2 times\nadd up to 3 times",
-        "assume { interest 6% interest 5% }",
-    ],
+    "entry", ["on_conflict_exit on_conflict_entry", "add_upto 2 times add_upto 3 times"]
 )
-def test_declared_twice(extra):
-    assert Code.E104 in codes(extra)
+def test_an_entry_says_each_thing_once(entry):
+    with pytest.raises(ParseError) as e:
+        strat(entry=entry)
+    assert e.value.diagnostic.code is Code.E104
 
 
 def test_best_by_is_checked_for_look_ahead():

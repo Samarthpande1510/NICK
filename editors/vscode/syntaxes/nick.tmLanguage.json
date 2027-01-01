@@ -183,7 +183,7 @@
           "name": "entity.name.variable.data.nick"
         }
       },
-      "end": "(?=\\}|\\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding|exit_when_leaving_universe|allocate|assume|cost|add|fill\\s+at\\s+most|interest(?=\\s+[\\d.])|short\\s+costs|delisting\\s+loses)\\b)",
+      "end": "(?=\\}|\\b(?:strategy|universe|int|float|bool|allow|data|signal|entry|exit|rule_when_holding|exit_when_leaving_universe|allocate|assume|cost|fill\\s+at\\s+most|interest(?=\\s+[\\d.])|short\\s+costs|delisting\\s+loses)\\b)",
       "patterns": [
         {
           "include": "#comment"
@@ -302,11 +302,11 @@
           "name": "storage.type.nick"
         },
         {
-          "match": "\\b(exit_when_leaving_universe|rule_when_holding|allocate|strategy|universe|assume|signal|allow|entry|float|best|bool|cost|data|exit|add|int|on)\\b",
+          "match": "\\b(exit_when_leaving_universe|rule_when_holding|allocate|strategy|universe|assume|signal|allow|entry|float|best|bool|cost|data|exit|int|on)\\b",
           "name": "keyword.control.statement.nick"
         },
         {
-          "match": "\\b(execute_at|conflict|equally|stocks|short|times|long|sell|when|buy|by|of|to|up)\\b",
+          "match": "\\b(on_conflict_entry|on_conflict_exit|execute_at|add_upto|equally|stocks|short|times|long|sell|when|buy|by|of)\\b",
           "name": "keyword.control.rule.nick"
         },
         {

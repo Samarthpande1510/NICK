@@ -256,12 +256,10 @@ CASES = [
                 "Profitable-Periods/issues/1"
             ),
         ),
-        """entry long when close > close[1] execute_at price(next_open)
-        exit when close[-1] <= close execute_at price(close)
-        on conflict exit""",
-        """entry long when momentum(close, 5) > 0 execute_at price(next_open)
-        exit when close <= close[1] execute_at price(next_open)
-        on conflict exit""",
+        """entry long when close > close[1] execute_at price(next_open) on_conflict_exit
+        exit when close[-1] <= close execute_at price(close)""",
+        """entry long when momentum(close, 5) > 0 execute_at price(next_open) on_conflict_exit
+        exit when close <= close[1] execute_at price(next_open)""",
         next_candle_exit,
         last_candle_exit,
     ),

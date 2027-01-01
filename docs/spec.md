@@ -65,17 +65,16 @@ file      := (universe | strategy)*
 universe  := "universe" NAME "{" (NAME | own_file ("," own_file)* [","]) "}"
 own_file  := ("prices" | "members" | "splits" | "dividends") "(" (FILE_NAME | STRING) ")"
 strategy  := "strategy" NAME "on" NAME "{" decl* "}"
-decl      := constant | allow | data | signal | rule | leaving | holding | allocate | assume | conflict | add
-conflict  := "on" "conflict" ("exit" | "entry")
-add       := "add" "up" "to" expr "times"
+decl      := constant | allow | data | signal | rule | leaving | holding | allocate | assume
 leaving   := "exit_when_leaving_universe" execute
 holding   := "rule_when_holding" ["(" NAME ("," NAME)* ")"] "{" exit_rule* "}"
 constant  := ("int" | "float" | "bool") NAME "=" expr
 allow     := "allow" NAME
 data      := "data" NAME "=" NAME "." NAME ["known_at" "(" NAME ["+" INT] ")"]
 signal    := "signal" NAME ["@" EVENTNAME ["[" INT "]"]] "=" expr
-rule      := "entry" ("long" | "short") "when" expr execute
+rule      := "entry" ("long" | "short") "when" expr execute option*
            | "exit" ["long" | "short"] "when" expr execute
+option    := "add_upto" expr "times" | "on_conflict_exit" | "on_conflict_entry"
 execute   := "execute_at" "price" "(" EVENT ["," "limit" "=" expr] ")"
 EVENT     := "open" | "close" | "next_open" | "next_close"
 allocate  := "allocate" expr "stocks" ("by" expr | "equally") "best" "by" expr
@@ -106,7 +105,7 @@ Comparisons do not chain; use `between(x, low, high)`. Binary operators are left
 
 **Position values.** `entry_price` (the price the entry filled at), `bars_held` (bars since the fill) and `pnl` (profit as a fraction of the entry price) exist only in `exit` rules. Using one in a signal or an entry rule is error E100. They are known from the entry's fill event; `pnl` also needs the bar's close. `rule_when_holding { ... }` groups exit rules that use them. Its optional list, such as `rule_when_holding (entry_price, bars_held)`, is checked: a value used but not listed is error E105, and one listed but not used is warning W002.
 
-**Trade rules.** If an entry and an exit fire for the same stock on the same day, the backtest still runs to the end and then reports every such day as an error, unless `on conflict exit` or `on conflict entry` says which wins. An entry for a stock already held is ignored unless `add up to N times` allows that many extra buys. When more stocks qualify than `allocate n stocks` allows, `best by <formula>` takes the n with the highest value; ties are broken by symbol, and the results say so when every score is the same. The `best by` formula is checked against the earliest entry event.
+**Trade rules.** If an entry and an exit fire for the same stock on the same day, the backtest still runs to the end and then reports every such day as an error, unless the entry ends with `on_conflict_exit` or `on_conflict_entry`, which says what wins. An entry for a stock already held is ignored unless it ends with `add_upto N times`, which allows that many extra buys. Both belong to their own entry, may come in either order, and may appear once per entry (E104). If two entries fire for one stock on one day, the one that allows more extra buys counts. When more stocks qualify than `allocate n stocks` allows, `best by <formula>` takes the n with the highest value; ties are broken by symbol, and the results say so when every score is the same. The `best by` formula is checked against the earliest entry event.
 
 **Leaving the universe.** `exit_when_leaving_universe execute_at price(<event>)` sells a held stock once it is no longer a member. It needs a trade time like every rule, may appear once (E104), and uses membership, known at the pre-open. Without it, a stock that leaves is kept until another exit fires. On a universe that is today's list it can never fire, which is warning W002.
 

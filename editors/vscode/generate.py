@@ -31,7 +31,6 @@ STATEMENTS = [
     "allocate",
     "assume",
     "cost",
-    "add",
     "fill at most",
     "interest",
     "short costs",
@@ -40,11 +39,11 @@ STATEMENTS = [
 OWN_FILES = ["prices", "members", "splits", "dividends"]
 TYPES = ["int", "float", "bool"]
 RULE_WORDS = [
+    "add_upto",
+    "on_conflict_exit",
+    "on_conflict_entry",
     "when",
     "execute_at",
-    "conflict",
-    "up",
-    "to",
     "times",
     "buy",
     "sell",

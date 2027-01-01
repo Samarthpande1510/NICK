@@ -179,6 +179,8 @@ class Rule:
     holding: tuple[str, ...] | None = None
     holding_span: Span = field(default=NOSPAN, compare=False)
     limit: Expr | None = None
+    adds: Expr | None = None
+    winner: str | None = None
 
     @property
     def exprs(self) -> tuple[Expr, ...]:
@@ -211,18 +213,6 @@ class Cost:
 @dataclass(frozen=True, slots=True)
 class Allow:
     what: str
-    span: Span = field(default=NOSPAN, compare=False)
-
-
-@dataclass(frozen=True, slots=True)
-class OnConflict:
-    winner: str
-    span: Span = field(default=NOSPAN, compare=False)
-
-
-@dataclass(frozen=True, slots=True)
-class AddUpTo:
-    times: Expr
     span: Span = field(default=NOSPAN, compare=False)
 
 
@@ -277,8 +267,6 @@ Decl = (
     | ShortCosts
     | Delisting
     | Allow
-    | OnConflict
-    | AddUpTo
     | Best
 )
 

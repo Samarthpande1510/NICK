@@ -10,7 +10,7 @@ strategy stop_loss on nifty {
     signal slow_ma = sma(close, slow)
     signal strength = momentum(close, 20)
 
-    entry long when crosses_above(fast_ma, slow_ma) execute_at price(next_open)
+    entry long when crosses_above(fast_ma, slow_ma) execute_at price(next_open) on_conflict_exit
     exit long when crosses_below(fast_ma, slow_ma) execute_at price(next_open)
 
     rule_when_holding (entry_price, bars_held, pnl) {
@@ -19,7 +19,6 @@ strategy stop_loss on nifty {
         exit long when bars_held >= 60 execute_at price(next_open)
     }
 
-    on conflict exit
     allocate 10 stocks equally best by strength
 
     assume {

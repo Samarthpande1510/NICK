@@ -64,7 +64,7 @@ def test_other_problems_are_explained(panel):
     mine = trend.replace("{ NIFTY50_PIT }", "{ prices(price.csv), members(member.csv) }")
     assert "CSV" in run(mine, panel)["strategies"][0]["problem"]
     clash = trend.replace("exit when crosses_below(fast, slow)", "exit when close > 0")
-    assert "on conflict" in run(clash, panel)["strategies"][0]["problem"]
+    assert "on_conflict" in run(clash, panel)["strategies"][0]["problem"]
 
 
 def test_it_needs_nothing_a_browser_lacks():

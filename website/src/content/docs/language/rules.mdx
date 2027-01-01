@@ -112,27 +112,23 @@ You also have to know the limit in time. `limit = low[-1]` would buy at tomorrow
 
 Your entry and exit rules may both be true for the same stock on the same day. NICK won’t choose for you. The run finishes, then lists every such day as an error.
 
-Say which one wins, and it goes away:
+Say which one wins at the end of the entry line, and it goes away:
 
 ```nick
-on conflict exit
+entry long when close > sma(close, 50) execute_at price(next_open) on_conflict_exit
 ```
 
-or
-
-```nick
-on conflict entry
-```
+Now the sale wins. Write `on_conflict_entry` if you want the buy to win. If you have two entry lines, each one says it for itself.
 
 ## If a buy fires when you already own it
 
-NICK ignores it. To buy more instead, allow it:
+NICK ignores it. To buy more instead, allow it at the end of the entry line:
 
 ```nick
-add up to 2 times
+entry long when close > sma(close, 50) execute_at price(next_open) add_upto 2 times
 ```
 
-Now you can add to the same stock at most twice after the first buy.
+Now you can add to the same stock at most twice after the first buy. You can write both: `add_upto 2 times on_conflict_exit`.
 
 ## What happens at the trade
 

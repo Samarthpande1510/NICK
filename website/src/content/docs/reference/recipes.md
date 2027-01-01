@@ -20,14 +20,13 @@ strategy trend on nifty {
     signal fast = sma(close, 20)
     signal slow = sma(close, 50)
 
-    entry long when crosses_above(fast, slow) execute_at price(next_open)
+    entry long when crosses_above(fast, slow) execute_at price(next_open) on_conflict_exit
     exit when crosses_below(fast, slow) execute_at price(next_open)
 
     rule_when_holding {
         exit when pnl < -0.1 execute_at price(next_open)
     }
 
-    on conflict exit
     allocate 10 stocks equally best by returns(close, 60)
 
     assume {
@@ -48,14 +47,13 @@ strategy atr_stop on nifty {
     signal trend = sma(close, 50)
     signal atr   = average_true_range(high, low, close, 14)
 
-    entry long when crosses_above(close, trend) execute_at price(next_open)
+    entry long when crosses_above(close, trend) execute_at price(next_open) on_conflict_exit
     exit when crosses_below(close, trend) execute_at price(next_open)
 
     rule_when_holding {
         exit when close < entry_price - 2 * atr execute_at price(next_open)
     }
 
-    on conflict exit
     allocate 10 stocks equally best by returns(close, 60)
 
     assume {
@@ -98,14 +96,13 @@ strategy dip on nifty {
     signal rising = close > sma(close, 200)
     signal rsi = relative_strength_index(close, 5)
 
-    entry long when rising and rsi < 25 execute_at price(next_open)
+    entry long when rising and rsi < 25 execute_at price(next_open) on_conflict_exit
     exit when rsi > 60 execute_at price(next_open)
 
     rule_when_holding {
         exit when bars_held >= 20 execute_at price(next_open)
     }
 
-    on conflict exit
     allocate 10 stocks equally best by -rsi
 
     assume {
