@@ -7,6 +7,7 @@ import cheat from './examples/cheat.nick?raw';
 import { createEditor } from './editor';
 import { Nick, Stopped, type Problem, type State } from './nick';
 import { showMessage, showResults } from './results';
+import { did } from '../visits';
 
 const EXAMPLES: Record<string, string> = { trend, breakout, dip, cheat };
 const KEY = 'nick-playground';
@@ -71,7 +72,9 @@ async function run() {
   const answer = nick.run(editor.state.doc.toString(), period.value);
   show();
   try {
-    showResults(results, await answer, root.dataset.docs!, goTo);
+    const found = await answer;
+    showResults(results, found, root.dataset.docs!, goTo);
+    did(found.ok ? 'run' : 'caught');
   } catch (e) {
     if (e instanceof Stopped) showMessage(results, 'Stopped', 'Press Run to try again.');
     else if (nick.state === 'failed')
