@@ -326,7 +326,7 @@ def _result_notes(out: Result, source: _Source) -> list[str]:
     return notes
 
 
-def cmd_run_json(args: argparse.Namespace) -> int:
+def cmd_run_json(args: argparse.Namespace, start: date | None, end: date | None) -> int:
     from nick.data.own import CsvError
 
     path = Path(args.file)
@@ -384,8 +384,6 @@ def cmd_run_json(args: argparse.Namespace) -> int:
         )
         return 2
 
-    start = date.fromisoformat(args.start) if args.start else None
-    end = date.fromisoformat(args.end) if args.end else None
     code = 0
     strategies: list[dict[str, object]] = []
     for res in r.results:
@@ -465,9 +463,32 @@ def cmd_run_json(args: argparse.Namespace) -> int:
     return code
 
 
+def _run_date(option: str, value: str | None) -> date | None:
+    if value is None:
+        return None
+    try:
+        day = date.fromisoformat(value)
+    except ValueError:
+        pass
+    else:
+        if day.isoformat() == value:
+            return day
+    raise ValueError(f"{option}: invalid date {value!r}, use YYYY-MM-DD (e.g. 2024-01-31)")
+
+
 def cmd_run(args: argparse.Namespace) -> int:
+    try:
+        start = _run_date("--start", args.start)
+        end = _run_date("--end", args.end)
+    except ValueError as e:
+        if args.format == "json":
+            print(json.dumps({"file": args.file, "ok": False, "error": str(e), "strategies": []}))
+        else:
+            print(f"not run: {e}")
+        return 2
+
     if args.format == "json":
-        return cmd_run_json(args)
+        return cmd_run_json(args, start, end)
     from nick.data.own import CsvError
 
     path = Path(args.file)
@@ -491,8 +512,6 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.data is not None and market is None:
         print("note: `--data` isn't used here, because the universe names its own files")
     sample = market is not None and bool(market.ds.meta.get("sample"))
-    start = date.fromisoformat(args.start) if args.start else None
-    end = date.fromisoformat(args.end) if args.end else None
     code = 0
     for res in r.results:
         s = res.strategy
