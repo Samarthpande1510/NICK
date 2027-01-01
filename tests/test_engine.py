@@ -158,9 +158,34 @@ def test_same_day_entry_and_exit_is_a_conflict():
     body = "entry long when close > 0 execute_at price(next_open)\nexit when close > 0 execute_at price(next_open)"
     r = run(body, p)
     assert not r.ok and len(r.conflicts) >= 1
-    assert run(body + "\non conflict exit", p).ok
-    r = run(body + "\non conflict entry", p)
+    assert run(body.replace("\n", " on_conflict_exit\n"), p).ok
+    r = run(body.replace("\n", " on_conflict_entry\n"), p)
     assert r.ok and len(r.trades) == 1
+
+
+def test_each_entry_says_for_itself_what_wins():
+    p = panel([10] * 5, [10, 20, 20, 20, 20])
+    body = (
+        "entry long when close == 10 execute_at price(next_open) on_conflict_entry\n"
+        "entry long when close == 20 execute_at price(next_open) on_conflict_exit\n"
+        "exit when close > 0 execute_at price(next_open)\n"
+    )
+    r = run(body, p)
+    assert r.ok
+    assert [(t.entry_date, t.exit_date) for t in r.trades] == [(p.dates[1], p.dates[2])]
+    assert not run(body.replace(" on_conflict_exit", ""), p).ok
+
+
+def test_only_the_entry_that_allows_it_buys_more():
+    p = panel([10] * 5, [10, 20, 20, 20, 20])
+    body = (
+        "entry long when close == 10 execute_at price(next_open) {0}\n"
+        "entry long when close == 20 execute_at price(next_open) {1}\n"
+    )
+    r = run(body.format("add_upto 2 times", ""), p, n=4)
+    assert r.trades[0].shares == pytest.approx(25)
+    r = run(body.format("", "add_upto 2 times"), p, n=4)
+    assert r.trades[0].shares == pytest.approx(75)
 
 
 def test_best_by_picks_the_highest():
@@ -172,11 +197,11 @@ def test_best_by_picks_the_highest():
     assert any("picked by name" in n for n in r.notes)
 
 
-def test_repeat_entries_need_add_up_to():
+def test_repeat_entries_need_add_upto():
     p = panel([10] * 5, [10] * 5)
     r = run(ALWAYS, p, n=4)
     assert len(r.trades) == 1 and r.trades[0].shares == pytest.approx(25)
-    r = run(ALWAYS + "add up to 2 times", p, n=4)
+    r = run(ALWAYS.rstrip() + " add_upto 2 times", p, n=4)
     assert r.trades[0].shares == pytest.approx(75)
 
 
@@ -194,7 +219,7 @@ def test_stop_loss_with_entry_price():
 
 def test_bars_held_exit():
     p = panel([10] * 8, [10] * 8)
-    body = "entry long when close > 0 execute_at price(next_open)\nexit when bars_held >= 2 execute_at price(next_close)\non conflict exit"
+    body = "entry long when close > 0 execute_at price(next_open) on_conflict_exit\nexit when bars_held >= 2 execute_at price(next_close)"
     r = run(body, p)
     assert r.trades[0].exit_date is not None
 

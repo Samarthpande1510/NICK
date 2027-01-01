@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 import weir
 from prices import made_up
+from wording import exit_wins
 
 from nick.checker import check
 from nick.diagnostics import LOOKAHEAD_CODES
@@ -36,7 +37,7 @@ DOWN = f"exit when dropping(close, 3) {NEXT}"
 
 def nick_text(body: str, slots: int = 10, cost: str = "0.1%") -> str:
     return (
-        f"universe u {{ NIFTY50_PIT }}\n\nstrategy s on u {{\n{body}\non conflict exit\n"
+        f"universe u {{ NIFTY50_PIT }}\n\nstrategy s on u {{\n{exit_wins(body)}\n"
         f"allocate {slots} stocks equally best by 1\nassume {{ cost {cost} interest 0% }}\n}}\n"
     )
 

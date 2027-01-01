@@ -12,10 +12,7 @@ universe_def: "universe" NAME "{" (NAME | own_file ("," own_file)* [","]) "}"
 own_file: OWN_FILE "(" (FILE_NAME | STRING) ")"
 strategy: "strategy" NAME "on" NAME "{" decl* "}"
 
-?decl: constant | allow | data | signal | rule | leaving | holding | allocate | assume | on_conflict | add_up_to | old_line
-?on_conflict: _ON_CONFLICT "exit" -> conflict_exit
-            | _ON_CONFLICT "entry" -> conflict_entry
-add_up_to: "add" "up" "to" expr "times"
+?decl: constant | allow | data | signal | rule | leaving | holding | allocate | assume | old_line
 holding: "rule_when_holding" [holding_names] "{" exit* "}"
 holding_names: "(" NAME ("," NAME)* ")"
 constant: TYPE NAME "=" expr
@@ -27,7 +24,10 @@ signal: "signal" NAME [annotation] "=" expr
 annotation: "@" NAME ["[" INT "]"]
 
 rule: entry | exit
-entry: "entry" SIDE "when" expr execute
+entry: "entry" SIDE "when" expr execute entry_option*
+?entry_option: "add_upto" expr "times" -> add_upto
+             | "on_conflict_exit" -> conflict_exit
+             | "on_conflict_entry" -> conflict_entry
 exit: "exit" [SIDE] "when" expr execute
 leaving: "exit_when_leaving_universe" execute
 SIDE: "long" | "short"
@@ -50,7 +50,6 @@ delisting: "delisting" "loses" NUMBER PCT_UNIT
 OWN_FILE.2: /(prices|members|splits|dividends)\b/
 FILE_NAME.-1: /[^\s"(){},]+/
 COST_SIDE: "buy" | "sell"
-_ON_CONFLICT.2: /on\s+conflict\b/
 PCT_UNIT: "%" | "bps"
 
 // ---- expressions, lowest precedence first --------------------------------

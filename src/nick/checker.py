@@ -426,8 +426,6 @@ class _Checker:
         for z in self.s.of_type(A.Size)[1:]:
             self.err(Code.E104, "allocate is declared twice", z.span)
         twice: list[tuple[str, list[A.Span]]] = [
-            ("on conflict", [d.span for d in self.s.of_type(A.OnConflict)]),
-            ("add up to", [d.span for d in self.s.of_type(A.AddUpTo)]),
             ("best by", [d.span for d in self.s.of_type(A.Best)]),
             ("cost impact", [d.span for d in self.s.of_type(A.Impact)]),
             ("fill at most", [d.span for d in self.s.of_type(A.FillLimit)]),
@@ -457,10 +455,12 @@ class _Checker:
         for x in self.s.of_type(A.Delisting):
             if x.loss > 1:
                 self.err(Code.E106, "`delisting loses` can't be more than 100%", x.span)
-        for a in self.s.of_type(A.AddUpTo):
-            v = self.const_value(a.times)
+        for r in self.s.of_type(A.Rule):
+            if r.adds is None:
+                continue
+            v = self.const_value(r.adds)
             if not isinstance(v, float) or not v.is_integer() or v < 1:
-                self.err(Code.E103, "`add up to` needs a whole number of at least 1", a.times.span)
+                self.err(Code.E103, "`add_upto` needs a whole number of at least 1", r.adds.span)
 
     def declare_data(self, d: A.Data) -> None:
         self.data[d.name] = (d, ALWAYS, Reason(f"`{d.name}` (declaration has an error)", d.span))

@@ -316,9 +316,8 @@ SPECS = {
         10,
     ),
     "breakout_10_days": Spec(
-        f"""entry long when close > rolling_max(high[1], 20) {NEXT}
+        f"""entry long when close > rolling_max(high[1], 20) {NEXT} on_conflict_exit
         exit when bars_held >= 10 {NEXT}
-        on conflict exit
         allocate 10 stocks equally best by 1
         assume {{ cost 0.1% interest 0% }}""",
         lambda o, h, lo, c: Rules(c > h.shift(1).rolling(20).max(), never(c)),
@@ -327,13 +326,12 @@ SPECS = {
         hold={"days": 10},
     ),
     "stop_loss": Spec(
-        f"""entry long when crosses_above(close, sma(close, 10)) {NEXT}
+        f"""entry long when crosses_above(close, sma(close, 10)) {NEXT} on_conflict_exit
         rule_when_holding (entry_price, bars_held, pnl) {{
         exit long when close < 0.95 * entry_price {NEXT}
         exit long when pnl > 0.1 {NEXT}
         exit long when bars_held >= 40 {NEXT}
         }}
-        on conflict exit
         allocate 4 stocks equally best by momentum(close, 20)
         assume {{ cost brokerage 0.03% cost stt 0.1% on sell interest 0% }}""",
         lambda o, h, lo, c: Rules(crossed_up(c, sma(c, 10)), never(c), rank=c - c.shift(20)),

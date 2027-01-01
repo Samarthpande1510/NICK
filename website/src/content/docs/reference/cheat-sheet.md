@@ -16,13 +16,13 @@ strategy example on nifty {
     signal trend = sma(close, days)     # an idea with a name
 
     entry long when crosses_above(close, trend) execute_at price(next_open)
+        on_conflict_exit                # if both fire on one day
     exit when crosses_below(close, trend) execute_at price(next_open)
 
     rule_when_holding {                 # rules about your own trade
         exit when pnl < -0.1 execute_at price(next_open)
     }
 
-    on conflict exit                    # if both fire on one day
     allocate 10 stocks equally          # split the money
         best by returns(close, 60)      # choose when there are too many
 
@@ -54,6 +54,8 @@ Each one ends with `execute_at price(…)`:
 
 `price(next_open, limit = close * 0.98)` trades only at that price or better.
 
+At the end of an `entry` line, `on_conflict_exit` or `on_conflict_entry` says which wins when a sale fires too, and `add_upto 2 times` lets you buy more of a stock you already own.
+
 ## [Prices](../../language/prices/)
 
 `open` `high` `low` `close` `volume` `vwap`, `close[1]` for yesterday, and `close of "HDFCBANK"` for another stock.
@@ -72,7 +74,6 @@ Each one ends with `execute_at price(…)`:
 
 ```nick
 allocate 10 stocks equally best by returns(close, 60)
-add up to 2 times
 ```
 
 or

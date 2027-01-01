@@ -73,10 +73,6 @@ def _space(prev: Token, cur: Token) -> bool:
     return "**" not in (str(prev), str(cur))
 
 
-def _word(t: Token) -> str:
-    return re.sub(r"\s+", " ", str(t)) if t.type == "_ON_CONFLICT" else str(t)
-
-
 class _Writer:
     def __init__(self) -> None:
         self.lines: list[str] = []
@@ -121,7 +117,7 @@ def _content(source: str) -> list[str]:
     pos = 0
     for t in tokens:
         out += [c for _, c in _gap(source[pos : t.start_pos]).comments]
-        out.append(_word(t))
+        out.append(str(t))
         pos = t.end_pos or 0
     return out + [c for _, c in _gap(source[pos:]).comments]
 
@@ -171,7 +167,7 @@ def _layout(source: str) -> str:
             w.line = indent
         elif prev is not None and _space(prev, t):
             w.line += " "
-        w.line += _word(t)
+        w.line += str(t)
 
         if t.type == "LBRACE":
             level += 1

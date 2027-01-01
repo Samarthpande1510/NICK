@@ -545,7 +545,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             print(
                 f"error[NICK-E301]: entry and exit both fired on the same day "
                 f"({len(out.conflicts)} times)\n  {first}{more}\n"
-                "  help: add `on conflict exit` or `on conflict entry` to say which one wins"
+                "  help: add `on_conflict_exit` or `on_conflict_entry` to the entry line to say which one wins"
             )
             code = 1
             continue

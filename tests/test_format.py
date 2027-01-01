@@ -27,9 +27,9 @@ strategy a   on nifty{ # tail
     data e=esg.score known_at( publish_date+1 )
     entry   long when not(x>1) and
         x<3
-            execute_at price( next_open ) exit when x<1 execute_at price(open)
+            execute_at price( next_open )  add_upto 2
+ times on_conflict_exit exit when x<1 execute_at price(open)
     rule_when_holding(pnl,bars_held){exit when -pnl>0.1 execute_at price(open)}
-    on   conflict  exit
     assume{cost 10bps  interest 6 %
     # last
     }
@@ -55,12 +55,12 @@ strategy a on nifty {  # tail
     data e = esg.score known_at(publish_date + 1)
     entry long when not (x > 1) and
         x < 3
-        execute_at price(next_open)
+        execute_at price(next_open) add_upto 2
+        times on_conflict_exit
     exit when x < 1 execute_at price(open)
     rule_when_holding (pnl, bars_held) {
         exit when -pnl > 0.1 execute_at price(open)
     }
-    on conflict exit
     assume {
         cost 10 bps
         interest 6%

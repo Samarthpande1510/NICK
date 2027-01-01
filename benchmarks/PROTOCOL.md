@@ -460,3 +460,5 @@ sigc. It is written in Rust and NICK in Python, so sigc may well be faster.
   met these 6 in test 6, and those results are used as they are. Test 10 itself is run again on the current code. The paper then
   shows one table for all 31. Three count as "whole history", and the others as "same bar", "data as of today" and "publication date".
   Every result is reported. The 6 were first chosen because weir catches them and NICK then could not write them.
+- **1 January 2027, wording.** `on conflict exit` is now written `on_conflict_exit`, at the end of the entry line, and the strategies
+  here were rewritten to match. It does the same. The files in `paper/` keep the old wording, because test 9 runs on fixed code.

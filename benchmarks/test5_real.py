@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / "outside"), str(HERE)]
 
 from cases import CASES
+from wording import exit_wins
 
 from nick import ast as A
 from nick.checker import check
@@ -43,20 +44,17 @@ def part_a(case, which: str, setting: str) -> str:  # type: ignore[no-untyped-de
     text = case.nick(which)
     n = 10 if setting == "10 stocks" else 50
     text = re.sub(r"allocate 4 stocks", f"allocate {n} stocks", text)
-    extra = [] if "on conflict" in text else ["on conflict exit"]
     if setting == "10 stocks":
         text = text.replace("best by 1", "best by momentum(close, 20)[1]")
     if setting != "no costs":
         text = text.replace("cost 0%", "cost 0.1%")
-    return text.rstrip().removesuffix("}") + "".join(f"    {x}\n" for x in extra) + "}\n"
+    return exit_wins(text)
 
 
 def part_b(name: str, which: str, setting: str) -> str:
     from strategies import SPECS, program
 
-    text = program(name, SPECS[name].nick)
-    if "on conflict" not in text:
-        text = text.rstrip().removesuffix("}") + "    on conflict exit\n}\n"
+    text = exit_wins(program(name, SPECS[name].nick))
     if which == "leaky":
         text = text.replace("price(next_open)", "price(open)")
     if setting == "no costs":

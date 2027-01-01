@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -69,6 +70,9 @@ def test_the_list_of_the_ex_date_counts():
 
 
 def new_words(source):
+    if "on conflict exit" in source:
+        source = source.replace("    on conflict exit\n", "")
+        source = re.sub(r"(entry long .*)", r"\1 on_conflict_exit", source)
     return parse(source.replace("cash earns", "interest"))
 
 

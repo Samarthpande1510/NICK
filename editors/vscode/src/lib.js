@@ -293,7 +293,7 @@ function completions(text) {
   for (const name of Object.keys(LANG.universes)) {
     items.push({ label: name, kind: "field", detail: "catalog universe", doc: LANG.universes[name].doc, insert: name });
   }
-  for (const k of [...LANG.statements, "on", "when", "execute_at", "price", "next_open", "next_close"]) {
+  for (const k of [...LANG.statements, "on", "when", "execute_at", "add_upto", "on_conflict_exit", "on_conflict_entry", "price", "next_open", "next_close"]) {
     items.push({ label: k, kind: "keyword", detail: "", doc: KEYWORDS[k] || EVENTS[k] || "", insert: k });
   }
   return items;

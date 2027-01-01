@@ -104,8 +104,8 @@ def _backtest(s: A.Strategy, panel: Panel, period: str) -> dict[str, object]:
         c = out.conflicts[0]
         return {
             "problem": f"Your entry and exit rules both fired on the same day, {len(out.conflicts)} "
-            f"times. The first was {c.symbol} on {c.day}. Add `on conflict exit` or "
-            "`on conflict entry` to say which one wins."
+            f"times. The first was {c.symbol} on {c.day}. Add `on_conflict_exit` or "
+            "`on_conflict_entry` to the end of the entry line to say which one wins."
         }
     return _results(out, panel)
 

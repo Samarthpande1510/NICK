@@ -25,6 +25,7 @@ class Order:
     side: int
     day: int  # decided on this bar; the bar of the entry for "rest"
     limit: float | None = None
+    adds: int = 0  # how many extra buys its entry allows
 
 
 @dataclass
@@ -129,10 +130,6 @@ class Backtest:
         self.weight = sizes[0].weight if sizes else None
         best = strategy.of_type(A.Best)
         self.best = best[0].expr if best else None
-        adds = strategy.of_type(A.AddUpTo)
-        self.max_adds = int(self.ev._const(adds[0].times)) if adds else 0
-        conflict = strategy.of_type(A.OnConflict)
-        self.winner = conflict[0].winner if conflict else None
         self.buy_cost = sum(c.fraction for c in strategy.of_type(A.Cost) if c.side != "sell")
         self.sell_cost = sum(c.fraction for c in strategy.of_type(A.Cost) if c.side != "buy")
         impact = strategy.of_type(A.Impact)
@@ -238,35 +235,37 @@ class Backtest:
         self._settle_conflicts(t, rules, fires)
         orders = [self._orders_for(r.event, t) for r in rules]
         kinds = [(r.action.split("_")[0], _side_of(r.action)) for r in rules]
+        adds = [int(self.ev._const(r.adds)) if r.adds is not None else 0 for r in rules]
         entered = False
         # stock by stock, each stock's exits before its entries
         for j, i in np.argwhere(np.array(fires).T).tolist():
             kind, side = kinds[i]
             entered = entered or kind == "enter"
             at = limits[i]
-            orders[i].append(Order(kind, j, side, t, float(at[j]) if at is not None else None))
+            limit = float(at[j]) if at is not None else None
+            orders[i].append(Order(kind, j, side, t, limit, adds[i]))
         if (entered or self.uses_position) and t not in self._weights:
             self._weights[t] = self.ev.value(self.weight, t) if self.weight is not None else None
             self._ranks[t] = self.ev.value(self.best, t) if self.best is not None else None
 
     def _settle_conflicts(self, t: int, rules: list[A.Rule], fires: list[BoolArr]) -> None:
         clashes: list[tuple[int, int]] = []
+        fired = list(fires)
         for i, e in enumerate(rules):
             if not e.action.startswith("enter"):
                 continue
             leaves = ("exit", "exit_" + e.action.removeprefix("enter_"))
             against = [k for k, x in enumerate(rules) if x.action in leaves]
-            if self.winner == "entry":
+            if e.winner == "entry":
                 for k in against:
-                    fires[k] = fires[k] & ~fires[i]
-                continue
-            if against:
-                both = fires[i] & np.any([fires[k] for k in against], axis=0)
-                clashes += [(j, i) for j in np.flatnonzero(both).tolist()]
-                fires[i] = fires[i] & ~both
-        if self.winner is None:
-            for j, _ in sorted(clashes):
-                self.conflicts.append(Conflict(self.p.dates[t], self.p.symbols[j]))
+                    fires[k] = fires[k] & ~fired[i]
+            elif against:
+                both = fired[i] & np.any([fired[k] for k in against], axis=0)
+                fires[i] = fired[i] & ~both
+                if e.winner is None:
+                    clashes += [(j, i) for j in np.flatnonzero(both).tolist()]
+        for j, _ in sorted(clashes):
+            self.conflicts.append(Conflict(self.p.dates[t], self.p.symbols[j]))
 
     def _orders_for(self, ev: ExecEvent, t: int) -> list[Order]:
         bar = t + 1 if ev.keyword.startswith("next") else t
@@ -306,8 +305,9 @@ class Backtest:
         owned = {o.symbol: self.pos[o.symbol] for o in patient}
         first: dict[int, Order] = {}
         for o in orders:
-            if o.kind == "enter":
-                first.setdefault(o.symbol, o)
+            # when two entries fire for one stock, the one that allows more extra buys counts
+            if o.kind == "enter" and (o.symbol not in first or o.adds > first[o.symbol].adds):
+                first[o.symbol] = o
         new = list(first.values())
         adds = [o for o in new if o.symbol in self.pos]
         fresh = [o for o in new if o.symbol not in self.pos]
@@ -324,7 +324,7 @@ class Backtest:
             j = o.symbol
             held = self.pos.get(j)
             if held is not None and not (
-                held.side == o.side and held.adds < self.max_adds and not held.leaving
+                held.side == o.side and held.adds < o.adds and not held.leaving
             ):
                 continue
             at = px[j] if o.limit is None else self._reached(o, o.side, bar, phase)

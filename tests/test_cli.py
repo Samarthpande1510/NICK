@@ -145,7 +145,7 @@ def test_run_reports_conflicts(tmp_path, capsys):
         "allocate 2 stocks equally best by close assume { cost 0% interest 0% }\n}\n"
     )
     assert main(["run", str(f), "--data", str(data), "--out", str(tmp_path / "r")]) == 1
-    assert "on conflict exit" in capsys.readouterr().out
+    assert "on_conflict_exit" in capsys.readouterr().out
 
 
 def test_check_json(tmp_path, capsys):

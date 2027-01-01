@@ -114,8 +114,8 @@ the raw price of the chosen moment, in whole shares only; the money that doesn't
 change the number of shares on their ex-date and dividends are paid in cash. A sale with no price that day waits for the
 next price; a buy with no price is dropped. The notes in the report count both. A stock that leaves the index is kept
 until an exit rule fires, or sold at once with `exit_when_leaving_universe execute_at price(next_open)`. If an entry and an exit
-fire for the same stock on the same day, the run lists every such day as an error unless `on conflict exit` or
-`on conflict entry` says which wins.
+fire for the same stock on the same day, the run lists every such day as an error unless `on_conflict_exit` or
+`on_conflict_entry` at the end of the entry line says which wins.
 
 `--format json` prints the same results as JSON: the period, the numbers in `results` (percentages as decimals, `null` for
 a number that doesn't exist), the `assumptions` and the `notes`. A file that doesn't pass the check gives `"ok": false` with its errors in

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from functools import cache
 from importlib.resources import files
-from typing import Any
+from typing import Any, NamedTuple
 
 from lark import Lark, Token, Transformer, Tree, v_args
 from lark.exceptions import UnexpectedInput, UnexpectedToken, VisitError
@@ -63,6 +63,14 @@ class _Assume:
 class _OldLine:
     def __init__(self, decl: A.Decl) -> None:
         self.decl = decl
+
+
+class _Option(NamedTuple):
+    """What an entry line says after its trade time."""
+
+    kind: str
+    value: Any
+    span: A.Span
 
 
 @v_args(meta=True)
@@ -198,7 +206,13 @@ class _ToAst(Transformer[Token, A.Program]):
 
     def entry(self, meta: Any, c: list[Any]) -> A.Decl:
         side, cond, ex = str(c[0]), c[1], c[2]
-        return A.Rule(f"enter_{side}", cond, ex.event, ex.span, _span_meta(meta), limit=ex.limit)
+        options: dict[str, Any] = {}
+        for o in c[3:]:
+            if o.kind in options:
+                raise _TwiceOnEntry(o)
+            options[o.kind] = o.value
+        span = _span_meta(meta)
+        return A.Rule(f"enter_{side}", cond, ex.event, ex.span, span, limit=ex.limit, **options)
 
     def exit(self, meta: Any, c: list[Any]) -> A.Decl:
         side, cond, ex = c[0], c[1], c[2]
@@ -237,14 +251,14 @@ class _ToAst(Transformer[Token, A.Program]):
     def old_line(self, meta: Any, c: list[Any]) -> _OldLine:
         return _OldLine(c[0])
 
-    def conflict_exit(self, meta: Any, c: list[Any]) -> A.Decl:
-        return A.OnConflict("exit", _span_meta(meta))
+    def conflict_exit(self, meta: Any, c: list[Any]) -> _Option:
+        return _Option("winner", "exit", _span_meta(meta))
 
-    def conflict_entry(self, meta: Any, c: list[Any]) -> A.Decl:
-        return A.OnConflict("entry", _span_meta(meta))
+    def conflict_entry(self, meta: Any, c: list[Any]) -> _Option:
+        return _Option("winner", "entry", _span_meta(meta))
 
-    def add_up_to(self, meta: Any, c: list[Any]) -> A.Decl:
-        return A.AddUpTo(c[0], _span_meta(meta))
+    def add_upto(self, meta: Any, c: list[Any]) -> _Option:
+        return _Option("adds", c[0], _span_meta(meta))
 
     def best(self, meta: Any, c: list[Any]) -> A.Decl:
         return A.Best(c[0], _span_meta(meta))
@@ -330,6 +344,11 @@ class _TwoBlocks(Exception):
         self.span = span
 
 
+class _TwiceOnEntry(Exception):
+    def __init__(self, option: _Option) -> None:
+        self.option = option
+
+
 class _BadAnnotation(Exception):
     def __init__(self, tok: Token) -> None:
         self.tok = tok
@@ -408,6 +427,16 @@ def _explain_inner(inner: Exception, source: str) -> Diagnostic | None:
             "`assume` is written twice",
             inner.span,
             help="put everything in one `assume` block",
+        )
+    if isinstance(inner, _TwiceOnEntry):
+        adds = inner.option.kind == "adds"
+        return Diagnostic(
+            Code.E104,
+            "this entry has `add_upto` twice"
+            if adds
+            else "this entry says twice what to do when an exit fires too",
+            inner.option.span,
+            help="keep only one of them",
         )
     if isinstance(inner, _BadAnnotation):
         guess = closest(str(inner.tok), ANNOTATION_NAMES)
