@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
 
+import pytest
+
 from nick.cli import main
 
 CORPUS = Path(__file__).resolve().parent.parent / "corpus"
@@ -112,6 +114,32 @@ def test_run(tmp_path, capsys):
     assert "membership history only goes up to 2020-01-01" in text
     assert main(["run", str(CORPUS / "leaky/l02_future_function.nick"), "--data", str(data)]) == 1
     assert "not run" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("option", "value"),
+    [
+        ("--start", "2024-13-01"),
+        ("--start", "01/02/2024"),
+        ("--end", "2023-02-29"),
+        ("--end", "20240131"),
+    ],
+)
+def test_run_invalid_date(option, value, capsys):
+    import json
+
+    f = str(CORPUS / "clean/c01_sma_cross.nick")
+    args = ["run", f, "--data", "sample", option, value]
+    assert main(args) == 2
+    text = capsys.readouterr().out
+    assert len(text.splitlines()) == 1
+    assert option in text and value in text and "2024-01-31" in text
+
+    assert main([*args, "--format", "json"]) == 2
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is False and payload["strategies"] == []
+    assert payload["file"] == f
+    assert option in payload["error"] and "2024-01-31" in payload["error"]
 
 
 def test_run_without_data(tmp_path, capsys):
