@@ -26,15 +26,26 @@ if TYPE_CHECKING:
     from nick.panel import Panel
 
 DATA = Path("data/nifty50")
+MISSING_FILE = "there is no such file"
 
 
-def _load(path: Path) -> tuple[str, A.Program | None, int]:
-    src = path.read_text(encoding="utf-8")
+def _read_source(path: Path) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return None
+
+
+def _load(path: Path, *, syntax_error: int = 2) -> tuple[str, A.Program | None, int]:
+    src = _read_source(path)
+    if src is None:
+        print(f"{path}: {MISSING_FILE}", file=sys.stderr)
+        return "", None, 2
     prog, broken = parse_all(src)
     if not broken:
         return src, prog, 0
     _print_broken(broken, src, path)
-    return src, None, 2
+    return src, None, syntax_error
 
 
 def _print_broken(broken: list[Diagnostic], src: str, path: Path) -> None:
@@ -77,7 +88,11 @@ def cmd_check_json(files: list[str]) -> int:
     worst = 0
     out = []
     for p in files:
-        src = Path(p).read_text(encoding="utf-8")
+        src = _read_source(Path(p))
+        if src is None:
+            out.append({"file": p, "ok": False, "error": MISSING_FILE, "diagnostics": []})
+            worst = 2
+            continue
         prog, broken = parse_all(src)
         if broken or prog is None:
             out.append({"file": p, "ok": False, "diagnostics": [as_dict(d) for d in broken]})
@@ -122,7 +137,11 @@ def cmd_fmt(args: argparse.Namespace) -> int:
     code = 0
     for p in args.files:
         path = Path(p)
-        src = sys.stdin.read() if p == "-" else path.read_text(encoding="utf-8")
+        src = sys.stdin.read() if p == "-" else _read_source(path)
+        if src is None:
+            print(f"{path}: {MISSING_FILE}", file=sys.stderr)
+            code = 2
+            continue
         try:
             new = format_source(src)
         except ParseError:
@@ -327,10 +346,15 @@ def _result_notes(out: Result, source: _Source) -> list[str]:
 
 
 def cmd_run_json(args: argparse.Namespace) -> int:
+    path = Path(args.file)
+    src = _read_source(path)
+    if src is None:
+        error = {"file": args.file, "ok": False, "error": MISSING_FILE, "strategies": []}
+        print(json.dumps(error, indent=2))
+        return 2
+
     from nick.data.own import CsvError
 
-    path = Path(args.file)
-    src = path.read_text(encoding="utf-8")
     prog, broken = parse_all(src)
     if broken or prog is None:
         print(
@@ -468,12 +492,14 @@ def cmd_run_json(args: argparse.Namespace) -> int:
 def cmd_run(args: argparse.Namespace) -> int:
     if args.format == "json":
         return cmd_run_json(args)
-    from nick.data.own import CsvError
 
     path = Path(args.file)
-    src, prog, _ = _load(path)
+    src, prog, code = _load(path, syntax_error=1)
     if prog is None:
-        return 1
+        return code
+
+    from nick.data.own import CsvError
+
     r = check_program(prog)
     if not r.ok:
         _report(r, src, path)
