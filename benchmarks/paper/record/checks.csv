@@ -8,3 +8,6 @@ date,strategy,value,stocks,as_planned,differences
 2026-12-31,trend,1000493,0,yes,
 2026-12-31,breakout,998595,1,yes,
 2026-12-31,dip,1002361,7,yes,
+2027-01-01,trend,1000658,0,yes,
+2027-01-01,breakout,999684,2,yes,
+2027-01-01,dip,1001588,7,yes,
